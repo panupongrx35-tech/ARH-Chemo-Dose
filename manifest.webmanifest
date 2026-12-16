@@ -1,0 +1,33 @@
+{
+ "name": "ChemoRx – คำนวณขนาดยาเคมีบำบัด รพ.อรัญประเทศ",
+ "short_name": "ChemoRx",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#ffffff",
+ "theme_color": "#7c3aed",
+ "lang": "th",
+ "description": "โปรแกรมช่วยคำนวณขนาดยาเคมีบำบัด พร้อมแจ้งเตือนขนาดยาผิดปกติ (ข้อมูลเก็บเข้ารหัสในเครื่อง)",
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
