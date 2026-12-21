@@ -1600,7 +1600,7 @@ async function copy14() {
   document.head.appendChild(st);
 }
 /* ---------- ธีม สว่าง / เข้ม / อัตโนมัติตามเครื่อง (เก็บใน localStorage ตรงๆ เพื่อให้ใช้ได้ตั้งแต่หน้าเข้าสู่ระบบ) ---------- */
-const TH14 = { auto: ["🌗", "อัตโนมัติตามเครื่อง"], light: ["☀️", "สว่าง"], dark: ["🌙", "เข้ม"] };
+const TH14 = { auto: ["🌗", "อัตโนมัติ"], dark: ["🌙", "มืด"], light: ["☀️", "สว่าง"] };
 function th14Get() {
   try {
     return TH14[localStorage.getItem("arh_theme")] ? localStorage.getItem("arh_theme") : "auto";
