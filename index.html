@@ -1752,6 +1752,7 @@ const REF14 = [
   [/Cisplatin Doxorubicin/i, "NCCN Guidelines (ตามข้อบ่งใช้)"],
   [/Immunotherapy/i, "NCCN Guidelines (ตามข้อบ่งใช้ของยา)"],
 ];
+const COPY14 = "© 2026 ภก.ภาณุพงศ์ ชิดเชื้อ · โรงพยาบาลอรัญประเทศ · ARH Chemo Dose. All rights reserved.";
 const DISC14 = "เครื่องมือช่วยตรวจสอบการคำนวณขนาดยาเคมีบำบัด (โปรดตรวจสอบซ้ำเทียบกับคำสั่งแพทย์และโปรโตคอลโรงพยาบาลทุกครั้ง)";
 function ref14() {
   const n = String(S.pcn || "").replace(/\s*\[V8\.0\]$/, "").trim();
@@ -1786,7 +1787,7 @@ function foot14() {
   if (!m) return;
   m.insertAdjacentHTML(
     "afterend",
-    `<footer id="ft14" class="noprint">ChemoRx · ${DISC14}<br><span>เกณฑ์แจ้งเตือนรายยาอ้างอิงฉลากยา (FDA/ผู้ผลิต), NCCN Guidelines และ BC Cancer Drug Manual · Calvert (J Clin Oncol 1989) · CKD-EPI 2021 (NEJM 2021)</span></footer>`,
+    `<footer id="ft14" class="noprint">ChemoRx · ${DISC14}<br><span>เกณฑ์แจ้งเตือนรายยาอ้างอิงฉลากยา (FDA/ผู้ผลิต), NCCN Guidelines และ BC Cancer Drug Manual · Calvert (J Clin Oncol 1989) · CKD-EPI 2021 (NEJM 2021)</span><br><span class="cp14">${COPY14}</span></footer>`,
   );
 }
 
@@ -1913,6 +1914,7 @@ function vLogo() {
   };
   const st = document.createElement("style");
   st.textContent =
+    "#ft14 .cp14{font-weight:600;color:var(--tx)}#lg .nt::after{content:\"© 2026 ภก.ภาณุพงศ์ ชิดเชื้อ · โรงพยาบาลอรัญประเทศ · ARH Chemo Dose. All rights reserved.\";display:block;margin-top:6px}" +
     "#ft14{max-width:1240px;margin:8px auto 24px;padding:10px 16px;font-size:12px;color:var(--mu);text-align:center;line-height:1.6}#ref14{margin-top:4px}" +
     "#logo14 .lgcur{height:64px;width:64px;object-fit:contain;background:#fff;border-radius:12px;padding:3px;border:1px solid var(--bd)}" +
     "#logo14 .lgg{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:10px 0}" +
