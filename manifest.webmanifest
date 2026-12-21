@@ -1,6 +1,6 @@
 {
- "name": "ChemoRx – คำนวณขนาดยาเคมีบำบัด รพ.อรัญประเทศ",
- "short_name": "ChemoRx",
+ "name": "ARH Chemo Dose – คำนวณขนาดยาเคมีบำบัด รพ.อรัญประเทศ",
+ "short_name": "ARH Chemo Dose",
  "id": "./",
  "start_url": "./",
  "scope": "./",
