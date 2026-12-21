@@ -1,5 +1,7 @@
 # ChemoRx บนมือถือ (PWA) — วิธีขึ้นเว็บและติดตั้ง
 
+**ลิงก์แอปปัจจุบัน: https://panupongrx35-tech.github.io/ARH-Chemo-Dose/** (repo เปลี่ยนชื่อจาก `chemorx` เป็น `ARH-Chemo-Dose` เมื่อ 21 ธ.ค. 2569 ลิงก์เดิม `/chemorx/` ใช้ไม่ได้แล้ว ถ้าติดตั้งแอปจากลิงก์เดิมไว้ ให้ลบไอคอนเดิมแล้วติดตั้งใหม่จากลิงก์นี้ ข้อมูลในเครื่องยังอยู่ครบเพราะเป็นโดเมนเดียวกัน)
+
 โฟลเดอร์ `chemorx-pwa` คือ ChemoRx เวอร์ชันเครื่อง (มีระบบเข้าสู่ระบบ + เข้ารหัสข้อมูล) ที่เพิ่มให้ติดตั้งเป็นแอปและใช้งานออฟไลน์ได้
 ไฟล์ในโฟลเดอร์: `index.html`, `manifest.webmanifest`, `sw.js`, `.nojekyll`, โฟลเดอร์ `icons/`
 **ไม่มีข้อมูลผู้ป่วยจริงในไฟล์เหล่านี้** (มีแค่ผู้ป่วยสมมติ DEMO-001) ห้ามใส่ไฟล์ .xlsx / .mdb / ไฟล์สำรอง .json ลงใน repo เด็ดขาด
@@ -9,7 +11,7 @@
 2. ในหน้า repo กด **uploading an existing file** → ลากไฟล์ทั้งหมดในโฟลเดอร์ `chemorx-pwa` (รวมโฟลเดอร์ `icons`) ไปวาง → Commit changes
    (ไฟล์ `.nojekyll` อาจถูกซ่อนในเครื่อง ไม่ใส่ก็ใช้ได้)
 3. ไปที่ **Settings → Pages** → Source: *Deploy from a branch* → Branch: `main` / `(root)` → Save
-4. รอ 1–2 นาที จะได้ลิงก์ `https://<ชื่อผู้ใช้>.github.io/chemorx/`
+4. รอ 1–2 นาที จะได้ลิงก์ `https://<ชื่อผู้ใช้>.github.io/<ชื่อ repo>/` (ของ รพ. คือ https://panupongrx35-tech.github.io/ARH-Chemo-Dose/)
 
 ## B. ติดตั้งบน Android (Chrome)
 1. เปิดลิงก์ด้วย Chrome → จะมีปุ่มม่วง **⬇ ติดตั้งแอป ChemoRx** มุมขวาล่าง กดได้เลย
