@@ -1,0 +1,14 @@
+วางในส่วน <head> ของหน้าเว็บ (เลือกโฟลเดอร์ไอคอนที่ต้องการ แล้ววางไฟล์ไว้ที่ root ของเว็บ)
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#0f766e">
+
+ขนาดในแต่ละโฟลเดอร์:
+- favicon.ico (16-256 รวมในไฟล์เดียว), favicon-16/32/48/96.png  -> แท็บเบราว์เซอร์/หน้าจอคอม
+- apple-touch-icon.png 180x180 พื้นขาว -> iPhone/iPad "เพิ่มไปยังหน้าจอโฮม"
+- icon-192/512.png -> Android / PWA
+- icon-maskable-192/512.png (เว้นขอบ safe zone) -> Android adaptive icon
