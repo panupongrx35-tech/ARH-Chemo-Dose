@@ -1,0 +1,29 @@
+name: LAN server (Windows)
+on:
+  pull_request:
+    paths: ['lan-server/**', 'index.html', '.github/workflows/lan-server.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: lan-server/go.mod
+          cache-dependency-path: lan-server/go.sum
+      - name: Build
+        shell: bash
+        run: ./lan-server/build.sh
+      - name: Browser for the tests
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw" && npm init -y >/dev/null && npm i playwright@1.56.1 && npx playwright install chromium
+          echo "NODE_PATH=$(cygpath -w "$RUNNER_TEMP/pw/node_modules")" >> "$GITHUB_ENV"
+      - name: Two-computer test
+        run: node lan-server/test/e2e.js lan-server/dist/ARH-Chemo-LAN/ARH-Chemo-Server.exe
+      - name: Setup scripts, certificate and Chrome
+        shell: pwsh
+        run: ./lan-server/test/windows.ps1
