@@ -1142,6 +1142,8 @@ calcRow = function (r, B, C) {
   if (mg == null) return null;
   const raw = mg * (1 - (r.r || 0) / 100);
   mg = r.m === "fix" && !(+r.r) ? raw : rnd14(raw);
+  /* capecitabine: รพ.มีเม็ด 500 mg อย่างเดียว ปัดขนาดทั้งวันให้ใกล้ทวีคูณ 500 ที่สุด (เภสัชต้อม 22 ธ.ค. 2569) */
+  if (d[1] > 0 && /\((tab|cap)\)/i.test(d[0]) && gk(d[0]) === "capecitabine") mg = Math.max(1, Math.round(raw / d[1] - 1e-9)) * d[1];
   return {
     mg,
     raw,
@@ -1181,30 +1183,23 @@ function combo14(di, mg) {
     cur,
   };
 }
-/* จำนวนเม็ด capecitabine ต่อครั้ง (วันละ 2 ครั้ง) ที่ใกล้ขนาดสั่งที่สุด */
+/* capecitabine วันละ 2 ครั้ง: ใช้เม็ดขนาดเดียวของแถวนั้น (รพ.มีแค่ 500 mg) ปัดทั้งวันให้ใกล้ที่สุด
+   ถ้าจำนวนเม็ดเป็นเลขคี่ ให้มื้อเช้ามากกว่ามื้อเย็น 1 เม็ด (เภสัชต้อม 22 ธ.ค. 2569) */
 function split14(di, mg) {
   const d0 = DRUGS[di];
-  if (!d0 || !isOral14(d0) || !mg || gk(d0[0]) !== "capecitabine") return null;
-  const T = [...new Set(DRUGS.filter((d) => isOral14(d) && gk(d[0]) === "capecitabine" && d[1] > 0).map((d) => +d[1]))].sort((a, b) => b - a);
-  if (!T.length) return null;
-  const per = mg / 2;
-  let best = null;
-  const a0 = T[0],
-    b0 = T[1] || 0;
-  for (let a = 0; a <= Math.ceil(per / a0) + 1; a++)
-    for (let b = 0; b <= (b0 ? Math.max(0, Math.ceil(a0 / b0) - 1) : 0); b++) {
-      const t = a * a0 + b * b0,
-        e = Math.abs(t - per);
-      if (t > 0 && (!best || e < best.e - 1e-6 || (Math.abs(e - best.e) < 1e-6 && a + b < best.a + best.b))) best = { t, e, a, b };
-    }
-  return best && { ...best, a0, b0, per };
+  if (!d0 || !isOral14(d0) || !mg || gk(d0[0]) !== "capecitabine" || !(d0[1] > 0)) return null;
+  const st = +d0[1],
+    n = Math.max(1, Math.round(mg / st - 1e-9)),
+    a = Math.ceil(n / 2),
+    b = Math.floor(n / 2);
+  return { n, st, a, b, am: a * st, pm: b * st, t: n * st };
 }
-function tabs14(di, mg) {
-  const best = split14(di, mg);
-  if (!best) return null;
-  const { a0, b0, per } = best,
-    pct = ((best.t - per) / per) * 100;
-  return `เช้า–เย็น ครั้งละ ${best.t} mg (${[best.a ? a0 + "×" + best.a : "", best.b ? b0 + "×" + best.b : ""].filter(Boolean).join(" + ")} เม็ด) · ${best.t * 2} mg/วัน${Math.abs(pct) >= 0.5 ? ` (${pct > 0 ? "+" : ""}${pct.toFixed(1)}%)` : ""}`;
+function tabs14(di, mg, raw) {
+  const x = split14(di, mg);
+  if (!x) return null;
+  const base = raw > 0 ? raw : mg,
+    pct = ((x.t - base) / base) * 100;
+  return `เช้า ${x.am} mg (${x.a} เม็ด) · เย็น ${x.pm} mg (${x.b} เม็ด) · วันละ ${x.t} mg${Math.abs(pct) >= 0.5 ? ` (${pct > 0 ? "+" : ""}${pct.toFixed(1)}% จากที่คำนวณ ${+base.toFixed(1)} mg)` : ""}`;
 }
 
 /* จำนวนเม็ดตลอดรอบของยากิน (คูณวันที่กินแล้ว เว้นแต่แถวนั้นใช้ nd ซึ่งจะคูณตอนตัดสต็อก) */
@@ -1212,7 +1207,7 @@ function tabN18(r, mg) {
   const d = DRUGS[r.d],
     days = +r.nd > 1 ? 1 : days18(r.dy).length || 1,
     b = split14(r.d, mg);
-  if (b && b.a0 === d[1]) return { n: b.a * 2 * days, n2: b.b * 2 * days, b, days };
+  if (b) return { n: b.n * days, n2: 0, b, days };
   return { n: Math.ceil(mg / d[1] - 1e-9) * days, n2: 0, b, days };
 }
 
@@ -1408,7 +1403,7 @@ function drows14() {
     const c = calcRow(r, B, C);
     if (c && td[7]) {
       const cb = combo14(r.d, c.mg),
-        t = tabs14(r.d, c.mg);
+        t = tabs14(r.d, c.mg, c.raw);
       if (cb) td[7].insertAdjacentHTML("beforeend", `<div class="m h14" title="ใช้ขวดหลายขนาดเพื่อลดยาเหลือทิ้ง (ตัดสต็อกยังตามขวดที่เลือก)">💡 ${cb.txt} เหลือ ${+cb.waste.toFixed(1)} mg (แทน ${+cb.cur.toFixed(1)})</div>`);
       if (t) td[7].insertAdjacentHTML("beforeend", `<div class="m h14">💊 ${esc(t)}</div>`);
     }
@@ -2242,11 +2237,11 @@ function oral18() {
       const n = isOral14(DRUGS[x.r.d]) && DRUGS[x.r.d][1] ? tabN18(x.r, x.c.mg) : null;
       return n && n.b ? n : null;
     },
-    tabs = (n) => [n.b.a ? `${n.b.a0} mg × ${n.b.a}` : "", n.b.b ? `${n.b.b0} mg × ${n.b.b}` : ""].filter(Boolean).join(" + ");
+    tabs = (n) => `เช้า ${n.b.a} เม็ด · เย็น ${n.b.b} เม็ด (เม็ดละ ${n.b.st} mg)`;
   if (trs.length === act.length)
     trs.forEach((tr, j) => {
       const n = t(act[j]);
-      if (n && tr.children[3]) tr.children[3].insertAdjacentHTML("beforeend", `<br><small>ต่อวัน แบ่ง 2 เวลา<br><b>ครั้งละ ${n.b.t} mg</b> (${tabs(n)})</small>`);
+      if (n && tr.children[3]) tr.children[3].insertAdjacentHTML("beforeend", `<br><small>ต่อวัน แบ่ง 2 เวลา<br><b>เช้า ${n.b.am} mg · เย็น ${n.b.pm} mg</b><br>${tabs(n)}</small>`);
       if (n && n.n2 && tr.children[5]) tr.children[5].innerHTML = `${n.n} + ${n.n2} เม็ด`;
     });
   if (lbs.length === L.length)
@@ -2258,11 +2253,11 @@ function oral18() {
         [dl, rt] = el.querySelectorAll(".lr");
       ld.firstChild.textContent = DRUGS[L[i].r.d][0].replace(/\s*\((tab|cap)\)/i, "") + " ";
       ld.style.fontSize = "11pt";
-      s.textContent = `ครั้งละ ${n.b.t} mg`;
+      s.textContent = `เช้า ${n.b.am} / เย็น ${n.b.pm} mg`;
       /* แทนบรรทัด "ใน รับประทาน" และ "PO mg/วัน" ด้วยวิธีกินต่อครั้ง ให้พอดีฉลาก 80×50 */
       dl.innerHTML = `<b>วันละ 2 ครั้ง เช้า–เย็น</b>${L[i].r.dy ? " · " + esc(L[i].r.dy) : ""}`;
-      rt.innerHTML = `ครั้งละ ${tabs(n)} เม็ด`;
-      rt.insertAdjacentHTML("afterend", `<div class="lr l2">รวม ${n.b.t * 2} mg/วัน · จ่าย ${n.n + n.n2} เม็ด (${n.days} วัน)</div>`);
+      rt.innerHTML = tabs(n);
+      rt.insertAdjacentHTML("afterend", `<div class="lr l2">รวม ${n.b.t} mg/วัน · จ่าย ${n.n + n.n2} เม็ด (${n.days} วัน)</div>`);
     });
 }
 /* Calvert: ใช้น้ำหนักจริงในผู้ป่วย BMI ≥ 25 ทำให้ GFR สูงเกินจริง แสดงขนาดเมื่อใช้ AdjBW ให้เทียบ */
