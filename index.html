@@ -268,14 +268,14 @@ window.upd=()=>{const{p,B,C}=ctx();
 function drows(){const{B,C}=ctx();$("#dr").innerHTML=S.rows.map((r,i)=>{const c=calcRow(r,B,C);return`<tr style="${r.on===false?"opacity:.5":""}"><td><input type="checkbox" style="width:auto" data-i="${i}" data-f="on" ${r.on===false?"":"checked"}></td><td><select data-i="${i}" data-f="d">${DRUGS.map((d,j)=>`<option value="${j}" ${j===r.d?"selected":""}>${esc(d[0])} ${d[1]?d[1]+" "+UNI(d):"(ไม่มีข้อมูลขวด)"}</option>`).join("")}</select>${r.dy||r.rt?`<div class="m" style="white-space:normal;max-width:260px">${esc([r.dy,r.dl,r.rt].filter(Boolean).join(" · "))}</div>`:""}</td>
 <td><select data-i="${i}" data-f="m"><option value="bsa" ${r.m==="bsa"?"selected":""}>mg/m²</option><option value="fix" ${r.m==="fix"?"selected":""}>mg คงที่</option><option value="auc" ${r.m==="auc"?"selected":""}>AUC (Calvert)</option><option value="kg" ${r.m==="kg"?"selected":""}>mg/kg</option></select></td>
 <td><input style="width:80px" type="number" step="any" data-i="${i}" data-f="v" placeholder="${esc(r.h||"")}" value="${esc(r.v)}"></td><td><input style="width:64px" type="number" data-i="${i}" data-f="r" value="${esc(r.r)}"></td>
-<td><b>${c?c.mg+" "+UNI(DRUGS[r.d]):"-"}</b></td><td>${c&&c.vol!=null?c.vol.toFixed(1)+" ml":"-"}${DRUGS[r.d][3]?` <span class="m">${esc(DRUGS[r.d][3])}</span>`:""}</td><td>${c&&c.vials!=null?c.vials+(r.nd>1?" ×"+r.nd+" วัน":""):"-"}</td><td><button class="b s" data-x="${i}">✕</button></td></tr>`}).join("");pinfo();uw();po()}
+<td><b>${c?c.mg+" "+UNI(DRUGS[r.d]):"-"}</b></td><td>${c&&c.vol!=null?c.vol.toFixed(1)+" ml":"-"}${DRUGS[r.d][3]?` <span class="m">${esc(DRUGS[r.d][3])}</span>`:""}</td><td>${vialCell14(c,r)}</td><td><button class="b s" data-x="${i}">✕</button></td></tr>`}).join("");pinfo();uw();po()}
 function pinfo(){const el=$("#pinfo");if(!el)return;const P=S.pg;if(!P){el.innerHTML="";return}
  el.innerHTML=`<div style="margin-top:10px;padding:10px;border-radius:10px;background:var(--pl);font-size:14px;white-space:normal"><b>${esc(S.pcn)}</b> · ${esc(P.g)} · รอบละ ${P.c?esc(P.c)+" วัน"+(P.cs?' <span class="w">(ค่าทั่วไป แบบฟอร์มไม่ระบุ – ยืนยันกับแพทย์)</span>':""):'<span class="w">แบบฟอร์มไม่ระบุ</span>'}<br><span class="m">Premedication:</span> ${esc(P.pre||"-")}${P.home?`<br><span class="m">Home medication:</span> ${esc(P.home)}`:""}${P.nt?`<br><span class="w">⚑ ${esc(P.nt)}</span>`:""}<br><span class="m">ที่มา: ${esc(P.src)}</span></div>`}
 function bCalc(){{const lv=S.vis.filter(v=>v.hn===S.hn&&v.ht&&v.st!==VOID20).sort((a,b)=>a.date<b.date?1:-1)[0];if(lv&&$("#ht"))$("#ht").value=lv.ht;if(S.pg&&S.pg.c&&$("#aiv"))$("#aiv").value=S.pg.c}const sel=$("#ps");sel.onchange=()=>{S.hn=sel.value;render()};$("#bf").onchange=e=>{S.bsaf=e.target.value;upd()};
  $("#pm").onchange=e=>{document.body.dataset.p=e.target.value;setPg()};$("#prt").onclick=()=>printDoc("print");$("#prd").onclick=()=>printDoc("dl");bRx();
  $("#pr").onchange=e=>{const n=e.target.value;if(!n)return;const v8=n.startsWith("v8:");S.pcn=v8?n.slice(3)+" [V8.0]":n;S.unv=v8;S.pg=v8?null:PROT[n];S.rows=(v8?PV8[n.slice(3)]:PROT[n].rows).map(x=>({d:x.d,m:x.m||"bsa",v:x.v,r:0,dl:x.dl,rt:x.rt,h:x.h,sv:x.v,rg:x.rg,dy:x.dy,nd:x.nd,k:x.k,on:x.on!==false}));if(!S.rows.length)S.rows.push({d:1,m:"bsa",v:"",r:0});if(S.pg&&S.pg.c&&$("#aiv"))$("#aiv").value=S.pg.c;drows()};
  $("#ad").onclick=()=>{S.rows.push({d:1,m:"bsa",v:"",r:0,on:true});drows()};
- $("#dr").onchange=$("#dr").oninput=e=>{const t=e.target,i=t.dataset.i;if(i==null||!S.rows[i])return;if(t.dataset.f==="on"){S.rows[i].on=t.checked;if(e.type==="change")drows();return}if(t.dataset.f==="m"){if(S.rows[i].m===t.value)return;Object.assign(S.rows[i],{m:t.value,v:"",h:"",sv:"",rg:null});drows();return}if(t.dataset.f==="d"){const a=DRUGS[S.rows[i].d],b=DRUGS[+t.value];if(+t.value===S.rows[i].d)return;if(!a||!b||gk(a[0])!==gk(b[0])||isOral14(a)!==isOral14(b))S.rows[i]={d:+t.value,m:S.rows[i].m||"bsa",v:"",r:0,on:S.rows[i].on}}S.rows[i][t.dataset.f]=t.dataset.f==="v"?t.value:+t.value;if(e.type==="change")drows();else{const{B,C}=ctx(),c=calcRow(S.rows[i],B,C),tr=t.closest("tr").children;tr[5].innerHTML=`<b>${c?c.mg+" "+UNI(DRUGS[S.rows[i].d]):"-"}</b>`;tr[6].firstChild.textContent=c&&c.vol!=null?c.vol.toFixed(1)+" ml":"-";tr[7].textContent=c&&c.vials!=null?c.vials+(S.rows[i].nd>1?" ×"+S.rows[i].nd+" วัน":""):"-";uw();po()}};
+ $("#dr").onchange=$("#dr").oninput=e=>{const t=e.target,i=t.dataset.i;if(i==null||!S.rows[i])return;if(t.dataset.f==="on"){S.rows[i].on=t.checked;if(e.type==="change")drows();return}if(t.dataset.f==="m"){if(S.rows[i].m===t.value)return;Object.assign(S.rows[i],{m:t.value,v:"",h:"",sv:"",rg:null});drows();return}if(t.dataset.f==="d"){const a=DRUGS[S.rows[i].d],b=DRUGS[+t.value];if(+t.value===S.rows[i].d)return;if(!a||!b||gk(a[0])!==gk(b[0])||isOral14(a)!==isOral14(b))S.rows[i]={d:+t.value,m:S.rows[i].m||"bsa",v:"",r:0,on:S.rows[i].on}}S.rows[i][t.dataset.f]=t.dataset.f==="v"?t.value:+t.value;if(e.type==="change")drows();else{const{B,C}=ctx(),c=calcRow(S.rows[i],B,C),tr=t.closest("tr").children;tr[5].innerHTML=`<b>${c?c.mg+" "+UNI(DRUGS[S.rows[i].d]):"-"}</b>`;tr[6].firstChild.textContent=c&&c.vol!=null?c.vol.toFixed(1)+" ml":"-";tr[7].textContent=vialCell14(c,S.rows[i]);uw();po()}};
  $("#dr").onclick=e=>{const x=e.target.dataset.x;if(x!=null){S.rows.splice(x,1);if(!S.rows.length)S.rows.push({d:1,m:"bsa",v:"",r:0});drows()}};
  $("#sv").onclick=async()=>{const _b=$("#sv");if(_b.disabled)return;const{p,B,C}=ctx();if(!p){$("#sm").textContent="กรุณาเลือกผู้ป่วย";return}
   {const dd=$("#dt").value,kk=p.hn+"|"+dd;if(S.vis.some(v=>v.hn===p.hn&&v.date===dd&&v.st!==VOID20)&&_b.dataset.dup!==kk){_b.dataset.dup=kk;$("#sm").innerHTML=`<span class="w">ผู้ป่วยรายนี้มี visit วันที่นี้แล้ว ถ้าต้องการบันทึกซ้ำ (จะตัดสต็อกซ้ำ) กดบันทึกอีกครั้ง</span>`;return}}
@@ -318,12 +318,12 @@ function lb(){const el=$("#lb");if(!el)return;const{p,B,C}=ctx(),{dt,cy}=pc$(),L
 <div class="lf"><span>☐ ป้องกันแสง</span><span>☐ เก็บ 2–8°C</span><span>☐ Vial Sharing</span></div></div>`}).join("")||'<span class="m">ยังไม่มีรายการยาที่คำนวณได้</span>'}</div>`}
 function po(){lb();ap();const el=$("#po");if(!el)return;const{p,B,C}=ctx(),{dt,cy}=pc$(),g=i=>num(i)??"",A=S.al,U={bsa:"mg/m²",kg:"mg/kg",auc:"AUC",fix:"mg"};
  const fl=(v,lo)=>v!=null&&lo!=null&&v<lo?' class="fl"':"",rx=RX.hn===S.hn?rxToday():[],W=labw();
- const rows=S.rows.map(r=>({r,c:calcRow(r,B,C)})).filter(x=>x.c).map(({r,c},i)=>{const d=DRUGS[r.d],v=dlVol(r.dl||d[3]);return`<tr><td>${i+1}</td><td><b>${esc(d[0])}</b><br><small>${d[1]?d[1]+" "+UNI(d)+"/"+(d[2]||"?")+" ml":"ไม่มีข้อมูลขวด"}</small></td><td>${esc(r.v)} ${UNI(d)==="units"&&r.m==="fix"?"units":U[r.m]||""}${+r.r?`<br><small>ลด ${+r.r}%</small>`:""}</td><td class="big">${c.mg}${UNI(d)==="units"?" units":""}</td><td>${c.vol!=null?c.vol.toFixed(1):"-"}</td><td>${c.vials!=null?c.vials+(r.nd>1?" ×"+r.nd:""):"-"}</td><td>${esc(r.dl||d[3]||"")}${v!=null&&c.vol!=null?`<br><small>รวม ≈ ${Math.round(v+c.vol)} ml</small>`:""}</td><td class="wr">${esc(r.rt||"")}</td><td>${esc(r.dy||"")}</td><td></td><td>☐</td><td>☐</td></tr>`});
+ const rows=S.rows.map(r=>({r,c:calcRow(r,B,C)})).filter(x=>x.c).map(({r,c},i)=>{const d=DRUGS[r.d],v=dlVol(r.dl||d[3]);return`<tr><td>${i+1}</td><td><b>${esc(d[0])}</b><br><small>${d[1]?d[1]+" "+UNI(d)+(isOral14(d)?/\(cap\)/i.test(d[0])?"/แคปซูล":"/เม็ด":"/"+(d[2]||"?")+" ml"):"ไม่มีข้อมูลขวด"}</small></td><td>${esc(r.v)} ${UNI(d)==="units"&&r.m==="fix"?"units":U[r.m]||""}${+r.r?`<br><small>ลด ${+r.r}%</small>`:""}</td><td class="big">${c.mg}${UNI(d)==="units"?" units":""}</td><td>${c.vol!=null?c.vol.toFixed(1):"-"}</td><td>${vialCell14(c,r)}</td><td>${esc(r.dl||d[3]||"")}${v!=null&&c.vol!=null?`<br><small>รวม ≈ ${Math.round(v+c.vol)} ml</small>`:""}</td><td class="wr">${esc(r.rt||"")}</td><td>${esc(r.dy||"")}</td><td></td><td>☐</td><td>☐</td></tr>`});
  const box=(t,v)=>`<td><small>${t}</small><br><b>${v===""||v==null?"&nbsp;":v}</b></td>`;
  el.innerHTML=`<div class="pg"><div class="ph"><img src="${document.querySelector("header img").src}" alt=""><div><b>โรงพยาบาลอรัญประเทศ</b> · กลุ่มงานเภสัชกรรม<div class="pt">ใบสั่งผลิตยาเคมีบำบัด</div><small>Cytotoxic Drug Compounding Order</small></div><table class="pb"><tr><td>เลขที่ ...............</td></tr><tr><td>วันที่ให้ยา <b>${fmtBE(dt)}</b></td></tr><tr><td>${S.pg&&S.pg.g==="IPD"?"☐ OPD ☑ IPD":S.pg&&S.pg.g==="OPD"?"☑ OPD ☐ IPD":"☐ OPD ☐ IPD"} · Ward ........</td></tr></table></div>
 <table class="pi"><tr>${box("HN",esc(p?.hn||""))}${box("ชื่อ-สกุล",esc(p?.nm||""))}${box("เพศ",p?.sx==="M"?"ชาย":p?.sx==="F"?"หญิง":"")}${box("อายุ / วันเกิด",p?(age(p)??"-")+" ปี"+(p.dob?" · "+fmtBE(p.dob):""):"")}</tr>
 <tr><td colspan="2"><small>Diagnosis</small><br><b>${esc(p?.dx||"")}</b></td><td colspan="2"><small>Protocol / Cycle</small><br><b>${esc(S.pcn||p?.pc||"")}</b> · Cycle <b>${esc(cy||"")}</b>${S.pg&&S.pg.c?` · รอบละ ${S.pg.c} วัน`:""}</td></tr></table>
-<table class="pi"><tr>${box("น้ำหนัก (kg)",g("wt"))}${box("ส่วนสูง (cm)",g("ht"))}${box("BSA (m²) · "+(S.bsaf==="dubois"?"Du Bois":"Mosteller"),B?B.toFixed(2):"")}${box("SCr (mg/dL)",g("sc"))}${box("CrCl (mL/min)",C?C.toFixed(0)+(S.cf&&S.rows.some(r=>r.on!==false&&r.m==="auc")?`<br><small>GFR ที่ใช้คำนวณ carboplatin ${Math.min(S.cf,125).toFixed(0)} (SCr ขั้นต่ำตามที่ตั้ง · สูงสุด 125)</small>`:""):"")}</tr>
+<table class="pi"><tr>${box("น้ำหนัก (kg)",g("wt"))}${box("ส่วนสูง (cm)",g("ht"))}${box("BSA (m²) · "+(S.bsaf==="dubois"?"Du Bois":"Mosteller"),B?B.toFixed(2):"")}${box("SCr (mg/dL)",g("sc"))}${box("CrCl (mL/min)",C?C.toFixed(0)+(S.cf&&S.rows.some(r=>r.on!==false&&r.m==="auc")?`<br><small>GFR ที่ใช้คำนวณ carboplatin ${Math.min(S.cf,125).toFixed(0)} (${S.cfw?`AdjBW ${S.cfw.toFixed(1)} kg · `:""}SCr ขั้นต่ำตามที่ตั้ง · สูงสุด 125)</small>`:""):"")}</tr>
 <tr><td${fl(num("hb"),A.hb)}><small>Hb / Hct</small><br><b>${g("hb")||"-"} / ${g("hct")||"-"}</b></td><td${fl(num("wbc"),A.wbc)}><small>WBC</small><br><b>${g("wbc")||"&nbsp;"}</b></td><td${fl(num("anc"),A.anc)}><small>ANC</small><br><b>${g("anc")||"&nbsp;"}</b></td><td${fl(num("plt"),A.plt)}><small>Platelet</small><br><b>${g("plt")||"&nbsp;"}</b></td><td><small>AST / ALT / ALP / T.bili</small><br><b>${g("ast")||"-"} / ${g("alt")||"-"} / ${g("alp")||"-"} / ${g("tb")||"-"}</b></td></tr></table>
 <table class="pd"><thead><tr><th>#</th><th>ยา (ความแรง)</th><th>ขนาดตามสั่ง</th><th>ขนาดที่เตรียม (mg)</th><th>ปริมาตรยา (ml)</th><th>Vial</th><th>สารน้ำ</th><th>วิธีให้ / เวลา</th><th>วัน</th><th>Lot/Exp</th><th>เตรียม</th><th>ตรวจ</th></tr></thead><tbody>${rows.join("")||`<tr><td colspan="12">ยังไม่มีรายการยาที่คำนวณได้ (กรอกน้ำหนัก ส่วนสูง และขนาดยา)</td></tr>`}</tbody></table>
 ${S.pg?`<div class="pn"><b>Premedication:</b> ${esc(S.pg.pre||"-")}${S.pg.home?`<br><b>Home medication:</b> ${esc(S.pg.home)}`:""}${S.pg.nt?`<br><b>หมายเหตุ protocol:</b> ${esc(S.pg.nt)}`:""}</div>`:""}
@@ -837,7 +837,7 @@ const vsMode=()=>(($("#stmd")||{}).value||"all")==="vshare";
 function vsCellHtml(x,print){const{m,r,c,nd}=x,d=DRUGS[r.d],cf=vsCfg(r.d),L=[];
  if(cf.ns)L.push(`<span class="e">🚫 ห้ามแชร์ขวด</span>`);
  m.allocs.forEach(a=>{const v=S.vials.find(z=>z.id===a.vid);if(print){L.push(`<b>${esc(a.lot)}</b> ${+a.takeMg.toFixed(2)}mg<br>BUD ${vsShortDt(a.budAt).replace(/\/\d\d /," ")}`);return}L.push(`Lot <b>${esc(a.lot)}</b> · ${+a.takeMg.toFixed(2)} mg · BUD ${vsShortDt(a.budAt)}${v&&v.expDate?` · Exp ${fmtBE(v.expDate)}`:""}`)});
- const need=m.shortMg>0?(d[1]?m.needNewVials:null):0;if(isOral14(d))return`<span class="m">${need!=null?need+" เม็ด":"-"}</span>`;
+ const need=m.shortMg>0?(d[1]?m.needNewVials:null):0;if(isOral14(d))return`<span class="m">${need!=null?need+" "+(c.oral?c.oral.un:"เม็ด"):"-"}</span>`;
  if(m.shortMg>0)L.push(print?`ใหม่ ${need!=null?need+"v ":""}${+m.shortMg.toFixed(2)}mg<br>Lot .........`:`ขวดใหม่ ${need!=null?need+" vial":""} (${+m.shortMg.toFixed(2)} mg)`);
  if(!print)m.blocked.filter(b=>!/No-Share/.test(b)).forEach(b=>L.push(`<span class="w">⚠ ${esc(b)}</span>`));
  if(!print&&m.allocs.length&&!vsMode())L.push(`<span class="m">เลือกโหมด "Vial Sharing" เพื่อตัดขวดเปิดและพิมพ์ Lot</span>`);
@@ -902,7 +902,9 @@ const BSAF = {
   gehan: ["Gehan & George", (w, h) => 0.0235 * w ** 0.51456 * h ** 0.42246],
 };
 const WB14 = {
-  abw: "น้ำหนักจริง (ABW) – ค่าเดิม",
+  /* "abw" คือค่าที่บันทึกไว้ในเครื่องเดิม จึงให้ชื่อนี้เป็นค่าเริ่มต้นใหม่ (เภสัชกรเลือก 22 ธ.ค. 2569) */
+  abw: "น้ำหนักจริง · carboplatin ใช้ AdjBW เมื่อ BMI ≥ 25 (ค่าเริ่มต้น)",
+  abwall: "น้ำหนักจริงทุกกรณี รวม carboplatin",
   ibw: "IBW (Devine)",
   adjbw: "AdjBW (IBW + 0.4×ส่วนเกิน)",
   auto: "อัตโนมัติ (อ้วน >120% IBW ใช้ AdjBW)",
@@ -1113,9 +1115,13 @@ ctx = function () {
     C = p && e1 && br ? (e1 * br) / 1.73 : null;
     const e2 = sc != null ? ckd14(a, Math.max(sc, fl), sx) : null;
     S.cf = p && e2 && br ? (e2 * br) / 1.73 : null;
+    S.cfw = null;
   } else {
     C = p ? crcl(a, W.use, sc, sx) : null;
-    S.cf = p && sc != null ? crcl(a, W.use, Math.max(sc, fl), sx) : null;
+    /* Calvert: BMI ≥ 25 ใช้ AdjBW · CrCl ที่ใช้เตือนยาอื่นยังเป็นน้ำหนักจริง */
+    const adj = S.c14.wb === "abw" && w && h && w / (h / 100) ** 2 >= 25 && W.A && W.A < w;
+    S.cfw = adj ? W.A : null;
+    S.cf = p && sc != null ? crcl(a, adj ? W.A : W.use, Math.max(sc, fl), sx) : null;
   }
   return { p, w, h, B, C };
 };
@@ -1142,11 +1148,12 @@ calcRow = function (r, B, C) {
   if (mg == null) return null;
   const raw = mg * (1 - (r.r || 0) / 100);
   mg = r.m === "fix" && !(+r.r) ? raw : rnd14(raw);
+  if (isOral14(d) && d[1] > 0) return oral14(r, d, mg, raw);
   return {
     mg,
     raw,
     vol: d[1] && d[2] ? (mg / d[1]) * d[2] : null,
-    vials: !d[1] ? null : isOral14(d) ? tabN18(r, mg).n : Math.ceil(mg / d[1] - 1e-9),
+    vials: d[1] ? Math.ceil(mg / d[1] - 1e-9) : null,
   };
 };
 
@@ -1181,39 +1188,38 @@ function combo14(di, mg) {
     cur,
   };
 }
-/* จำนวนเม็ด capecitabine ต่อครั้ง (วันละ 2 ครั้ง) ที่ใกล้ขนาดสั่งที่สุด */
-function split14(di, mg) {
-  const d0 = DRUGS[di];
-  if (!d0 || !isOral14(d0) || !mg || gk(d0[0]) !== "capecitabine") return null;
-  const T = [...new Set(DRUGS.filter((d) => isOral14(d) && gk(d[0]) === "capecitabine" && d[1] > 0).map((d) => +d[1]))].sort((a, b) => b - a);
-  if (!T.length) return null;
-  const per = mg / 2;
-  let best = null;
-  const a0 = T[0],
-    b0 = T[1] || 0;
-  for (let a = 0; a <= Math.ceil(per / a0) + 1; a++)
-    for (let b = 0; b <= (b0 ? Math.max(0, Math.ceil(a0 / b0) - 1) : 0); b++) {
-      const t = a * a0 + b * b0,
-        e = Math.abs(t - per);
-      if (t > 0 && (!best || e < best.e - 1e-6 || (Math.abs(e - best.e) < 1e-6 && a + b < best.a + best.b))) best = { t, e, a, b };
-    }
-  return best && { ...best, a0, b0, per };
+/* ---------- ยารับประทาน: จ่ายทั้งรอบในวันแรก (เภสัชต้อม 22 ธ.ค. 2569) ----------
+   capecitabine ปัดขนาดต่อวันเป็นเม็ดเต็ม แบ่งเช้า–เย็น เศษอยู่มื้อเช้า · ยาอื่นปัดจำนวนเม็ดขึ้น
+   vials = จำนวนเม็ดทั้งรอบ ยกเว้นแถวที่ใช้ nd (จะคูณวันตอนตัดสต็อก) */
+function oral14(r, d, mg, raw) {
+  const st = +d[1],
+    un = /\(cap\)/i.test(d[0]) ? "แคปซูล" : "เม็ด",
+    nd = +r.nd > 1 ? +r.nd : 0,
+    days = nd || oralDays14(r),
+    cape = gk(d[0]) === "capecitabine",
+    n = cape ? Math.max(1, Math.round(raw / st - 1e-9)) : Math.ceil(mg / st - 1e-9),
+    o = { days, st, un, perDay: n, tot: n * days, pct: raw ? ((n * st - raw) / raw) * 100 : 0 };
+  if (cape) Object.assign(o, { am: Math.ceil(n / 2) * st, pm: Math.floor(n / 2) * st });
+  return { mg: cape ? n * st : mg, raw, vol: null, vials: nd ? n : o.tot, oral: o };
 }
-function tabs14(di, mg) {
-  const best = split14(di, mg);
-  if (!best) return null;
-  const { a0, b0, per } = best,
-    pct = ((best.t - per) / per) * 100;
-  return `เช้า–เย็น ครั้งละ ${best.t} mg (${[best.a ? a0 + "×" + best.a : "", best.b ? b0 + "×" + best.b : ""].filter(Boolean).join(" + ")} เม็ด) · ${best.t * 2} mg/วัน${Math.abs(pct) >= 0.5 ? ` (${pct > 0 ? "+" : ""}${pct.toFixed(1)}%)` : ""}`;
+function oralDays14(r) {
+  const n = days18(r.dy).length;
+  if (n) return n;
+  const m = /D(?:ay)?\s*(\d+)\s*[–—-]\s*(?:D(?:ay)?\s*)?(\d+)/i.exec(`${r.dy || ""} ${r.dl || ""}`);
+  return m && +m[2] >= +m[1] ? +m[2] - +m[1] + 1 : 1;
 }
-
-/* จำนวนเม็ดตลอดรอบของยากิน (คูณวันที่กินแล้ว เว้นแต่แถวนั้นใช้ nd ซึ่งจะคูณตอนตัดสต็อก) */
-function tabN18(r, mg) {
-  const d = DRUGS[r.d],
-    days = +r.nd > 1 ? 1 : days18(r.dy).length || 1,
-    b = split14(r.d, mg);
-  if (b && b.a0 === d[1]) return { n: b.a * 2 * days, n2: b.b * 2 * days, b, days };
-  return { n: Math.ceil(mg / d[1] - 1e-9) * days, n2: 0, b, days };
+const oralPct14 = (c) => (Math.abs(c.oral.pct) >= 0.5 ? ` (${c.oral.pct > 0 ? "+" : ""}${c.oral.pct.toFixed(1)}% จากที่คำนวณ ${+c.raw.toFixed(1)} mg)` : "");
+function oralTxt14(c) {
+  const o = c && c.oral;
+  if (!o) return "";
+  const end = `${oralPct14(c)} · ${o.days} วัน รวม ${o.tot} ${o.un}`;
+  return o.am != null
+    ? `เช้า ${o.am} mg (${o.am / o.st} ${o.un}) · เย็น ${o.pm} mg (${o.pm / o.st} ${o.un}) · วันละ ${c.mg} mg${end}`
+    : `วันละ ${o.perDay} ${o.un} × ${o.st} mg = ${o.perDay * o.st} mg${end}`;
+}
+function vialCell14(c, r) {
+  if (!c || c.vials == null) return "-";
+  return c.oral ? `${c.oral.tot} ${c.oral.un}/${c.oral.days} วัน` : c.vials + (r && r.nd > 1 ? " ×" + r.nd + " วัน" : "");
 }
 
 /* ---------- แจ้งเตือนรายยา ---------- */
@@ -1364,7 +1370,7 @@ function c14Panel() {
     ["adjbw", "C-G · AdjBW", cg(W.A)],
     ["ckdepi", "CKD-EPI 2021", e1 && br ? (e1 * br) / 1.73 : null],
   ]
-    .map(([k, n, v]) => `<td${k === cur || (cur === "auto" && n.endsWith(W.lab)) ? ' class="c14on"' : ""}>${n}<b>${v ? v.toFixed(0) : "-"}</b></td>`)
+    .map(([k, n, v]) => `<td${k === cur || (k === "abw" && cur === "abwall") || (cur === "auto" && n.endsWith(W.lab)) ? ' class="c14on"' : ""}>${n}<b>${v ? v.toFixed(0) : "-"}</b></td>`)
     .join("");
   el.innerHTML = `<div class="g">
 <div><label>จำกัด BSA สูงสุด</label><select data-c14="bcap"><option value="0">ไม่จำกัด (ค่าเดิม)</option><option value="1" ${S.c14.bcap ? "selected" : ""}>จำกัดที่ 2.00 m²</option></select></div>
@@ -1372,7 +1378,7 @@ function c14Panel() {
 <div><label>SCr ขั้นต่ำใน Calvert</label><select data-c14="scr">${[["0", "ไม่ใช้"], ["0.7", "0.7"], ["0.8", "0.8 (ค่าเดิม)"], ["1", "1.0"]].map(([k, t]) => `<option value="${k}" ${+k === +S.c14.scr ? "selected" : ""}>${t}</option>`).join("")}</select></div>
 <div><label>การปัดเศษขนาดยา</label><select data-c14="rnd">${Object.entries(RND14).map(([k, t]) => `<option value="${k}" ${k === S.c14.rnd ? "selected" : ""}>${t}</option>`).join("")}</select></div></div>
 <div class="tw"><table class="c14t"><tr><th>BSA (m²)</th>${rowsB}</tr><tr><th>CrCl (mL/min)</th>${cr}</tr></table></div>
-<div class="m">BMI ${f14(bmi, 1)} · IBW ${f14(W.I, 1)} kg · AdjBW ${f14(W.A, 1)} kg · ABW/IBW ${W.I && w ? ((w / W.I) * 100).toFixed(0) + "%" : "-"} · ใช้ ${esc(W.lab || "-")}${br && B !== br ? ` · BSA จริง ${br.toFixed(2)} ใช้ ${B.toFixed(2)}` : ""}${S.cf ? ` · GFR ใน Calvert ${Math.min(S.cf, 125).toFixed(0)}${S.cf > 125 ? " (cap 125)" : ""}` : ""}<span id="c14n"></span><br>สูตร IBW (Devine) ชาย 50 / หญิง 45.5 + 2.3×(นิ้ว−60) · CKD-EPI 2021 ไม่มีตัวแปรเชื้อชาติ</div>`;
+<div class="m">BMI ${f14(bmi, 1)} · IBW ${f14(W.I, 1)} kg · AdjBW ${f14(W.A, 1)} kg · ABW/IBW ${W.I && w ? ((w / W.I) * 100).toFixed(0) + "%" : "-"} · ใช้ ${esc(W.lab || "-")}${br && B !== br ? ` · BSA จริง ${br.toFixed(2)} ใช้ ${B.toFixed(2)}` : ""}${S.cf ? ` · GFR ใน Calvert${S.cfw ? " (AdjBW)" : ""} ${Math.min(S.cf, 125).toFixed(0)}${S.cf > 125 ? " (cap 125)" : ""}` : ""}<span id="c14n"></span><br>สูตร IBW (Devine) ชาย 50 / หญิง 45.5 + 2.3×(นิ้ว−60) · CKD-EPI 2021 ไม่มีตัวแปรเชื้อชาติ</div>`;
 }
 {
   const _u = window.upd;
@@ -1382,7 +1388,7 @@ function c14Panel() {
     if (k) {
       const b = k.querySelector(".k:nth-child(1)"),
         c = k.querySelector(".k:nth-child(2)"),
-        lab = { abw: "C-G", ibw: "C-G·IBW", adjbw: "C-G·AdjBW", auto: "C-G·" + (wInfo(num("wt"), num("ht"), (ctx().p || {}).sx).lab || "ABW"), ckdepi: "CKD-EPI" }[S.c14.wb];
+        lab = { abw: "C-G", abwall: "C-G", ibw: "C-G·IBW", adjbw: "C-G·AdjBW", auto: "C-G·" + (wInfo(num("wt"), num("ht"), (ctx().p || {}).sx).lab || "ABW"), ckdepi: "CKD-EPI" }[S.c14.wb];
       if (b && b.firstChild && b.firstChild.nodeType === 3) b.firstChild.textContent = "BSA " + (BSAF[S.bsaf] || BSAF.mosteller)[0] + (S.c14.bcap ? " (cap 2)" : "");
       if (c && c.firstChild && c.firstChild.nodeType === 3) c.firstChild.textContent = "CrCl (" + lab + ")";
     }
@@ -1408,7 +1414,7 @@ function drows14() {
     const c = calcRow(r, B, C);
     if (c && td[7]) {
       const cb = combo14(r.d, c.mg),
-        t = tabs14(r.d, c.mg);
+        t = oralTxt14(c);
       if (cb) td[7].insertAdjacentHTML("beforeend", `<div class="m h14" title="ใช้ขวดหลายขนาดเพื่อลดยาเหลือทิ้ง (ตัดสต็อกยังตามขวดที่เลือก)">💡 ${cb.txt} เหลือ ${+cb.waste.toFixed(1)} mg (แทน ${+cb.cur.toFixed(1)})</div>`);
       if (t) td[7].insertAdjacentHTML("beforeend", `<div class="m h14">💊 ${esc(t)}</div>`);
     }
@@ -1473,7 +1479,7 @@ function notes14() {
         });
       document.querySelectorAll("#po table.pi small").forEach((s) => {
         if (/^BSA \(m²\)/.test(s.textContent)) s.textContent = "BSA (m²) · " + (BSAF[S.bsaf] || BSAF.mosteller)[0] + (S.c14.bcap ? " · cap 2.0" : "");
-        if (/^CrCl/.test(s.textContent) && S.c14.wb !== "abw") s.textContent = "CrCl (mL/min) · " + (S.c14.wb === "ckdepi" ? "CKD-EPI" : wInfo(num("wt"), num("ht"), (ctx().p || {}).sx).lab);
+        if (/^CrCl/.test(s.textContent) && !/^abw/.test(S.c14.wb)) s.textContent = "CrCl (mL/min) · " + (S.c14.wb === "ckdepi" ? "CKD-EPI" : wInfo(num("wt"), num("ht"), (ctx().p || {}).sx).lab);
       });
     } catch (e) {
       console.warn("v14 po", e);
@@ -1520,7 +1526,7 @@ function notes14() {
           v.orders.forEach((o, j) => {
             if ((act[j].rr || "").trim()) o.rr = act[j].rr.trim();
           });
-        v.calc = { bsaf: S.bsaf, bcap: !!S.c14.bcap, wb: S.c14.wb, scr: +S.c14.scr, rnd: S.c14.rnd };
+        v.calc = { bsaf: S.bsaf, bcap: !!S.c14.bcap, wb: S.c14.wb, cfw: S.cfw ? +S.cfw.toFixed(1) : null, scr: +S.c14.scr, rnd: S.c14.rnd };
       }
     } catch (e) {}
     return _s.apply(this, arguments);
@@ -1543,7 +1549,7 @@ function sum14() {
     const c = calcRow(r, B, C);
     if (!c) return;
     const d = DRUGS[r.d];
-    L.push(`${++n}. ${d[0]} ${r.v} ${r.m === "fix" ? UNI(d) : U[r.m] || ""}${+r.r ? ` ลด ${+r.r}%${r.rr ? " (" + r.rr + ")" : ""}` : ""} = ${c.mg} ${UNI(d)}${c.vol != null ? ` · ${c.vol.toFixed(1)} ml` : ""}${c.vials != null ? ` · ${c.vials} vial` : ""}${r.nd > 1 ? ` ×${r.nd} วัน` : ""}${r.dl || d[3] ? ` · ${r.dl || d[3]}` : ""}`);
+    L.push(`${++n}. ${d[0]} ${r.v} ${r.m === "fix" ? UNI(d) : U[r.m] || ""}${+r.r ? ` ลด ${+r.r}%${r.rr ? " (" + r.rr + ")" : ""}` : ""} = ${c.mg} ${UNI(d)}${c.vol != null ? ` · ${c.vol.toFixed(1)} ml` : ""}${c.oral ? ` · ${oralTxt14(c)}` : `${c.vials != null ? ` · ${c.vials} vial` : ""}${r.nd > 1 ? ` ×${r.nd} วัน` : ""}`}${r.dl || d[3] ? ` · ${r.dl || d[3]}` : ""}`);
   });
   const W = labw()
     .map((x) => x.replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&"))
@@ -2194,18 +2200,6 @@ function pass18(go) {
   saveVis = function (v) {
     const o = S.tab === "calc" && ovr18(gate18());
     if (o) v.ovr = { why: o.why, by: o.by, list: o.list };
-    /* capecitabine ที่จัดเม็ด 500+150: สต็อกเม็ด 500 ตัดตามปกติ ที่นี่ตัดเม็ด 150 */
-    if (S.tab === "calc" && ($("#stmd") || {}).value !== "none") {
-      const { B, C } = ctx();
-      let n = 0;
-      S.rows.forEach((r) => {
-        const c = calcRow(r, B, C),
-          t = c && isOral14(DRUGS[r.d]) && DRUGS[r.d][1] ? tabN18(r, c.mg) : null,
-          j = t && t.n2 ? DRUGS.findIndex((d) => isOral14(d) && gk(d[0]) === "capecitabine" && d[1] === t.b.b0) : -1;
-        if (j >= 0) (S.st[j] = Math.max(0, (+S.st[j] || 0) - t.n2 * Math.max(1, +r.nd || 1))), n++;
-      });
-      if (n) saveSt();
-    }
     return _s.apply(this, arguments);
   };
 }
@@ -2231,61 +2225,88 @@ function pass18(go) {
 }
 
 /* ===== v19 (2026-12-22): ฉลากยากินต่อครั้ง · Calvert ในผู้ป่วยน้ำหนักเกิน · HN ซ้ำ · ไฟล์สำรองครบและเข้ารหัส · ใช้ทีละแท็บ · สิทธิ์ผู้ดูแล ===== */
-/* ฉลากและใบสั่งผลิตของ capecitabine: ตัวใหญ่เป็นขนาดต่อครั้ง ไม่ใช่ขนาดรวมต่อวัน */
+/* ฉลากและใบสั่งผลิตของยากิน: บอกจำนวนเม็ดต่อครั้งหรือต่อวัน และจำนวนที่จ่ายทั้งรอบ */
 function oral18() {
   const { B, C } = ctx(),
     act = S.rows.map((r) => ({ r, c: calcRow(r, B, C) })).filter((x) => x.c),
     L = act.flatMap((x) => Array(Math.max(1, +x.r.nd || 1)).fill(x)),
     trs = [...document.querySelectorAll("#po table.pd tbody tr")],
-    lbs = [...document.querySelectorAll("#lb .lbl")],
-    t = (x) => {
-      const n = isOral14(DRUGS[x.r.d]) && DRUGS[x.r.d][1] ? tabN18(x.r, x.c.mg) : null;
-      return n && n.b ? n : null;
-    },
-    tabs = (n) => [n.b.a ? `${n.b.a0} mg × ${n.b.a}` : "", n.b.b ? `${n.b.b0} mg × ${n.b.b}` : ""].filter(Boolean).join(" + ");
+    lbs = [...document.querySelectorAll("#lb .lbl")];
   if (trs.length === act.length)
     trs.forEach((tr, j) => {
-      const n = t(act[j]);
-      if (n && tr.children[3]) tr.children[3].insertAdjacentHTML("beforeend", `<br><small>ต่อวัน แบ่ง 2 เวลา<br><b>ครั้งละ ${n.b.t} mg</b> (${tabs(n)})</small>`);
-      if (n && n.n2 && tr.children[5]) tr.children[5].innerHTML = `${n.n} + ${n.n2} เม็ด`;
+      const c = act[j].c,
+        o = c.oral;
+      if (!o || !tr.children[3]) return;
+      const t = o.am == null ? `วันละ ${o.perDay} ${o.un} (${o.perDay * o.st} mg)` : `ต่อวัน<br><b>เช้า ${o.am / o.st} ${o.un}<br>เย็น ${o.pm / o.st} ${o.un}</b>`;
+      tr.children[3].insertAdjacentHTML("beforeend", `<small style="display:block;line-height:1.25">${t}</small>`);
     });
   if (lbs.length === L.length)
     lbs.forEach((el, i) => {
-      const n = t(L[i]),
+      const { r, c } = L[i],
+        o = c.oral,
         s = el.querySelector(".ld span");
-      if (!n || !s) return;
+      if (!o || !s) return;
       const ld = el.querySelector(".ld"),
-        [dl, rt] = el.querySelectorAll(".lr");
-      ld.firstChild.textContent = DRUGS[L[i].r.d][0].replace(/\s*\((tab|cap)\)/i, "") + " ";
+        [dl, rt] = el.querySelectorAll(".lr"),
+        dy = r.dy ? " · " + esc(r.dy) : "",
+        q = (mg) => `${mg / o.st} ${o.un}`;
+      ld.firstChild.textContent = DRUGS[r.d][0].replace(/\s*\((tab|cap)\)/i, "") + ` ${o.st} mg `;
       ld.style.fontSize = "11pt";
-      s.textContent = `ครั้งละ ${n.b.t} mg`;
-      /* แทนบรรทัด "ใน รับประทาน" และ "PO mg/วัน" ด้วยวิธีกินต่อครั้ง ให้พอดีฉลาก 80×50 */
-      dl.innerHTML = `<b>วันละ 2 ครั้ง เช้า–เย็น</b>${L[i].r.dy ? " · " + esc(L[i].r.dy) : ""}`;
-      rt.innerHTML = `ครั้งละ ${tabs(n)} เม็ด`;
-      rt.insertAdjacentHTML("afterend", `<div class="lr l2">รวม ${n.b.t * 2} mg/วัน · จ่าย ${n.n + n.n2} เม็ด (${n.days} วัน)</div>`);
+      /* แทนบรรทัด "ใน รับประทาน" และ "PO mg/วัน" ด้วยวิธีกิน ให้พอดีฉลาก 80×50 */
+      if (o.am == null) {
+        s.textContent = `วันละ ${o.perDay} ${o.un}`;
+        dl.innerHTML = `<b>รับประทาน</b>${dy}`;
+        rt.innerHTML = `${o.perDay} × ${o.st} = ${o.perDay * o.st} mg/วัน (ขนาดที่คำนวณ ${c.mg} mg)`;
+      } else {
+        const eq = o.am === o.pm;
+        s.textContent = eq ? `ครั้งละ ${q(o.am)}` : o.pm ? `เช้า ${o.am / o.st} เย็น ${o.pm / o.st} ${o.un}` : `วันละ ${q(o.am)}`;
+        dl.innerHTML = `<b>วันละ ${o.pm ? "2 ครั้ง เช้า–เย็น" : "1 ครั้ง เช้า"}</b>${dy}`;
+        rt.innerHTML = eq ? `ครั้งละ ${o.am} mg` : `เช้า ${o.am} mg${o.pm ? ` · เย็น ${o.pm} mg` : ""}`;
+      }
+      rt.insertAdjacentHTML("afterend", `<div class="lr l2">รวม ${o.perDay * o.st} mg/วัน · จ่าย ${o.tot} ${o.un} (${o.days} วัน)</div>`);
     });
 }
-/* Calvert: ใช้น้ำหนักจริงในผู้ป่วย BMI ≥ 25 ทำให้ GFR สูงเกินจริง แสดงขนาดเมื่อใช้ AdjBW ให้เทียบ */
+/* ปัดเป็นเม็ดเต็มแล้วต่างจากขนาดที่คำนวณตั้งแต่ 10%: แจ้งให้ตัดสินใจ */
 {
   const _l = labw;
   labw = function () {
     const o = _l.apply(this, arguments),
-      { p, w, h, B, C } = ctx();
-    if (!p || S.c14.wb !== "abw" || !w || !h || w / (h / 100) ** 2 < 25) return o;
+      { B, C } = ctx();
+    S.rows.forEach((r) => {
+      const c = calcRow(r, B, C);
+      if (c && c.oral && Math.abs(c.oral.pct) >= 10) o.push(`<span class="w">${esc(DRUGS[r.d][0])}: จัดเป็นเม็ดเต็มได้ ${c.oral.perDay * c.oral.st} mg/วัน${esc(oralPct14(c))}</span>`);
+    });
+    return o;
+  };
+}
+/* Calvert เมื่อ BMI ≥ 25: บอกน้ำหนักที่ใช้ และขนาดจากน้ำหนักอีกแบบให้เทียบกับ cycle ก่อน */
+{
+  const _l = labw;
+  labw = function () {
+    const o = _l.apply(this, arguments),
+      { p, w, h, B, C } = ctx(),
+      wb = S.c14.wb,
+      bmi = w && h ? w / (h / 100) ** 2 : 0;
+    if (!p || (wb !== "abw" && wb !== "abwall") || bmi < 25) return o;
     S.rows.forEach((r) => {
       const c = r.m === "auc" && calcRow(r, B, C);
       if (!c) return;
-      let a = null;
-      S.c14.wb = "adjbw";
+      let x = null;
+      S.c14.wb = wb === "abw" ? "abwall" : "abw";
       try {
         ctx();
-        a = calcRow(r, B, C);
+        x = calcRow(r, B, C);
       } finally {
-        S.c14.wb = "abw";
+        S.c14.wb = wb;
         ctx();
       }
-      if (a && c.mg - a.mg > c.mg * 0.05)
-        o.push(sp14("w", `${esc(DRUGS[r.d][0])}: BMI ${(w / (h / 100) ** 2).toFixed(1)} คำนวณด้วยน้ำหนักจริงได้ ${c.mg} mg ถ้าใช้ AdjBW ได้ ${a.mg} mg (เลือกได้ที่ "สูตร BSA / CrCl")`));
+      if (!x || x.mg === c.mg) return;
+      const n = esc(DRUGS[r.d][0]);
+      o.push(
+        wb === "abw"
+          ? sp14("w", `${n}: BMI ${bmi.toFixed(1)} คำนวณด้วย AdjBW ${S.cfw.toFixed(1)} kg ได้ ${c.mg} mg (น้ำหนักจริงได้ ${x.mg} mg)`)
+          : sp14("w", `${n}: BMI ${bmi.toFixed(1)} คำนวณด้วยน้ำหนักจริงได้ ${c.mg} mg (AdjBW ได้ ${x.mg} mg)`),
+      );
     });
     return o;
   };
@@ -2827,15 +2848,6 @@ async function back20(sd) {
         have = (i) => +(smd === "vshare" ? S.sv20 || S.st : S.st)[i] || 0;
       if (smd === "vshare") (S.sv20 || []).forEach((n, i) => put(i, (+n || 0) - (+S.st[i] || 0)));
       else if (smd !== "none") v.orders.forEach((o) => o.di != null && o.vials != null && put(o.di, o.vials * (smd === "day1" ? 1 : o.nd || 1)));
-      if (smd !== "none") {
-        const { B, C } = ctx();
-        S.rows.forEach((r) => {
-          const c = calcRow(r, B, C),
-            t = c && isOral14(DRUGS[r.d]) && DRUGS[r.d][1] ? tabN18(r, c.mg) : null,
-            j = t && t.n2 ? DRUGS.findIndex((d) => isOral14(d) && gk(d[0]) === "capecitabine" && d[1] === t.b.b0) : -1;
-          if (j >= 0) put(j, t.n2 * Math.max(1, +r.nd || 1));
-        });
-      }
       /* ยอดไม่ติดลบ: ตัดได้เท่าที่มี จึงคืนเท่าที่ตัดจริง */
       Object.keys(st).forEach((i) => (st[i] = Math.min(st[i], have(i))) || delete st[i]);
       const now = Date.now(),
