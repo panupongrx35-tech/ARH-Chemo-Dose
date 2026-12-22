@@ -705,7 +705,7 @@ addEventListener("beforeprint",setPg);
 /* ===== Vial Sharing Module (FEFO + BUD Countdown + Hard Stop) ===== */
 const VS_KEY="arh_vials_v1",VS_NO_SHARE=/^(Bleomycin|Eribulin|Mitomycin)/i;
 Object.assign(S,{vials:[],vsLastMatch:{}});
-function vsLoad(){try{S.vials=JSON.parse(LS.getItem(VS_KEY)||"[]")}catch(e){S.vials=[]}}
+function vsLoad(){try{S.vials=vsCap(JSON.parse(LS.getItem(VS_KEY)||"[]"))}catch(e){S.vials=[]}}
 async function vsSave(){try{LS.setItem(VS_KEY,JSON.stringify(S.vials))}catch(e){}
  if(S.db){try{await S.db.collection("settings").doc("vial_shares").set({vials:S.vials,at:Date.now()})}catch(e){}}}
 function vsBudRemain(v,nowMs=Date.now()){const rem=(v.budAt||0)-nowMs;if(rem<=0)return{ms:0,txt:"หมดอายุ BUD",cls:"exp"};
@@ -744,7 +744,7 @@ function vVshare(){const now=Date.now(),openV=S.vials.filter(v=>v.status==="open
   <div><label>ยาในบัญชี</label><select id="vsDrug">${DRUGS.map((d,i)=>`<option value="${i}">${esc(d[0])} ${d[1]?d[1]+" mg":""}</option>`).join("")}</select></div>
   <div><label>Lot Number</label><input id="vsLot" placeholder="เช่น L2604A"></div>
   <div><label>วันหมดอายุขวด (Exp)</label><input id="vsExp" type="date" value="${addD(todayIso(),180)}"></div>
-  <div><label>อายุ BUD หลังเปิด (ชั่วโมง)</label><input id="vsBudH" type="number" step="0.5" value="24"></div>
+  <div><label>อายุ BUD หลังเปิด (ชั่วโมง)</label><input id="vsBudH" type="number" step="0.5" value="12"></div>
   <div><label>จุดเก็บ</label><select id="vsStor"><option value="fridge">ตู้เย็น 2–8°C</option><option value="bsc">ตู้ BSC</option><option value="room">อุณหภูมิห้อง</option></select></div>
   <div><label>ปริมาณเริ่มต้น (mg)</label><input id="vsInit" type="number" step="any" placeholder="อัตโนมัติตาม vial"></div>
  </div>
@@ -759,10 +759,10 @@ function vVshare(){const now=Date.now(),openV=S.vials.filter(v=>v.status==="open
  }</div></div>`}
 function bVshare(){const dSel=$("#vsDrug"),iInp=$("#vsInit");
  const syncInit=()=>{const d=DRUGS[+dSel.value]||[];if(d[1])iInp.placeholder=d[1]+" mg"};dSel.onchange=syncInit;syncInit();
- $("#vsOpenBtn").onclick=async()=>{const di=+dSel.value,d=DRUGS[di],initMg=parseFloat(iInp.value)||d[1]||0,budH=parseFloat($("#vsBudH").value)||24;
+ $("#vsOpenBtn").onclick=async()=>{const di=+dSel.value,d=DRUGS[di],initMg=parseFloat(iInp.value)||d[1]||0,budH=parseFloat($("#vsBudH").value)||vsCfg(di).h||12;
   if(!initMg){$("#vsMsg").innerHTML='<span class="e">ระบุปริมาณเริ่มต้น (mg)</span>';return}
   if(VS_NO_SHARE.test(d[0])){vsOpenHardStop("เปิดขวดแชร์ไม่ได้",[`ยา ${d[0]} อยู่ในกลุ่มห้ามแชร์ขวด (No-Share)`]);return}
-  const now=Date.now(),rec={id:"vs_"+now+"_"+Math.random().toString(36).slice(2,5),di,drugName:d[0],strengthMg:d[1]||initMg,lot:($("#vsLot").value||"").trim(),expDate:$("#vsExp").value,openedAt:now,budAt:now+budH*3600000,storage:$("#vsStor").value,initMg,remMg:initMg,status:"open",allocations:[]};
+  const now=Date.now(),rec={id:"vs_"+now+"_"+Math.random().toString(36).slice(2,5),di,drugName:d[0],strengthMg:d[1]||initMg,lot:($("#vsLot").value||"").trim(),expDate:$("#vsExp").value,openedAt:now,bv:2,budAt:now+budH*3600000,storage:$("#vsStor").value,initMg,remMg:initMg,status:"open",allocations:[]};
   S.vials.push(rec);S.st[di]=Math.max(0,(S.st[di]||0)-1);await Promise.all([vsSave(),saveSt()]);render();$("#vsMsg")&&($("#vsMsg").innerHTML='<span class="o">เปิดขวดแชร์และตัดสต็อกปิดผนึก 1 vial แล้ว ✓</span>')};
  $("#vsSweepBtn").onclick=async()=>{const now=Date.now();let n=0;S.vials.forEach(v=>{if(v.status==="open"&&(v.budAt||0)<=now){v.status="expired";n++}});await vsSave();render();$("#vsMsg")&&($("#vsMsg").innerHTML=`<span class="w">ทำเครื่องหมายหมดอายุ BUD แล้ว ${n} ขวด</span>`)};
  $("#app").onclick=async e=>{const id=e.target.dataset.vsDisc;if(!id)return;const v=S.vials.find(x=>x.id===id);if(!v)return;
@@ -775,7 +775,7 @@ TABS.vshare="Vial Sharing";
   $("#nav").onclick=e=>{const t=e.target.dataset.t;if(t){S.tab=t;render()}};
   const f=_vMap[S.tab]||vPt;$("#app").onclick=null;$("#app").innerHTML=f();(_bMap[S.tab]||(()=>{}))()}}
 {const _i=init;init=async function(){vsLoad();await _i();
- if(S.db){S.db.collection("settings").doc("vial_shares").onSnapshot(s=>{const o=s.data();if(o&&Array.isArray(o.vials)){S.vials=o.vials;if(S.tab==="vshare")render()}},()=>{})}
+ if(S.db){S.db.collection("settings").doc("vial_shares").onSnapshot(s=>{const o=s.data();if(o&&Array.isArray(o.vials)){S.vials=vsCap(o.vials);if(S.tab==="vshare")render()}},()=>{})}
  setInterval(()=>{if(S.tab==="vshare")vsTick();else if(S.tab==="calc")upd()},60000)}}
 {const _b=bCalc;bCalc=function(){_b();const sv=$("#sv");if(!sv)return;
  const orig=sv.onclick;sv.onclick=async function(){const smd=($("#stmd")||{}).value||"all";
@@ -795,25 +795,33 @@ TABS.vshare="Vial Sharing";
 /* ===== v4: BUD/No-Share ตามยา · Lot/BUD บนใบสั่งผลิตและฉลาก · คอลัมน์แหล่งที่มา (FEFO) ===== */
 const VS_BUD_KEY="arh_vsbud_v1",VS_STOR={fridge:"ตู้เย็น 2–8°C",bsc:"ตู้ BSC",room:"อุณหภูมิห้อง"};
 Object.assign(S,{vsBud:{}});
-const VS_USP="USP <797>: ขวด single-dose ที่เจาะในตู้ ISO 5 ใช้ภายใน 12 ชม. (ยังไม่มีข้อมูลฉลากเฉพาะ)";
-function vsDef(d){const n=d[0]||"",mg=+d[1]||0,R=(h,st,src,ns)=>({h,st,src,ns:!!ns});
+/* อัปเดต 22 ธ.ค. 2569: ใช้ค่าที่สั้นกว่าเสมอระหว่างตาราง BUD รพ.อรัญประเทศ (21 ธ.ค. 2569), USP <797> (SDV 12 ชม., MDV 28 วัน) และ BC Cancer Chemo Stability Chart (A–K 1 พ.ย. 2026, L–Z 1 ธ.ค. 2026) */
+const VS_HOS="ตาราง BUD รพ. 21 ธ.ค. 2569",VS_USP="USP <797>: ขวด single-dose ที่เจาะในตู้ ISO 5 ใช้ภายใน 12 ชม.",VS_BC="BC Cancer Stability Chart 2026";
+function vsDef(d){const n=d[0]||"",mg=+d[1]||0,R=(h,st,src,ns)=>({h,st,src,ns:!!ns}),H=x=>`${VS_HOS} · ${VS_USP}${x?" · "+x:""}`;
  if(/\((tab|cap)\)/i.test(n)||d[3]==="รับประทาน")return R(0,"room","ยารับประทาน ไม่ใช่ขวดฉีด",1);
  if(/^Trastuzumab SC/i.test(n))return R(0,"fridge","Fixed dose 600 mg ขวดใช้ครั้งเดียว",1);
- if(/^Eribulin/i.test(n))return R(0,"room","ขวดใช้ครั้งเดียว ไม่มี preservative (คงค่าจาก v3)",1);
- if(/^Bleomycin/i.test(n))return R(0,"fridge","คงค่าจาก v3 (หน่วย IU)",1);
- if(/^Mitomycin/i.test(n))return R(0,"room","คงค่าจาก v3 · ฉลากบางยี่ห้อระบุละลายแล้วเก็บ 2–8°C ได้ 14 วัน",1);
- if(/^Carboplatin/i.test(n))return R(336,"room","ฉลาก: multi-dose vial คงตัว 14 วันที่ 25°C หลังเจาะหลายครั้ง");
- if(/^Cisplatin/i.test(n))return R(672,"room","ฉลาก: ยาที่เหลือในขวดสีชาคงตัว 28 วัน ป้องกันแสง (7 วันถ้าโดนแสง) ห้ามแช่เย็น");
- if(/^Paclitaxel/i.test(n))return R(672,"room","ฉลาก multi-dose vial: 28 วันที่ 25°C (เฉพาะขวดที่ฉลากระบุ multi-dose)");
- if(/^Gemcitabine/i.test(n))return R(24,"room","ฉลาก: ละลายแล้ว 24 ชม. อุณหภูมิห้อง ห้ามแช่เย็น (ตกผลึก)");
- if(/^Pemetrexed/i.test(n))return R(24,"fridge","ฉลาก: ละลายแล้ว 24 ชม. 2–8°C");
- if(/^Cyclophosphamide/i.test(n))return R(24,"fridge","ฉลาก: ละลายแล้ว 24 ชม. ที่ห้อง / 6 วันที่ 2–8°C ไม่มี preservative จึงตั้ง 24 ชม.");
- if(/^Trastuzumab$/i.test(n))return mg>=400?R(672,"fridge","ฉลาก 440 mg multi-dose ละลายด้วย BWFI ที่มากับกล่อง: 28 วัน 2–8°C (ถ้าใช้ SWFI ให้ใช้ทันที)"):R(24,"fridge","ขวด 150 mg single-dose: ฉลาก EU ระบุละลายแล้ว 48 ชม. 2–8°C จึงตั้ง 24 ชม.");
- if(/^T-DM1/i.test(n))return R(24,"fridge","ฉลาก: ละลายแล้ว 24 ชม. 2–8°C");
- if(/^5-FU/i.test(n))return R(12,"room",VS_USP+" · ห้ามแช่เย็น (ตกตะกอน)");
- if(/^(Doxorubicin|Bevacizumab|Cetuximab|Panitumumab|Pembrolizumab|Nivolumab|Atezolizumab|Durvalumab|Ipilimumab)/i.test(n))return R(12,"fridge",VS_USP);
- return R(12,"room",VS_USP)}
-function vsCfg(di){const d=DRUGS[di]||["",0,0,""],b=vsDef(d),o=S.vsBud[di];return o?{...b,...o,ov:1}:b}
+ if(/^Eribulin/i.test(n))return R(12,"fridge",H("ถ้าเก็บอุณหภูมิห้องใช้ได้ไม่เกิน 4 ชม."),1);
+ if(/^Bleomycin/i.test(n))return R(12,"fridge",H("ละลายด้วย NSS ห้าม D5W · หน่วย IU"),1);
+ if(/^Mitomycin/i.test(n))return R(12,"fridge",H("ป้องกันแสง · ฉลาก US ให้ความคงตัวทางเคมี 14 วัน แต่ขวดไม่มีสารกันเสีย"),1);
+ if(/^Carboplatin/i.test(n))return R(12,"room",H("ป้องกันแสง · Kemocarb/Naprod เป็นขวด single-dose ตามกล่อง ค่า 14 วันในฉลาก US ใช้ได้เฉพาะขวด multiple-dose"));
+ if(/^Cisplatin/i.test(n))return R(12,"room",H("ป้องกันแสง ห้ามแช่เย็น · Platol เป็นขวด single-dose ตามใบแทรก ค่า 28 วันในฉลาก US ใช้ได้เฉพาะขวด multiple-dose"));
+ if(/^Paclitaxel/i.test(n))return R(672,"room",`${VS_HOS} · USP <797>: ขวด multiple-dose ไม่เกิน 28 วัน · Paclitero 300 mg กล่องระบุ multiple-dose และผู้จำหน่ายยืนยัน 28 วัน · ถ้าเปลี่ยนยี่ห้อต้องตรวจใหม่ (${VS_BC}: ขวด 300 mg ของ Accord/Sandoz ได้ 24 ชม.)`);
+ if(/^Leucovorin/i.test(n))return R(8,"fridge",`${VS_BC}: สารละลาย 10 mg/mL ใช้ได้ 8 ชม. หลังเจาะ · ตาราง รพ. แผ่นอ้างอิง ≤8 ชม. · ป้องกันแสง`);
+ if(/^Doxorubicin/i.test(n))return R(8,"fridge",`${VS_BC}: ขวดที่เจาะแล้ว 8 ชม. (Accord, Teva) · ตาราง รพ. แผ่นอ้างอิง ≤8 ชม. · ป้องกันแสง`);
+ if(/^Gemcitabine/i.test(n))return R(12,"room",H("ห้ามแช่เย็น (ตกผลึก) · ความคงตัวทางเคมี 24 ชม."));
+ if(/^Pemetrexed/i.test(n))return R(12,"fridge",H(VS_BC+": ละลายแล้ว 12 ชม. 2–8°C"));
+ if(/^Cyclophosphamide/i.test(n))return R(12,"fridge",H("ไม่มีสารกันเสีย"));
+ if(/^Trastuzumab$/i.test(n))return mg>=400?R(672,"fridge",`${VS_HOS} · 440 mg ละลายด้วย BWFI: 28 วัน 2–8°C (${VS_BC}) · ถ้าตัวทำละลายไม่ใช่ BWFI ให้ใช้ไม่เกิน 12 ชม.`):R(12,"fridge",H("ขวด 150 mg เป็น single-dose"));
+ if(/^T-DM1/i.test(n))return R(12,"fridge",H(VS_BC+": ละลายแล้ว 12 ชม. 2–8°C"));
+ if(/^5-FU/i.test(n))return R(12,"room",H("ป้องกันแสง ห้ามแช่เย็น (ตกผลึก)"));
+ if(/^Cetuximab/i.test(n))return R(12,"fridge",H("ถ้าเก็บอุณหภูมิห้องใช้ได้ไม่เกิน 8 ชม."));
+ if(/^(Bevacizumab|Panitumumab|Pembrolizumab|Nivolumab|Atezolizumab|Durvalumab)/i.test(n))return R(12,"fridge",H());
+ if(/^Ipilimumab/i.test(n))return R(12,"fridge",VS_USP+" · ไม่มีในตาราง รพ.");
+ if(/^(Oxaliplatin|Irinotecan|Docetaxel|Etoposide)/i.test(n))return R(12,"room",H());
+ return R(12,"room",VS_USP+" · ไม่มีในตาราง รพ. ต้องตรวจใบแทรก")}
+function vsCfg(di){const d=DRUGS[di]||["",0,0,""],b=vsDef(d),o=S.vsBud[di];return o?{...b,...o,ov:1,src:(o.h>b.h&&!o.ns?`⚠ ยาวกว่าค่าอ้างอิง (${b.h} ชม.) · `:"")+b.src}:b}
+/* ขวดที่เปิดไว้ก่อนแก้ค่า (ไม่มี bv) อาจถือ BUD เดิม 14/28 วัน: ย่อให้ไม่เกินค่าปัจจุบันนับจากเวลาที่เปิด */
+function vsCap(a){(a||[]).forEach(v=>{if(!v||v.bv||v.status!=="open"||!v.openedAt)return;const h=vsCfg(v.di).h,m=v.openedAt+h*3600000;if(h>0&&(v.budAt||0)>m){v.budAt0=v.budAt;v.budAt=m}});return a}
 /* VS_NO_SHARE.test(ชื่อยา) ที่ v3 เรียกใช้ จะอ่านจากตารางนี้ (ชื่อซ้ำหลายขนาด: ถ้าขนาดใดถูกตั้งห้ามแชร์ ถือว่าห้ามทั้งหมด) */
 VS_NO_SHARE.test=nm=>DRUGS.some((d,i)=>d[0]===nm&&vsCfg(i).ns);
 function vsBudLoad(){try{S.vsBud=JSON.parse(LS.getItem(VS_BUD_KEY)||"{}")||{}}catch(e){S.vsBud={}}}
@@ -857,7 +865,7 @@ function vsPrintFill(){if(!vsMode())return;const PL=vsPlan();
    if(fl[0])el.insertBefore(ln,fl[0]);else el.appendChild(ln)}})}
 {const _p=po;po=function(){_p.apply(this,arguments);vsPrintFill()}}
 /* ใช้ค่า BUD/จุดเก็บตามยาในฟอร์มเปิดขวด + ตารางตั้งค่า */
-{const _v=vVshare;vVshare=function(){return _v()+`<div class="card"><details id="vsCfgD"${S.vsCfgOpen?" open":""}><summary><b>ตั้งค่า BUD หลังเปิดขวด / ห้ามแชร์ ตามรายการยา</b> <span class="m">(ค่าเริ่มต้นจากฉลากผู้ผลิต และ USP &lt;797&gt; · แก้ให้ตรงเอกสารกำกับยาของ รพ. ได้)</span></summary>
+{const _v=vVshare;vVshare=function(){return _v()+`<div class="card"><details id="vsCfgD"${S.vsCfgOpen?" open":""}><summary><b>ตั้งค่า BUD หลังเปิดขวด / ห้ามแชร์ ตามรายการยา</b> <span class="m">(ค่าเริ่มต้นจากตาราง BUD ของ รพ. 21 ธ.ค. 2569, USP &lt;797&gt; และ BC Cancer 2026 โดยใช้ค่าที่สั้นกว่า · แก้ให้ตรงใบแทรกยี่ห้อที่ใช้ได้)</span></summary>
  <div class="tw" style="margin-top:8px"><table><thead><tr><th>ยา</th><th>BUD (ชม.)</th><th>จุดเก็บ</th><th>ห้ามแชร์</th><th>ที่มา</th></tr></thead><tbody>${DRUGS.map((d,i)=>{const c=vsCfg(i);
   return`<tr${c.ov?' style="background:var(--pl)"':""}><td>${esc(d[0])} ${d[1]?d[1]+" mg":""}</td><td><input type="number" step="0.5" min="0" style="width:80px" data-vb="${i}" data-f="h" value="${c.h}"></td>
   <td><select style="width:auto" data-vb="${i}" data-f="st">${Object.entries(VS_STOR).map(([k,t])=>`<option value="${k}" ${c.st===k?"selected":""}>${t}</option>`).join("")}</select></td>
