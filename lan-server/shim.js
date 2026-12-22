@@ -189,8 +189,6 @@ function install(){
  ["input","change","click"].forEach(t=>document.addEventListener(t,e=>{if(e.target.closest&&e.target.closest("#app")&&(t!=="click"||!VIEW.includes(S.tab)))dirty=true},true));
  /* บันทึก DTP จากการ override Vial Sharing เดิมเก็บเฉพาะในเครื่อง */
  lsPc=()=>S.pcr.filter(x=>x.id&&!applied.has(K("pcare",x.id))).forEach(x=>{const{id,...d}=x;write("create","pcare",id,d).catch(()=>{})});
- /* เดิมเมื่อแอดมินคืนค่ายาเป็นค่าเริ่มต้น เครื่องอื่นที่เปิดค้างจะยังใช้ความเข้มข้นเก่า */
- const _d=applyDrugOv;applyDrugOv=function(o){DRUG0.forEach((d,i)=>{DRUGS[i]=d.slice()});_d(o)};
  new MutationObserver(lock).observe(document.querySelector("#app"),{childList:true,subtree:true});
  const _i=init;init=async function(){DEF=J({alerts:S.al,stock:{st:S.st,mn:S.mn},drugs:{ov:{}},protocols:{p:{}},drugadd:{list:[]},holidays:{h:{}},vs_bud:{o:{}},vial_shares:{vials:[]},calc14:S.c14||{},logo:{src:""}});
   remote.forEach((v,k)=>applied.set(k,v));started=true;await _i.apply(this,arguments);chip();idle();bar()}}
