@@ -271,7 +271,7 @@ func (s *Server) Handler() http.Handler {
 		http.NotFound(w, r)
 	})
 	m.HandleFunc("GET /api/state", func(w http.ResponseWriter, r *http.Request) {
-		o := map[string]any{"setup": s.st.NeedsSetup(), "serverPC": isServerPC(r), "user": nil}
+		o := map[string]any{"setup": s.st.NeedsSetup(), "serverPC": isServerPC(r), "user": nil, "ver": version}
 		if _, x := s.current(r); x != nil {
 			o["user"] = pubUser(x.user)
 		}
@@ -528,7 +528,7 @@ func (s *Server) adminInfo(w http.ResponseWriter, r *http.Request, _ string, _ *
 	s.st.mu.RLock()
 	lb := s.st.LastBackup
 	s.st.mu.RUnlock()
-	writeJSON(w, 200, map[string]any{"users": U, "log": log, "urls": s.urls(), "backup": lb.UnixMilli()})
+	writeJSON(w, 200, map[string]any{"users": U, "log": log, "urls": s.urls(), "ver": version, "backup": lb.UnixMilli()})
 }
 
 func (s *Server) urls() []string {

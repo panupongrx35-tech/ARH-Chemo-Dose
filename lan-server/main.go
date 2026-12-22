@@ -20,6 +20,9 @@ import (
 	bolt "go.etcd.io/bbolt"
 )
 
+// version ใส่ตอนประกอบ (build.sh): วันที่ / รหัสของไฟล์แอป ใช้บอกว่าเครื่องแม่เป็นชุดไหน
+var version = "dev"
+
 func main() {
 	exe, _ := os.Executable()
 	base := filepath.Dir(exe)
@@ -86,6 +89,7 @@ func run(base, dir, app string, port int, quiet bool) error {
 	keepAwake()
 	fmt.Println("==============================================================")
 	fmt.Println("  ARH Chemo Dose - LAN server is RUNNING")
+	fmt.Println("  Version", version)
 	fmt.Println("  Keep this window open during working hours.")
 	fmt.Println("==============================================================")
 	for _, u := range s.urls() {
