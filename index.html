@@ -323,7 +323,7 @@ function po(){lb();ap();const el=$("#po");if(!el)return;const{p,B,C}=ctx(),{dt,c
  el.innerHTML=`<div class="pg"><div class="ph"><img src="${document.querySelector("header img").src}" alt=""><div><b>โรงพยาบาลอรัญประเทศ</b> · กลุ่มงานเภสัชกรรม<div class="pt">ใบสั่งผลิตยาเคมีบำบัด</div><small>Cytotoxic Drug Compounding Order</small></div><table class="pb"><tr><td>เลขที่ ...............</td></tr><tr><td>วันที่ให้ยา <b>${fmtBE(dt)}</b></td></tr><tr><td>${S.pg&&S.pg.g==="IPD"?"☐ OPD ☑ IPD":S.pg&&S.pg.g==="OPD"?"☑ OPD ☐ IPD":"☐ OPD ☐ IPD"} · Ward ........</td></tr></table></div>
 <table class="pi"><tr>${box("HN",esc(p?.hn||""))}${box("ชื่อ-สกุล",esc(p?.nm||""))}${box("เพศ",p?.sx==="M"?"ชาย":p?.sx==="F"?"หญิง":"")}${box("อายุ / วันเกิด",p?(age(p)??"-")+" ปี"+(p.dob?" · "+fmtBE(p.dob):""):"")}</tr>
 <tr><td colspan="2"><small>Diagnosis</small><br><b>${esc(p?.dx||"")}</b></td><td colspan="2"><small>Protocol / Cycle</small><br><b>${esc(S.pcn||p?.pc||"")}</b> · Cycle <b>${esc(cy||"")}</b>${S.pg&&S.pg.c?` · รอบละ ${S.pg.c} วัน`:""}</td></tr></table>
-<table class="pi"><tr>${box("น้ำหนัก (kg)",g("wt"))}${box("ส่วนสูง (cm)",g("ht"))}${box("BSA (m²) · "+(S.bsaf==="dubois"?"Du Bois":"Mosteller"),B?B.toFixed(2):"")}${box("SCr (mg/dL)",g("sc"))}${box("CrCl (mL/min)",C?C.toFixed(0)+(S.cf&&S.rows.some(r=>r.on!==false&&r.m==="auc")?`<br><small>GFR ที่ใช้คำนวณ carboplatin ${Math.min(S.cf,125).toFixed(0)} (SCr ขั้นต่ำตามที่ตั้ง · สูงสุด 125)</small>`:""):"")}</tr>
+<table class="pi"><tr>${box("น้ำหนัก (kg)",g("wt"))}${box("ส่วนสูง (cm)",g("ht"))}${box("BSA (m²) · "+(S.bsaf==="dubois"?"Du Bois":"Mosteller"),B?B.toFixed(2):"")}${box("SCr (mg/dL)",g("sc"))}${box("CrCl (mL/min)",C?C.toFixed(0)+(S.cf&&S.rows.some(r=>r.on!==false&&r.m==="auc")?`<br><small>GFR ที่ใช้คำนวณ carboplatin ${Math.min(S.cf,125).toFixed(0)} (${S.cfw?`AdjBW ${S.cfw.toFixed(1)} kg · `:""}SCr ขั้นต่ำตามที่ตั้ง · สูงสุด 125)</small>`:""):"")}</tr>
 <tr><td${fl(num("hb"),A.hb)}><small>Hb / Hct</small><br><b>${g("hb")||"-"} / ${g("hct")||"-"}</b></td><td${fl(num("wbc"),A.wbc)}><small>WBC</small><br><b>${g("wbc")||"&nbsp;"}</b></td><td${fl(num("anc"),A.anc)}><small>ANC</small><br><b>${g("anc")||"&nbsp;"}</b></td><td${fl(num("plt"),A.plt)}><small>Platelet</small><br><b>${g("plt")||"&nbsp;"}</b></td><td><small>AST / ALT / ALP / T.bili</small><br><b>${g("ast")||"-"} / ${g("alt")||"-"} / ${g("alp")||"-"} / ${g("tb")||"-"}</b></td></tr></table>
 <table class="pd"><thead><tr><th>#</th><th>ยา (ความแรง)</th><th>ขนาดตามสั่ง</th><th>ขนาดที่เตรียม (mg)</th><th>ปริมาตรยา (ml)</th><th>Vial</th><th>สารน้ำ</th><th>วิธีให้ / เวลา</th><th>วัน</th><th>Lot/Exp</th><th>เตรียม</th><th>ตรวจ</th></tr></thead><tbody>${rows.join("")||`<tr><td colspan="12">ยังไม่มีรายการยาที่คำนวณได้ (กรอกน้ำหนัก ส่วนสูง และขนาดยา)</td></tr>`}</tbody></table>
 ${S.pg?`<div class="pn"><b>Premedication:</b> ${esc(S.pg.pre||"-")}${S.pg.home?`<br><b>Home medication:</b> ${esc(S.pg.home)}`:""}${S.pg.nt?`<br><b>หมายเหตุ protocol:</b> ${esc(S.pg.nt)}`:""}</div>`:""}
@@ -902,7 +902,9 @@ const BSAF = {
   gehan: ["Gehan & George", (w, h) => 0.0235 * w ** 0.51456 * h ** 0.42246],
 };
 const WB14 = {
-  abw: "น้ำหนักจริง (ABW) – ค่าเดิม",
+  /* "abw" คือค่าที่บันทึกไว้ในเครื่องเดิม จึงให้ชื่อนี้เป็นค่าเริ่มต้นใหม่ (เภสัชกรเลือก 22 ธ.ค. 2569) */
+  abw: "น้ำหนักจริง · carboplatin ใช้ AdjBW เมื่อ BMI ≥ 25 (ค่าเริ่มต้น)",
+  abwall: "น้ำหนักจริงทุกกรณี รวม carboplatin",
   ibw: "IBW (Devine)",
   adjbw: "AdjBW (IBW + 0.4×ส่วนเกิน)",
   auto: "อัตโนมัติ (อ้วน >120% IBW ใช้ AdjBW)",
@@ -1113,9 +1115,13 @@ ctx = function () {
     C = p && e1 && br ? (e1 * br) / 1.73 : null;
     const e2 = sc != null ? ckd14(a, Math.max(sc, fl), sx) : null;
     S.cf = p && e2 && br ? (e2 * br) / 1.73 : null;
+    S.cfw = null;
   } else {
     C = p ? crcl(a, W.use, sc, sx) : null;
-    S.cf = p && sc != null ? crcl(a, W.use, Math.max(sc, fl), sx) : null;
+    /* Calvert: BMI ≥ 25 ใช้ AdjBW · CrCl ที่ใช้เตือนยาอื่นยังเป็นน้ำหนักจริง */
+    const adj = S.c14.wb === "abw" && w && h && w / (h / 100) ** 2 >= 25 && W.A && W.A < w;
+    S.cfw = adj ? W.A : null;
+    S.cf = p && sc != null ? crcl(a, adj ? W.A : W.use, Math.max(sc, fl), sx) : null;
   }
   return { p, w, h, B, C };
 };
@@ -1364,7 +1370,7 @@ function c14Panel() {
     ["adjbw", "C-G · AdjBW", cg(W.A)],
     ["ckdepi", "CKD-EPI 2021", e1 && br ? (e1 * br) / 1.73 : null],
   ]
-    .map(([k, n, v]) => `<td${k === cur || (cur === "auto" && n.endsWith(W.lab)) ? ' class="c14on"' : ""}>${n}<b>${v ? v.toFixed(0) : "-"}</b></td>`)
+    .map(([k, n, v]) => `<td${k === cur || (k === "abw" && cur === "abwall") || (cur === "auto" && n.endsWith(W.lab)) ? ' class="c14on"' : ""}>${n}<b>${v ? v.toFixed(0) : "-"}</b></td>`)
     .join("");
   el.innerHTML = `<div class="g">
 <div><label>จำกัด BSA สูงสุด</label><select data-c14="bcap"><option value="0">ไม่จำกัด (ค่าเดิม)</option><option value="1" ${S.c14.bcap ? "selected" : ""}>จำกัดที่ 2.00 m²</option></select></div>
@@ -1372,7 +1378,7 @@ function c14Panel() {
 <div><label>SCr ขั้นต่ำใน Calvert</label><select data-c14="scr">${[["0", "ไม่ใช้"], ["0.7", "0.7"], ["0.8", "0.8 (ค่าเดิม)"], ["1", "1.0"]].map(([k, t]) => `<option value="${k}" ${+k === +S.c14.scr ? "selected" : ""}>${t}</option>`).join("")}</select></div>
 <div><label>การปัดเศษขนาดยา</label><select data-c14="rnd">${Object.entries(RND14).map(([k, t]) => `<option value="${k}" ${k === S.c14.rnd ? "selected" : ""}>${t}</option>`).join("")}</select></div></div>
 <div class="tw"><table class="c14t"><tr><th>BSA (m²)</th>${rowsB}</tr><tr><th>CrCl (mL/min)</th>${cr}</tr></table></div>
-<div class="m">BMI ${f14(bmi, 1)} · IBW ${f14(W.I, 1)} kg · AdjBW ${f14(W.A, 1)} kg · ABW/IBW ${W.I && w ? ((w / W.I) * 100).toFixed(0) + "%" : "-"} · ใช้ ${esc(W.lab || "-")}${br && B !== br ? ` · BSA จริง ${br.toFixed(2)} ใช้ ${B.toFixed(2)}` : ""}${S.cf ? ` · GFR ใน Calvert ${Math.min(S.cf, 125).toFixed(0)}${S.cf > 125 ? " (cap 125)" : ""}` : ""}<span id="c14n"></span><br>สูตร IBW (Devine) ชาย 50 / หญิง 45.5 + 2.3×(นิ้ว−60) · CKD-EPI 2021 ไม่มีตัวแปรเชื้อชาติ</div>`;
+<div class="m">BMI ${f14(bmi, 1)} · IBW ${f14(W.I, 1)} kg · AdjBW ${f14(W.A, 1)} kg · ABW/IBW ${W.I && w ? ((w / W.I) * 100).toFixed(0) + "%" : "-"} · ใช้ ${esc(W.lab || "-")}${br && B !== br ? ` · BSA จริง ${br.toFixed(2)} ใช้ ${B.toFixed(2)}` : ""}${S.cf ? ` · GFR ใน Calvert${S.cfw ? " (AdjBW)" : ""} ${Math.min(S.cf, 125).toFixed(0)}${S.cf > 125 ? " (cap 125)" : ""}` : ""}<span id="c14n"></span><br>สูตร IBW (Devine) ชาย 50 / หญิง 45.5 + 2.3×(นิ้ว−60) · CKD-EPI 2021 ไม่มีตัวแปรเชื้อชาติ</div>`;
 }
 {
   const _u = window.upd;
@@ -1382,7 +1388,7 @@ function c14Panel() {
     if (k) {
       const b = k.querySelector(".k:nth-child(1)"),
         c = k.querySelector(".k:nth-child(2)"),
-        lab = { abw: "C-G", ibw: "C-G·IBW", adjbw: "C-G·AdjBW", auto: "C-G·" + (wInfo(num("wt"), num("ht"), (ctx().p || {}).sx).lab || "ABW"), ckdepi: "CKD-EPI" }[S.c14.wb];
+        lab = { abw: "C-G", abwall: "C-G", ibw: "C-G·IBW", adjbw: "C-G·AdjBW", auto: "C-G·" + (wInfo(num("wt"), num("ht"), (ctx().p || {}).sx).lab || "ABW"), ckdepi: "CKD-EPI" }[S.c14.wb];
       if (b && b.firstChild && b.firstChild.nodeType === 3) b.firstChild.textContent = "BSA " + (BSAF[S.bsaf] || BSAF.mosteller)[0] + (S.c14.bcap ? " (cap 2)" : "");
       if (c && c.firstChild && c.firstChild.nodeType === 3) c.firstChild.textContent = "CrCl (" + lab + ")";
     }
@@ -1473,7 +1479,7 @@ function notes14() {
         });
       document.querySelectorAll("#po table.pi small").forEach((s) => {
         if (/^BSA \(m²\)/.test(s.textContent)) s.textContent = "BSA (m²) · " + (BSAF[S.bsaf] || BSAF.mosteller)[0] + (S.c14.bcap ? " · cap 2.0" : "");
-        if (/^CrCl/.test(s.textContent) && S.c14.wb !== "abw") s.textContent = "CrCl (mL/min) · " + (S.c14.wb === "ckdepi" ? "CKD-EPI" : wInfo(num("wt"), num("ht"), (ctx().p || {}).sx).lab);
+        if (/^CrCl/.test(s.textContent) && !/^abw/.test(S.c14.wb)) s.textContent = "CrCl (mL/min) · " + (S.c14.wb === "ckdepi" ? "CKD-EPI" : wInfo(num("wt"), num("ht"), (ctx().p || {}).sx).lab);
       });
     } catch (e) {
       console.warn("v14 po", e);
@@ -1520,7 +1526,7 @@ function notes14() {
           v.orders.forEach((o, j) => {
             if ((act[j].rr || "").trim()) o.rr = act[j].rr.trim();
           });
-        v.calc = { bsaf: S.bsaf, bcap: !!S.c14.bcap, wb: S.c14.wb, scr: +S.c14.scr, rnd: S.c14.rnd };
+        v.calc = { bsaf: S.bsaf, bcap: !!S.c14.bcap, wb: S.c14.wb, cfw: S.cfw ? +S.cfw.toFixed(1) : null, scr: +S.c14.scr, rnd: S.c14.rnd };
       }
     } catch (e) {}
     return _s.apply(this, arguments);
@@ -2265,27 +2271,34 @@ function oral18() {
       rt.insertAdjacentHTML("afterend", `<div class="lr l2">รวม ${n.b.t * 2} mg/วัน · จ่าย ${n.n + n.n2} เม็ด (${n.days} วัน)</div>`);
     });
 }
-/* Calvert: ใช้น้ำหนักจริงในผู้ป่วย BMI ≥ 25 ทำให้ GFR สูงเกินจริง แสดงขนาดเมื่อใช้ AdjBW ให้เทียบ */
+/* Calvert เมื่อ BMI ≥ 25: บอกน้ำหนักที่ใช้ และขนาดจากน้ำหนักอีกแบบให้เทียบกับ cycle ก่อน */
 {
   const _l = labw;
   labw = function () {
     const o = _l.apply(this, arguments),
-      { p, w, h, B, C } = ctx();
-    if (!p || S.c14.wb !== "abw" || !w || !h || w / (h / 100) ** 2 < 25) return o;
+      { p, w, h, B, C } = ctx(),
+      wb = S.c14.wb,
+      bmi = w && h ? w / (h / 100) ** 2 : 0;
+    if (!p || (wb !== "abw" && wb !== "abwall") || bmi < 25) return o;
     S.rows.forEach((r) => {
       const c = r.m === "auc" && calcRow(r, B, C);
       if (!c) return;
-      let a = null;
-      S.c14.wb = "adjbw";
+      let x = null;
+      S.c14.wb = wb === "abw" ? "abwall" : "abw";
       try {
         ctx();
-        a = calcRow(r, B, C);
+        x = calcRow(r, B, C);
       } finally {
-        S.c14.wb = "abw";
+        S.c14.wb = wb;
         ctx();
       }
-      if (a && c.mg - a.mg > c.mg * 0.05)
-        o.push(sp14("w", `${esc(DRUGS[r.d][0])}: BMI ${(w / (h / 100) ** 2).toFixed(1)} คำนวณด้วยน้ำหนักจริงได้ ${c.mg} mg ถ้าใช้ AdjBW ได้ ${a.mg} mg (เลือกได้ที่ "สูตร BSA / CrCl")`));
+      if (!x || x.mg === c.mg) return;
+      const n = esc(DRUGS[r.d][0]);
+      o.push(
+        wb === "abw"
+          ? sp14("w", `${n}: BMI ${bmi.toFixed(1)} คำนวณด้วย AdjBW ${S.cfw.toFixed(1)} kg ได้ ${c.mg} mg (น้ำหนักจริงได้ ${x.mg} mg)`)
+          : sp14("w", `${n}: BMI ${bmi.toFixed(1)} คำนวณด้วยน้ำหนักจริงได้ ${c.mg} mg (AdjBW ได้ ${x.mg} mg)`),
+      );
     });
     return o;
   };
