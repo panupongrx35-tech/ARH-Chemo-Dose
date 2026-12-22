@@ -75,7 +75,6 @@ type Server struct {
 // buildPage เติมส่วนเชื่อมเครื่องแม่เข้าไปในไฟล์แอปตัวเดิม โดยไม่แก้สูตรหรือ protocol ใดๆ
 // ถ้าโครงของแอปเปลี่ยนจนหาจุดต่อไม่เจอ ให้หยุดทันที ดีกว่าเปิดแอปที่บันทึกไม่ลงเครื่องแม่
 func buildPage(html []byte) ([]byte, error) {
-	html = bytes.ReplaceAll(html, []byte("\r\n"), []byte("\n")) // เบราว์เซอร์คิด hash ของสคริปต์จาก LF เสมอ
 	rep := func(old, new string) error {
 		if n := bytes.Count(html, []byte(old)); n != 1 {
 			return fmt.Errorf("ไฟล์แอปไม่ตรงรุ่น: พบจุดต่อ %q จำนวน %d แห่ง (ต้องมี 1)", old, n)
@@ -89,7 +88,8 @@ func buildPage(html []byte) ([]byte, error) {
 	if err := rep("gate().then(init);", string(shimJS)+"\ngate().then(init);"); err != nil {
 		return nil, err
 	}
-	return html, nil
+	// เบราว์เซอร์คิด hash ของสคริปต์จาก LF เสมอ แต่ไฟล์ที่ดึงบน Windows (รวม shim.js) อาจเป็น CRLF
+	return bytes.ReplaceAll(html, []byte("\r\n"), []byte("\n")), nil
 }
 
 var (
