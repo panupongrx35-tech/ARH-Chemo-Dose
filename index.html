@@ -2959,6 +2959,13 @@ function alogV20() {
   st.textContent = "#po .pn span{font-size:inherit!important}#c0 summary{cursor:pointer}";
   document.head.appendChild(st);
 }
+/* v15 (2026-12-22): กันบันทึก visit ที่ยังไม่มีขนาดยา · แสดง GFR ที่สูตร Calvert ใช้จริงบนการ์ดและในคำเตือน */
+{const _b=bCalc;bCalc=function(){_b();const sv=$("#sv");if(!sv)return;const prev=sv.onclick;sv.onclick=async function(){const{B,C}=ctx();if(!S.rows.some(r=>calcRow(r,B,C))){const m=$("#sm");if(m)m.innerHTML='<span class="e">ยังไม่มีขนาดยาที่คำนวณได้ กรอกน้ำหนัก ส่วนสูง และค่า lab ก่อนบันทึก (ยังไม่ได้บันทึก)</span>';return}if(prev)return prev.apply(this,arguments)}}}
+function cfShow15(){const{C}=ctx();return S.rows.some(r=>r.on!==false&&r.m==="auc")&&S.cf&&C&&Math.round(Math.min(S.cf,125))!==Math.round(C)}
+function kp15(){const kp=$("#kp");if(!kp)return;const o=kp.querySelector(".k15g");if(o)o.remove();if(!cfShow15())return;const c=kp.children[1];if(c)c.insertAdjacentHTML("afterend",`<div class="k k15g">GFR ใน Calvert<b>${Math.min(S.cf,125).toFixed(0)}</b>mL/min</div>`)}
+{const _u=window.upd;window.upd=function(){_u.apply(this,arguments);try{kp15()}catch(e){}}}
+{const _d=drows;drows=function(){_d.apply(this,arguments);try{kp15()}catch(e){}}}
+{const _r=rules14;rules14=function(){const o=_r.apply(this,arguments);try{if(cfShow15()&&S.cf<=125){const{C}=ctx();o.push(sp14("w",`Carboplatin คิดจาก GFR ${S.cf.toFixed(0)} mL/min (${S.cfw?`น้ำหนักปรับ AdjBW ${S.cfw.toFixed(1)} kg · `:""}ใช้ SCr ขั้นต่ำ ${+S.c14.scr} ในสูตร Calvert) ไม่ใช่ CrCl ${C.toFixed(0)} บนการ์ด`))}}catch(e){}return o}}
 gate().then(init);
 </script><script>/* PWA: offline + install */
 (function(){
