@@ -19,9 +19,11 @@ async function api(path,body,opt={}){let r;try{r=await fetch("/api/"+path,body==
 class Clash extends Error{constructor(path,theirs,ours){super("clash");Object.assign(this,{path,theirs,ours})}}
 /* b = ค่าที่หน้าจอนี้เห็นตอนเริ่มแก้, t = ค่าล่าสุดในเครื่องแม่, m = ค่าที่จะบันทึก */
 function merge(b,t,m,depth,rule,path=[]){
- if(eq(m,b))return t;if(eq(t,b)||eq(t,m))return m;
+ if(eq(m,b))return t;if(eq(t,b))return m;
  const r=rule(path,b,t,m);if(r!==undefined)return r;
  if(depth>0&&obj(t)&&obj(m)&&(b==null||obj(b))){const o={};for(const k of new Set([...Object.keys(t),...Object.keys(m)])){const v=merge((b||{})[k],t[k],m[k],depth-1,rule,path.concat(k));if(v!==undefined)o[k]=v}return o}
+ /* ต้องอยู่หลัง rule: สองเครื่องตัดสต็อกเท่ากันพร้อมกันได้ยอดเท่ากัน แต่ต้องหักสองครั้ง */
+ if(eq(t,m))return m;
  throw new Clash(path,t,m)}
 const arr2=a=>Array.isArray(a)?{...a}:a,back=o=>{const n=Math.max(-1,...Object.keys(o).map(Number))+1;return Array.from({length:n},(_,i)=>o[i]??0)};
 function mergeDoc(c,id,b,t,m,counting){
