@@ -35,7 +35,9 @@ function mergeDoc(c,id,b,t,m,counting){
  return merge(b,t,m,2,(p,x,y,z)=>at(p)?z:undefined)}
 
 /* ---------- ส่งข้อมูลเข้าแอป ---------- */
-const snapDoc=(c,i)=>{const a=applied.get(K(c,i)),d=a&&a.data;return{id:i,exists:!!d,data:()=>J(d)||undefined}};
+/* ค่าเริ่มต้นของแอป ใช้คืนค่าเมื่อบันทึกไม่ผ่านและเครื่องแม่ยังไม่เคยมีค่านั้น */
+let DEF={},undo=false;
+const snapDoc=(c,i)=>{const a=applied.get(K(c,i)),d=a&&a.data||(undo&&c==="settings"?DEF[i]:null);return{id:i,exists:!!d,data:()=>J(d)||undefined}};
 const snapCol=c=>({docs:[...applied].filter(([k,v])=>v.data&&k.startsWith(c+"/")).map(([k,v])=>({id:k.slice(c.length+1),data:()=>J(v.data),at:v.data.at||0})).sort((a,b)=>a.at-b.at||(a.id<b.id?-1:1))});
 function fire(keys){const was=inSnap;inSnap=true;try{for(const s of subs)if(keys.some(k=>s.id!=null?k===K(s.c,s.id):k.startsWith(s.c+"/")))try{s.cb(s.id!=null?snapDoc(s.c,s.id):snapCol(s.c))}catch(e){console.error(e)}}finally{inSnap=was}}
 const behind=()=>[...remote].filter(([k,v])=>(applied.get(k)||{rev:0}).rev!==v.rev).map(([k])=>k);
@@ -77,7 +79,7 @@ async function send(q){const ops=q.map(x=>x.o);ops.forEach(o=>flying.set(o.k,(fl
  if(docs){docs.forEach(d=>remote.set(K(d.col,d.id),{rev:d.rev,data:d.data}));pump(docs.map(d=>K(d.col,d.id)));q.forEach(x=>x.ok())}
  else{if(ops.some(o=>o.col==="settings"&&/^(stock|vial_shares)$/.test(o.id)))poison=performance.now();
   /* แอปแก้ค่าในหน่วยความจำไปก่อนแล้ว ต้องคืนเป็นค่าจริงจากเครื่องแม่ */
-  const keys=ops.map(o=>o.k).filter(k=>remote.has(k));keys.forEach(k=>applied.set(k,remote.get(k)));fire(ops.map(o=>o.k));
+  const keys=ops.map(o=>o.k).filter(k=>remote.has(k));keys.forEach(k=>applied.set(k,remote.get(k)));undo=true;try{fire(ops.map(o=>o.k))}finally{undo=false}
   if(ops.some(o=>o.col==="settings")&&S.tab!=="calc")setTimeout(()=>render(),0);
   tell(err,ops);unTick();const x=new Error("ยังไม่ได้บันทึก: "+(err instanceof Clash?"มีคนแก้พร้อมกัน":err.message));q.forEach(y=>y.no(x))}
  const s=stash;stash=[];if(s.length)hear(s)}
@@ -162,6 +164,10 @@ async function admin(){let A;try{A=await api("admin")}catch(e){return}const el=$
  $("#nux").onclick=()=>mode(null);$("#nug").onclick=()=>{const p=$("#nup").value;return reset?act({act:"reset",u:reset,pw:p},"ตั้งรหัสใหม่ให้ "+reset+" แล้ว"):act({act:"add",u:$("#nuu").value,name:$("#nun").value,pw:p},"ออกบัญชีให้ "+$("#nun").value+" แล้ว")};
  el.onclick=e=>{const r=e.target.dataset.lr,d=e.target.dataset.ld;if(r)mode(r);if(d){if(e.target.textContent!=="ยืนยันลบ"){e.target.textContent="ยืนยันลบ";return}act({act:"del",u:d},"ลบ "+d+" แล้ว")}}}
 
+/* ---------- ค่ากลางที่แก้ได้เฉพาะแอดมิน (เครื่องแม่บังคับอีกชั้น) ---------- */
+const LOCK='#sa,[id^="al_"],#dsv,[data-dv],#cdg,#cdn,#cdm,#cdv,#cdx,#pnb,#pnd,#pns,#vsCfgSave,#vsCfgReset,[data-vb],[data-c14],[data-lg],#lgf,#logo14 button,#logo14 input',WHY="ใช้ร่วมกันทั้งฝ่าย เฉพาะแอดมินแก้ได้";
+function lock(){if(!V.user||V.user.role==="admin")return;document.querySelectorAll(LOCK).forEach(e=>{if(/^(BUTTON|INPUT|SELECT|TEXTAREA)$/.test(e.tagName)&&!e.disabled){e.disabled=true;e.title=WHY}});
+ ["#sa","#dsv","#vsCfgSave","#c14b","#logo14"].forEach(q=>{const e=$(q);if(!e)return;const c=q[1]==="c"||q==="#logo14"?e:e.parentElement;if(!c.querySelector(".lank")){const n=document.createElement("p");n.className="m lank";n.textContent="🔒 "+WHY;c.appendChild(n)}})}
 /* ---------- ต่อเข้ากับแอปเดิม ---------- */
 const col=c=>({doc:i=>({set:d=>write("set",c,i,d),update:d=>write("set",c,i,{...(applied.get(K(c,i))||{}).data,...d}),delete:()=>write("del",c,i),get:async()=>snapDoc(c,i),onSnapshot(cb){subs.push({c,id:i,cb});queueMicrotask(()=>fire([K(c,i)]))}}),
  add:async d=>{const id=rid();await write("create",c,id,d);return{id}},onSnapshot(cb){subs.push({c,cb});queueMicrotask(()=>{fire([c+"/"]);if(want){want=false;render()}})},
@@ -180,6 +186,10 @@ function install(){
  ["input","change","click"].forEach(t=>document.addEventListener(t,e=>{if(e.target.closest&&e.target.closest("#app")&&(t!=="click"||!VIEW.includes(S.tab)))dirty=true},true));
  /* บันทึก DTP จากการ override Vial Sharing เดิมเก็บเฉพาะในเครื่อง */
  lsPc=()=>S.pcr.filter(x=>x.id&&!applied.has(K("pcare",x.id))).forEach(x=>{const{id,...d}=x;write("create","pcare",id,d).catch(()=>{})});
- const _i=init;init=async function(){remote.forEach((v,k)=>applied.set(k,v));started=true;await _i.apply(this,arguments);chip();idle();bar()}}
+ /* เดิมเมื่อแอดมินคืนค่ายาเป็นค่าเริ่มต้น เครื่องอื่นที่เปิดค้างจะยังใช้ความเข้มข้นเก่า */
+ const _d=applyDrugOv;applyDrugOv=function(o){DRUG0.forEach((d,i)=>{DRUGS[i]=d.slice()});_d(o)};
+ new MutationObserver(lock).observe(document.querySelector("#app"),{childList:true,subtree:true});
+ const _i=init;init=async function(){DEF=J({alerts:S.al,stock:{st:S.st,mn:S.mn},drugs:{ov:{}},protocols:{p:{}},drugadd:{list:[]},holidays:{h:{}},vs_bud:{o:{}},vial_shares:{vials:[]},calc14:S.c14||{},logo:{src:""}});
+  remote.forEach((v,k)=>applied.set(k,v));started=true;await _i.apply(this,arguments);chip();idle();bar()}}
 return{install,merge,mergeDoc,Clash}})();
 if(typeof document!=="undefined")LAN.install();

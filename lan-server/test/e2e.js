@@ -6,7 +6,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function up(dir=data){srv=spawn(bin,['-data',dir,'-port',port,'-no-browser'],{stdio:['ignore','pipe','inherit']});await new Promise((ok,no)=>{srv.stdout.on('data',d=>/RUNNING/.test(d)&&ok());srv.on('exit',c=>no(new Error('server exit '+c)))});await sleep(200)}
 const down=(sig='SIGTERM')=>new Promise(r=>{srv.removeAllListeners('exit');srv.on('exit',r);srv.kill(sig)});
 const get=(p,o={})=>new Promise((ok,no)=>{const r=https.request(U+p,{rejectUnauthorized:false,...o},s=>{let b='';s.on('data',d=>b+=d);s.on('end',()=>ok({code:s.statusCode,body:b}))});r.on('error',no);r.end(o.body)});
-let n=0;const T=async(name,fn)=>{const t=Date.now();await fn();n++;console.log('ok',n,name,Date.now()-t+'ms')};
+let n=0,inject=false;const T=async(name,fn)=>{const t=Date.now();await fn();n++;console.log('ok',n,name,Date.now()-t+'ms')};
 const shot=(p,f)=>shots?p.screenshot({path:path.join(shots,f)}):0;
 const go=(p,t)=>p.evaluate(t=>{S.tab=t;render()},t);
 const W=(p,f,a)=>p.waitForFunction(f,a,{timeout:8000});
@@ -16,7 +16,7 @@ const ready=p=>W(p,()=>!document.querySelector('#lg')&&S.db);
 (async()=>{
  await up();const br=await chromium.launch(),ctx=()=>br.newContext({ignoreHTTPSErrors:true,viewport:{width:1280,height:860},deviceScaleFactor:shots?2:1}),errs=[];
  const cA=await ctx(),cB=await ctx(),A=await cA.newPage(),B=await cB.newPage();
- global.pages=[A,B];for(const[p,x]of[[A,'A'],[B,'B']])p.setDefaultTimeout(8000),p.on('pageerror',e=>errs.push(x+': '+e.message));
+ global.pages=[A,B];for(const p of[A,B])p.on('console',m=>/Content Security Policy/.test(m.text())&&!inject&&errs.push('CSP: '+m.text()));for(const[p,x]of[[A,'A'],[B,'B']])p.setDefaultTimeout(8000),p.on('pageerror',e=>errs.push(x+': '+e.message));
  let code;
  await T('แอดมินตั้งค่าครั้งแรกและได้รหัสกู้คืน',async()=>{await A.goto(U);await A.fill('#lgn','ภก.ทดสอบ แอดมิน');await A.fill('#lgu','admin');await A.fill('#lgp','admin-pass-1');await A.fill('#lgp2','admin-pass-1');await shot(A,'setup.png');await A.click('#lg button');code=(await A.textContent('.code')).trim();assert.match(code,/^[A-Z2-7]{4}(-[A-Z2-7]{4}){5}$/);await A.click('#lg button');await ready(A)});
  await T('ไม่มีผู้ป่วยตัวอย่างหลุดเข้าฐานกลาง',async()=>{assert.equal(await A.evaluate(()=>S.pts.length),0);assert.doesNotMatch(await A.textContent('body'),/เบราว์เซอร์ของเครื่องนี้เท่านั้น/)});
@@ -42,6 +42,16 @@ const ready=p=>W(p,()=>!document.querySelector('#lg')&&S.db);
   await A.evaluate(()=>{const di=DRUGS.findIndex(d=>d[0]==='Cisplatin'),t=Date.now()-36e5;S.vials.push({id:'old',di,remMg:50,status:'open',allocations:[],openedAt:t,budAt:t+672*36e5});return vsSave()});
   for(const p of[A,B])await W(p,()=>{const x=S.vials.find(v=>v.id==='old');return x&&x.budAt===x.openedAt+12*36e5})});
  await T('protocol ที่เพิ่มเองเห็นทุกเครื่อง',async()=>{await A.evaluate(()=>v13Set('protocols','arh_prot',{p:{'ทดสอบ X':{g:'OPD',c:21,rows:[{d:1,m:'bsa',v:10}],cu:1}}}));await W(B,()=>!!PROT['ทดสอบ X'])});
+ await T('ผู้ใช้ทั่วไปแก้ค่ากลางไม่ได้ ทั้งจากหน้าจอและยิงตรง',async()=>{
+  const before=await A.evaluate(()=>JSON.stringify([S.al,S.c14,DRUGS,Object.keys(PROT),S.vsBud]));await go(B,'conn');await sleep(50);assert.ok(await B.isDisabled('#sa'));assert.ok(await B.isDisabled('#al_anc'));await shot(B,'user-locked.png');
+  await calc(B,60);await B.evaluate(()=>{document.querySelector('#c14').open=true});for(const q of['[data-c14=scr]','#pnb'])assert.ok(await B.isDisabled(q),q);await go(B,'drug');await sleep(50);assert.ok(await B.isDisabled('#dsv'));
+  const post=ops=>B.evaluate(ops=>fetch('/api/commit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mid:String(Math.random()),ops})}).then(r=>r.status),ops);
+  for(const id of['alerts','calc14','drugs','drugadd','protocols','vs_bud','logo','anything-new'])assert.equal(await post([{op:'set',col:'settings',id,rev:0,data:{x:1}}]),403,id);
+  assert.equal(await post([{op:'set',col:'patients',id:'MIX',rev:0,data:{hn:'MIX'}},{op:'set',col:'settings',id:'calc14',rev:0,data:{scr:.1}}]),403);assert.equal(await post([{op:'del',col:'patients',id:'TEST-01',rev:0}]),403);assert.equal(await A.evaluate(()=>S.pts.some(p=>p.hn==='MIX')),false);
+  await B.evaluate(()=>{S.c14.scr=.1;S.al.anc=1;return Promise.all([c14Save(),S.db.collection('settings').doc('alerts').set(S.al).catch(()=>{})])});await B.waitForSelector('.lanm');while(await B.locator('.lanm').count())await B.locator('.lanm button').first().click();
+  for(const p of[A,B])assert.equal(await p.evaluate(()=>JSON.stringify([S.al,S.c14,DRUGS,Object.keys(PROT),S.vsBud])),before)});
+ await T('แอดมินแก้และคืนค่าบัญชียา ทุกเครื่องได้ค่าเดียวกัน',async()=>{const d0=await B.evaluate(()=>DRUGS[2][1]),set=ov=>A.evaluate(ov=>S.db.collection('settings').doc('drugs').set({ov}),ov);await set({2:[77,7,'']});await W(B,()=>DRUGS[2][1]===77);await set({});await W(B,d=>DRUGS[2][1]===d,d0)});
+ await T('สคริปต์ที่ฝังมากับข้อมูลไม่ทำงาน',async()=>{await go(A,'dash');inject=true;const r=await A.evaluate(async()=>{const d=document.createElement('div');d.innerHTML='<img src=x onerror="window.pwn=1"><svg onload="window.pwn=1"></svg>';$('#app').appendChild(d);const s=document.createElement('script');s.textContent='window.pwn=1';document.body.appendChild(s);await new Promise(r=>setTimeout(r,300));d.remove();return window.pwn});await sleep(100);inject=false;assert.equal(r,undefined)});
  await T('แนบใบสั่งยา เปิดดูได้จากอีกเครื่อง และลบได้',async()=>{await calc(A,60);const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64');await A.setInputFiles('#rxf',{name:'order.png',mimeType:'image/png',buffer:png});await W(A,()=>RX.list.length===1);await calc(B,60);await B.evaluate(()=>rxLoad('TEST-01'));await W(B,()=>RX.list.length===1);const u=await B.evaluate(()=>RX.list[0].url);assert.equal(await B.evaluate(u=>fetch(u).then(r=>r.blob()).then(b=>b.type+b.size),u),'image/png'+png.length);assert.equal((await get(u)).code,401);await B.evaluate(()=>rxDel(RX.list[0].id));await W(B,()=>RX.list.length===0);assert.equal(await B.evaluate(u=>fetch(u).then(r=>r.status),u),404)});
  await T('เครื่องลูกไม่เก็บข้อมูลผู้ป่วยไว้ในเบราว์เซอร์',async()=>{for(const p of[A,B])assert.doesNotMatch(await p.evaluate(()=>JSON.stringify(localStorage)+JSON.stringify(sessionStorage)),/TEST-01|สมมติ/)});
  await T('ไฟล์ฐานข้อมูลเข้ารหัส อ่านชื่อหรือ HN ไม่ได้',async()=>{const b=fs.readFileSync(path.join(data,'chemo.db'));for(const s of['TEST-01','สมมติ','CA breast','admin-pass-1','second-pass-2'])assert.ok(!b.includes(Buffer.from(s)),s)});

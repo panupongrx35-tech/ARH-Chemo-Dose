@@ -2,10 +2,13 @@ package main
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"embed"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
+	stdhtml "html"
 	"io"
 	"io/fs"
 	"net"
@@ -57,6 +60,7 @@ type stream struct {
 type Server struct {
 	st       *Store
 	page     []byte
+	csp      string
 	port     int
 	mu       sync.Mutex
 	sess     map[string]*session
@@ -71,6 +75,7 @@ type Server struct {
 // buildPage เติมส่วนเชื่อมเครื่องแม่เข้าไปในไฟล์แอปตัวเดิม โดยไม่แก้สูตรหรือ protocol ใดๆ
 // ถ้าโครงของแอปเปลี่ยนจนหาจุดต่อไม่เจอ ให้หยุดทันที ดีกว่าเปิดแอปที่บันทึกไม่ลงเครื่องแม่
 func buildPage(html []byte) ([]byte, error) {
+	html = bytes.ReplaceAll(html, []byte("\r\n"), []byte("\n")) // เบราว์เซอร์คิด hash ของสคริปต์จาก LF เสมอ
 	rep := func(old, new string) error {
 		if n := bytes.Count(html, []byte(old)); n != 1 {
 			return fmt.Errorf("ไฟล์แอปไม่ตรงรุ่น: พบจุดต่อ %q จำนวน %d แห่ง (ต้องมี 1)", old, n)
@@ -87,6 +92,35 @@ func buildPage(html []byte) ([]byte, error) {
 	return html, nil
 }
 
+var (
+	scriptRe  = regexp.MustCompile(`(?s)<script>(.*?)</script>`)
+	handlerRe = regexp.MustCompile(`\son[a-z]+="([^"]*)"`)
+)
+
+// scriptPolicy อนุญาตเฉพาะสคริปต์ที่อยู่ในไฟล์แอปตอนเปิดโปรแกรม
+// สคริปต์ที่มีคนฝังมากับข้อมูล (ชื่อผู้ป่วย หมายเหตุยา ฯลฯ) จึงไม่ทำงาน แม้แอปลืม escape
+func scriptPolicy(page []byte) (string, error) {
+	src := []string{"script-src 'self' 'unsafe-hashes'"}
+	seen := map[string]bool{}
+	add := func(b string) {
+		h := sha256.Sum256([]byte(b))
+		if v := "'sha256-" + base64.StdEncoding.EncodeToString(h[:]) + "'"; !seen[v] {
+			seen[v] = true
+			src = append(src, v)
+		}
+	}
+	for _, m := range scriptRe.FindAllSubmatch(page, -1) {
+		add(string(m[1]))
+	}
+	for _, m := range handlerRe.FindAllSubmatch(page, -1) {
+		if bytes.Contains(m[1], []byte("${")) {
+			return "", fmt.Errorf("ไฟล์แอปมีคำสั่งในปุ่มที่ประกอบจากข้อมูล (%s) ใช้ในวงแลนไม่ได้ ให้เปลี่ยนเป็น data- และผูกคำสั่งในสคริปต์", m[0])
+		}
+		add(stdhtml.UnescapeString(string(m[1])))
+	}
+	return strings.Join(src, " "), nil
+}
+
 func newServer(st *Store, appFile string, port int) (*Server, error) {
 	html, err := webFS.ReadFile("web/index.html")
 	if appFile != "" {
@@ -99,7 +133,11 @@ func newServer(st *Store, appFile string, port int) (*Server, error) {
 	if err != nil {
 		return nil, err
 	}
-	s := &Server{st: st, page: page, port: port, sess: map[string]*session{}, fails: map[string]*failRec{}, streams: map[*stream]bool{},
+	csp, err := scriptPolicy(page)
+	if err != nil {
+		return nil, err
+	}
+	s := &Server{st: st, page: page, csp: csp, port: port, sess: map[string]*session{}, fails: map[string]*failRec{}, streams: map[*stream]bool{},
 		done: map[string][]byte{}, hashing: make(chan struct{}, 2)}
 	st.onCommit = func(d []Doc) { s.broadcast(map[string]any{"docs": d}) }
 	return s, nil
@@ -297,7 +335,7 @@ func (s *Server) guard(next http.Handler) http.Handler {
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Referrer-Policy", "no-referrer")
 		h.Set("X-Frame-Options", "SAMEORIGIN")
-		h.Set("Content-Security-Policy", "connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'")
+		h.Set("Content-Security-Policy", s.csp+"; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'")
 		next.ServeHTTP(w, r)
 	})
 }
@@ -567,6 +605,22 @@ func (s *Server) events(w http.ResponseWriter, r *http.Request, _ string, x *ses
 	}
 }
 
+// ผู้ใช้ทั่วไปแก้ค่ากลางได้เฉพาะที่ใช้ในงานประจำวัน ที่เหลือ (เกณฑ์เตือน บัญชียา protocol สูตร BUD โลโก้
+// และค่ากลางใหม่ๆ ที่แอปอาจเพิ่มภายหลัง) เป็นของแอดมินเท่านั้น
+var userSettings = []string{"stock", "vial_shares", "holidays"}
+
+func denied(o Op, u User) string {
+	switch {
+	case u.Role == "admin":
+		return ""
+	case o.Col == "settings" && !slices.Contains(userSettings, o.ID):
+		return "ค่านี้ใช้ร่วมกันทั้งฝ่าย เฉพาะแอดมินแก้ได้"
+	case o.Op == "del" && slices.Contains([]string{"patients", "visits", "pcare"}, o.Col):
+		return "เฉพาะแอดมินลบประวัติผู้ป่วยได้"
+	}
+	return ""
+}
+
 func (s *Server) commit(w http.ResponseWriter, r *http.Request, _ string, x *session) {
 	var q struct {
 		Mid string
@@ -578,6 +632,13 @@ func (s *Server) commit(w http.ResponseWriter, r *http.Request, _ string, x *ses
 	if q.Mid == "" || len(q.Ops) == 0 || len(q.Ops) > 500 {
 		fail(w, 400, "คำสั่งบันทึกไม่ถูกต้อง")
 		return
+	}
+	for _, o := range q.Ops {
+		if msg := denied(o, x.user); msg != "" {
+			s.st.Log(x.user, "ถูกปฏิเสธ (ไม่ใช่แอดมิน): "+o.Op, o.Col+"/"+o.ID)
+			fail(w, 403, msg)
+			return
+		}
 	}
 	s.commitMu.Lock()
 	defer s.commitMu.Unlock()
