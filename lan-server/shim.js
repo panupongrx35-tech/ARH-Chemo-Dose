@@ -167,9 +167,10 @@ async function admin(){let A;try{A=await api("admin")}catch(e){return}const el=$
  el.onclick=e=>{const r=e.target.dataset.lr,d=e.target.dataset.ld;if(r)mode(r);if(d){if(e.target.textContent!=="ยืนยันลบ"){e.target.textContent="ยืนยันลบ";return}act({act:"del",u:d},"ลบ "+d+" แล้ว")}}}
 
 /* ---------- ค่ากลางที่แก้ได้เฉพาะแอดมิน (เครื่องแม่บังคับอีกชั้น) ---------- */
-const LOCK='#sa,[id^="al_"],#dsv,[data-dv],#cdg,#cdn,#cdm,#cdv,#cdx,#pnb,#pnd,#pns,#vsCfgSave,#vsCfgReset,[data-vb],[data-c14],[data-lg],#lgf,#logo14 button,#logo14 input',WHY="ใช้ร่วมกันทั้งฝ่าย เฉพาะแอดมินแก้ได้";
-function lock(){if(!V.user||V.user.role==="admin")return;document.querySelectorAll(LOCK).forEach(e=>{if(/^(BUTTON|INPUT|SELECT|TEXTAREA)$/.test(e.tagName)&&!e.disabled){e.disabled=true;e.title=WHY}});
- ["#sa","#dsv","#vsCfgSave","#c14b","#logo14"].forEach(q=>{const e=$(q);if(!e)return;const c=q[1]==="c"||q==="#logo14"?e:e.parentElement;if(!c.querySelector(".lank")){const n=document.createElement("p");n.className="m lank";n.textContent="🔒 "+WHY;c.appendChild(n)}})}
+const LOCK='#sa,[id^="al_"],#dsv,[data-dv],#cdg,#cdn,#cdm,#cdv,#cdx,#pnb,#pnd,#pns,#vsCfgSave,#vsCfgReset,[data-vb],#c14g,[data-lg],#lgf,#logo14 button,#logo14 input',WHY="ใช้ร่วมกันทั้งฝ่าย เฉพาะแอดมินแก้ได้";
+function lock(){if(!V.user||V.user.role==="admin")return;const own=$("#c14n"); /* แอปรุ่นใหม่: ตัวเลือกสูตรมีผลเฉพาะผู้ป่วยบนจอ ผู้ใช้จึงเลือกได้ */
+ document.querySelectorAll(LOCK+(own?"":",[data-c14]")).forEach(e=>{if(/^(BUTTON|INPUT|SELECT|TEXTAREA)$/.test(e.tagName)&&!e.disabled){e.disabled=true;e.title=WHY}});
+ ["#sa","#dsv","#vsCfgSave","#c14b","#logo14"].forEach(q=>{const e=$(q);if(!e||own&&q==="#c14b")return;const c=q[1]==="c"||q==="#logo14"?e:e.parentElement;if(!c.querySelector(".lank")){const n=document.createElement("p");n.className="m lank";n.textContent="🔒 "+WHY;c.appendChild(n)}})}
 /* ---------- ต่อเข้ากับแอปเดิม ---------- */
 const col=c=>({doc:i=>({set:d=>write("set",c,i,d),update:d=>write("set",c,i,{...(applied.get(K(c,i))||{}).data,...d}),delete:()=>write("del",c,i),get:async()=>snapDoc(c,i),onSnapshot(cb){subs.push({c,id:i,cb});queueMicrotask(()=>fire([K(c,i)]))}}),
  add:async d=>{const id=rid();await write("create",c,id,d);return{id}},onSnapshot(cb){subs.push({c,cb});queueMicrotask(()=>{fire([c+"/"]);if(want){want=false;render()}})},
