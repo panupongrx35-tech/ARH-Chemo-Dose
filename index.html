@@ -257,28 +257,28 @@ ${vRx()}<div class="card"><h2>ข้อมูล Lab และร่างกา
 <div class="r" style="align-items:center"><button class="b s" id="ad">+ เพิ่มยา</button><select id="stmd" style="width:auto" title="โหมดตัดสต็อกตอนบันทึก Visit"><option value="all">ตัดสต็อก: ตาม vial × วัน (nd)</option><option value="day1">ตัดสต็อก: เฉพาะ 1 รอบ (vial)</option><option value="none">ไม่ตัดสต็อก (รอ Vial Sharing)</option><option value="vshare">Vial Sharing (FEFO + ตัดขวดเปิดก่อน)</option></select><button class="b" id="sv">บันทึก Visit</button><button class="b s" id="pnb">💾 บันทึกเป็น protocol ใหม่</button><span class="m" id="sm"></span></div><div id="pnf"></div></div>
 <div class="card"><b>เอกสารที่จะพิมพ์:</b> <select id="pm" style="width:auto">${[["po","ใบสั่งผลิตยา (A4)"],["lb","สติ๊กเกอร์ฉลากยา 80×50 มม."],["ap","บัตรนัด (A4)"]].map(([k,t])=>`<option value="${k}" ${document.body.dataset.p===k?"selected":""}>${t}</option>`).join("")}</select> <button class="b" id="prt">🖨 พิมพ์</button> <button class="b s" id="prd">⬇ ไฟล์สำหรับพิมพ์</button><div class="m" id="prm">ใบสั่งผลิตพิมพ์บน A4 · สติ๊กเกอร์พิมพ์บนกระดาษ 80×50 มม. 1 ดวงต่อ 1 ถุงยา · ถ้าเปิดในหน้า claude.ai ให้กด ⬇ แล้วเปิดไฟล์ที่ได้เพื่อพิมพ์</div></div>
 <div class="card" id="po"></div><div class="card" id="lb"></div>
-<div class="card" id="ap"><h2>บัตรนัดฉีดยา</h2><div class="g" style="max-width:420px"><div><label>จำนวนวันต่อรอบ (ตาม protocol)</label><input id="aiv" type="number" oninput="ap()"></div><div><label>จำนวนรอบที่นัด (≤ 24)</label><input id="acn" type="number" oninput="ap()"></div></div><div id="apt" style="margin-top:10px"></div></div><div class="card"><h2>ประวัติ Visit ${p?esc(p.nm):""}</h2><div class="tw"><table><thead><tr><th>วันที่</th><th>Protocol</th><th>Cycle</th><th>BSA</th><th>ANC</th><th>Plt</th><th>รายการยา</th></tr></thead><tbody>${hist.map(v=>`<tr><td>${fmtBE(v.date)}${v.ty?" · "+esc(v.ty):""}${v.rx&&v.rx.length?" 📎":""}</td><td>${esc(v.pc)}${v.st&&v.st!=="ได้ยา"?' <span class="w">'+esc(v.st)+"</span>":""}</td><td>${esc(v.cy)}</td><td>${v.bsa?(+v.bsa).toFixed(2):"-"}</td><td>${esc(v.anc??"-")}</td><td>${esc(v.plt??"-")}</td><td style="white-space:normal">${esc((v.orders||[]).map(o=>o.n+" "+(o.txt||o.dose+" mg")).join(", "))}</td></tr>`).join("")||`<tr><td colspan=7 class="m">ไม่มีประวัติ</td></tr>`}</tbody></table></div></div>`}
+<div class="card" id="ap"><h2>บัตรนัดฉีดยา</h2><div class="g" style="max-width:420px"><div><label>จำนวนวันต่อรอบ (ตาม protocol)</label><input id="aiv" type="number" oninput="ap()"></div><div><label>จำนวนรอบที่นัด (≤ 24)</label><input id="acn" type="number" oninput="ap()"></div></div><div id="apt" style="margin-top:10px"></div></div><div class="card"><h2>ประวัติ Visit ${p?esc(p.nm):""}</h2><div class="tw"><table><thead><tr><th>วันที่</th><th>Protocol</th><th>Cycle</th><th>BSA</th><th>ANC</th><th>Plt</th><th>รายการยา</th></tr></thead><tbody>${hist.map(v=>`<tr><td>${fmtBE(v.date)}${v.ty?" · "+esc(v.ty):""}${v.rx&&v.rx.length?" 📎":""}</td><td>${esc(v.pc)}${v.st&&v.st!=="ได้ยา"?' <span class="w">'+esc(v.st)+"</span>":""}</td><td>${esc(v.cy)}</td><td>${v.bsa?(+v.bsa).toFixed(2):"-"}</td><td>${esc(v.anc??"-")}</td><td>${esc(v.plt??"-")}</td><td style="white-space:normal">${esc((v.orders||[]).map(o=>o.n+" "+(o.txt||o.dose+" "+UNI([o.n]))).join(", "))}</td></tr>`).join("")||`<tr><td colspan=7 class="m">ไม่มีประวัติ</td></tr>`}</tbody></table></div></div>`}
 function calcRow(r,B,C){if(r.on===false)return null;const d=DRUGS[r.d],v=parseFloat(r.v);if(isNaN(v))return null;let mg=null;
  if(r.m==="bsa"&&B)mg=v*B;else if(r.m==="fix")mg=v;else if(r.m==="auc"&&S.cf)mg=v*(Math.min(S.cf,125)+25);else if(r.m==="kg"&&num("wt"))mg=v*num("wt");if(mg==null)return null;
  mg=Math.round(mg*(1-(r.r||0)/100));return{mg,vol:d[1]&&d[2]?mg/d[1]*d[2]:null,vials:d[1]?Math.ceil(mg/d[1]):null}}
 function ctx(){const p=S.pts.find(x=>x.hn===S.hn),w=num("wt"),h=num("ht"),B=bsa(w,h),C=p?crcl(age(p),w,num("sc"),p.sx):null;S.cf=p&&num("sc")!=null?crcl(age(p),w,Math.max(num("sc"),.8),p.sx):null;return{p,w,h,B,C}}
 window.upd=()=>{const{p,B,C}=ctx();
- const PV=prevVis();$("#kp").innerHTML=`<div class="k">BSA<b>${B?B.toFixed(2):"-"}</b>m²</div><div class="k">CrCl (C-G)<b>${C?C.toFixed(0):"-"}</b>mL/min</div>${PV?`<div class="k" style="min-width:200px">Cycle ก่อน<span style="display:block;font-size:13px">${esc(PV.date)} · C${esc(PV.cy||"?")} · ${esc(PV.pc||"")}<br>BW ${PV.wt??"-"} kg · BSA ${PV.bsa?(+PV.bsa).toFixed(2):"-"}</span></div>`:""}`;
+ const PV=prevVis();$("#kp").innerHTML=`<div class="k">BSA<b>${B?B.toFixed(2):"-"}</b>m²</div><div class="k">CrCl (C-G)<b>${C?C.toFixed(0):"-"}</b>mL/min</div>${PV?`<div class="k" style="min-width:200px">Cycle ก่อน<span style="display:block;font-size:13px">${esc(PV.date)} · C${esc(PV.cy||"?")} · ${esc(PV.pc||"")}<br>BW ${esc(PV.wt??"-")} kg · BSA ${PV.bsa?(+PV.bsa).toFixed(2):"-"}</span></div>`:""}`;
  
  
  uw();
  drows()};
 function drows(){const{B,C}=ctx();$("#dr").innerHTML=S.rows.map((r,i)=>{const c=calcRow(r,B,C);return`<tr style="${r.on===false?"opacity:.5":""}"><td><input type="checkbox" style="width:auto" data-i="${i}" data-f="on" ${r.on===false?"":"checked"}></td><td><select data-i="${i}" data-f="d">${DRUGS.map((d,j)=>`<option value="${j}" ${j===r.d?"selected":""}>${esc(d[0])} ${d[1]?d[1]+" "+UNI(d):"(ไม่มีข้อมูลขวด)"}</option>`).join("")}</select>${r.dy||r.rt?`<div class="m" style="white-space:normal;max-width:260px">${esc([r.dy,r.dl,r.rt].filter(Boolean).join(" · "))}</div>`:""}</td>
 <td><select data-i="${i}" data-f="m"><option value="bsa" ${r.m==="bsa"?"selected":""}>mg/m²</option><option value="fix" ${r.m==="fix"?"selected":""}>mg คงที่</option><option value="auc" ${r.m==="auc"?"selected":""}>AUC (Calvert)</option><option value="kg" ${r.m==="kg"?"selected":""}>mg/kg</option></select></td>
-<td><input style="width:80px" type="number" step="any" data-i="${i}" data-f="v" placeholder="${esc(r.h||"")}" value="${esc(r.v)}"></td><td><input style="width:64px" type="number" data-i="${i}" data-f="r" value="${r.r}"></td>
-<td><b>${c?c.mg+" "+UNI(DRUGS[r.d]):"-"}</b></td><td>${c&&c.vol!=null?c.vol.toFixed(1)+" ml":"-"}${DRUGS[r.d][3]?` <span class="m">${DRUGS[r.d][3]}</span>`:""}</td><td>${c&&c.vials!=null?c.vials+(r.nd>1?" ×"+r.nd+" วัน":""):"-"}</td><td><button class="b s" data-x="${i}">✕</button></td></tr>`}).join("");pinfo();uw();po()}
+<td><input style="width:80px" type="number" step="any" data-i="${i}" data-f="v" placeholder="${esc(r.h||"")}" value="${esc(r.v)}"></td><td><input style="width:64px" type="number" data-i="${i}" data-f="r" value="${esc(r.r)}"></td>
+<td><b>${c?c.mg+" "+UNI(DRUGS[r.d]):"-"}</b></td><td>${c&&c.vol!=null?c.vol.toFixed(1)+" ml":"-"}${DRUGS[r.d][3]?` <span class="m">${esc(DRUGS[r.d][3])}</span>`:""}</td><td>${c&&c.vials!=null?c.vials+(r.nd>1?" ×"+r.nd+" วัน":""):"-"}</td><td><button class="b s" data-x="${i}">✕</button></td></tr>`}).join("");pinfo();uw();po()}
 function pinfo(){const el=$("#pinfo");if(!el)return;const P=S.pg;if(!P){el.innerHTML="";return}
- el.innerHTML=`<div style="margin-top:10px;padding:10px;border-radius:10px;background:var(--pl);font-size:14px;white-space:normal"><b>${esc(S.pcn)}</b> · ${P.g} · รอบละ ${P.c?P.c+" วัน"+(P.cs?' <span class="w">(ค่าทั่วไป แบบฟอร์มไม่ระบุ – ยืนยันกับแพทย์)</span>':""):'<span class="w">แบบฟอร์มไม่ระบุ</span>'}<br><span class="m">Premedication:</span> ${esc(P.pre||"-")}${P.home?`<br><span class="m">Home medication:</span> ${esc(P.home)}`:""}${P.nt?`<br><span class="w">⚑ ${esc(P.nt)}</span>`:""}<br><span class="m">ที่มา: ${esc(P.src)}</span></div>`}
+ el.innerHTML=`<div style="margin-top:10px;padding:10px;border-radius:10px;background:var(--pl);font-size:14px;white-space:normal"><b>${esc(S.pcn)}</b> · ${esc(P.g)} · รอบละ ${P.c?esc(P.c)+" วัน"+(P.cs?' <span class="w">(ค่าทั่วไป แบบฟอร์มไม่ระบุ – ยืนยันกับแพทย์)</span>':""):'<span class="w">แบบฟอร์มไม่ระบุ</span>'}<br><span class="m">Premedication:</span> ${esc(P.pre||"-")}${P.home?`<br><span class="m">Home medication:</span> ${esc(P.home)}`:""}${P.nt?`<br><span class="w">⚑ ${esc(P.nt)}</span>`:""}<br><span class="m">ที่มา: ${esc(P.src)}</span></div>`}
 function bCalc(){{const lv=S.vis.filter(v=>v.hn===S.hn&&v.ht).sort((a,b)=>a.date<b.date?1:-1)[0];if(lv&&$("#ht"))$("#ht").value=lv.ht;if(S.pg&&S.pg.c&&$("#aiv"))$("#aiv").value=S.pg.c}const sel=$("#ps");sel.onchange=()=>{S.hn=sel.value;render()};$("#bf").onchange=e=>{S.bsaf=e.target.value;upd()};
  $("#pm").onchange=e=>{document.body.dataset.p=e.target.value;setPg()};$("#prt").onclick=()=>printDoc("print");$("#prd").onclick=()=>printDoc("dl");bRx();
  $("#pr").onchange=e=>{const n=e.target.value;if(!n)return;const v8=n.startsWith("v8:");S.pcn=v8?n.slice(3)+" [V8.0]":n;S.unv=v8;S.pg=v8?null:PROT[n];S.rows=(v8?PV8[n.slice(3)]:PROT[n].rows).map(x=>({d:x.d,m:x.m||"bsa",v:x.v,r:0,dl:x.dl,rt:x.rt,h:x.h,sv:x.v,rg:x.rg,dy:x.dy,nd:x.nd,k:x.k,on:x.on!==false}));if(!S.rows.length)S.rows.push({d:1,m:"bsa",v:"",r:0});if(S.pg&&S.pg.c&&$("#aiv"))$("#aiv").value=S.pg.c;drows()};
  $("#ad").onclick=()=>{S.rows.push({d:1,m:"bsa",v:"",r:0,on:true});drows()};
- $("#dr").onchange=$("#dr").oninput=e=>{const t=e.target,i=t.dataset.i;if(i==null||!S.rows[i])return;if(t.dataset.f==="on"){S.rows[i].on=t.checked;if(e.type==="change")drows();return}if(t.dataset.f==="m"){if(S.rows[i].m===t.value)return;Object.assign(S.rows[i],{m:t.value,v:"",h:"",sv:"",rg:null});drows();return}if(t.dataset.f==="d"){S.rows[i].sv="";S.rows[i].rg=null}S.rows[i][t.dataset.f]=t.dataset.f==="v"?t.value:+t.value;if(e.type==="change")drows();else{const{B,C}=ctx(),c=calcRow(S.rows[i],B,C),tr=t.closest("tr").children;tr[5].innerHTML=`<b>${c?c.mg+" "+UNI(DRUGS[S.rows[i].d]):"-"}</b>`;tr[6].firstChild.textContent=c&&c.vol!=null?c.vol.toFixed(1)+" ml":"-";tr[7].textContent=c&&c.vials!=null?c.vials+(S.rows[i].nd>1?" ×"+S.rows[i].nd+" วัน":""):"-";uw();po()}};
+ $("#dr").onchange=$("#dr").oninput=e=>{const t=e.target,i=t.dataset.i;if(i==null||!S.rows[i])return;if(t.dataset.f==="on"){S.rows[i].on=t.checked;if(e.type==="change")drows();return}if(t.dataset.f==="m"){if(S.rows[i].m===t.value)return;Object.assign(S.rows[i],{m:t.value,v:"",h:"",sv:"",rg:null});drows();return}if(t.dataset.f==="d"){const a=DRUGS[S.rows[i].d],b=DRUGS[+t.value];if(+t.value===S.rows[i].d)return;if(!a||!b||gk(a[0])!==gk(b[0])||isOral14(a)!==isOral14(b))S.rows[i]={d:+t.value,m:S.rows[i].m||"bsa",v:"",r:0,on:S.rows[i].on}}S.rows[i][t.dataset.f]=t.dataset.f==="v"?t.value:+t.value;if(e.type==="change")drows();else{const{B,C}=ctx(),c=calcRow(S.rows[i],B,C),tr=t.closest("tr").children;tr[5].innerHTML=`<b>${c?c.mg+" "+UNI(DRUGS[S.rows[i].d]):"-"}</b>`;tr[6].firstChild.textContent=c&&c.vol!=null?c.vol.toFixed(1)+" ml":"-";tr[7].textContent=c&&c.vials!=null?c.vials+(S.rows[i].nd>1?" ×"+S.rows[i].nd+" วัน":""):"-";uw();po()}};
  $("#dr").onclick=e=>{const x=e.target.dataset.x;if(x!=null){S.rows.splice(x,1);if(!S.rows.length)S.rows.push({d:1,m:"bsa",v:"",r:0});drows()}};
  $("#sv").onclick=async()=>{const _b=$("#sv");if(_b.disabled)return;const{p,B,C}=ctx();if(!p){$("#sm").textContent="กรุณาเลือกผู้ป่วย";return}
   {const dd=$("#dt").value,kk=p.hn+"|"+dd;if(S.vis.some(v=>v.hn===p.hn&&v.date===dd)&&_b.dataset.dup!==kk){_b.dataset.dup=kk;$("#sm").innerHTML=`<span class="w">ผู้ป่วยรายนี้มี visit วันที่นี้แล้ว ถ้าต้องการบันทึกซ้ำ (จะตัดสต็อกซ้ำ) กดบันทึกอีกครั้ง</span>`;return}}
@@ -314,7 +314,7 @@ function prevw(){const o=[],P=prevVis(),A=S.al;if(!P)return o;const{B,C}=ctx(),w
  S.rows.forEach(r=>{const c=calcRow(r,B,C);if(!c)return;const nm=DRUGS[r.d][0],q=(P.orders||[]).findIndex((x,i)=>!used.has(i)&&(r.k&&x.k?x.k===r.k:gk(x.n)===gk(nm)));
   if(q<0){o.push(`<span class="m">${esc(nm)}: ไม่มีใน cycle ก่อน</span>`);return}used.add(q);const pd=P.orders[q].dose;if(!pd){o.push(`<span class="m">${esc(nm)}: cycle ก่อน ${esc(P.orders[q].txt||"")} (เทียบเป็น mg ไม่ได้ ตรวจเอง)</span>`);return}const df=(c.mg-pd)/pd*100;
   if(Math.abs(df)>A.dev)o.push(`<span class="${Math.abs(df)>2*A.dev?"e":"w"}">${esc(nm)}${r.k?" ("+esc(r.k)+")":""}: ${c.mg} mg ต่างจาก cycle ก่อน ${df>0?"+":""}${df.toFixed(0)}% (${pd} mg เมื่อ ${tag})</span>`)});
- (P.orders||[]).forEach((x,i)=>{if(!used.has(i)&&x.dose&&S.rows.some(r=>r.on!==false))o.push(`<span class="m">cycle ก่อนมี ${esc(x.n)} ${x.dose} mg แต่รอบนี้ไม่มี</span>`)});return o}
+ (P.orders||[]).forEach((x,i)=>{if(!used.has(i)&&x.dose&&S.rows.some(r=>r.on!==false))o.push(`<span class="m">cycle ก่อนมี ${esc(x.n)} ${esc(x.dose)} ${UNI([x.n])} แต่รอบนี้ไม่มี</span>`)});return o}
 function uw(){const el=$("#wr");if(!el)return;const W=labw();if(S.unv)W.unshift('<span class="e">⚠ protocol นี้มาจากฐานข้อมูล V8.0 (ปี 2009) ยังไม่ผ่านการตรวจสอบ ต้องยืนยันขนาดยากับแพทย์/เภสัชกรก่อนใช้</span>');el.innerHTML=(W.length?"⚠ ตรวจสอบก่อนเตรียมยา: "+W.join(" · "):'<span class="o">ไม่พบข้อควรระวังจากข้อมูลที่กรอก</span>')+'<br>เกรดตามเกณฑ์ TblGradingSE ของ V8.0 (ตรงกับ CTCAE) แสดงเฉพาะ ≥ G2 (G1 ต้องใช้ LLN ของห้อง lab) · ตรวจสอบตาม protocol ทุกครั้ง'+np()}
 function lb(){const el=$("#lb");if(!el)return;const{p,B,C}=ctx(),{dt,cy}=pc$(),L=[];
  S.rows.forEach(r=>{const c=calcRow(r,B,C);if(!c)return;const n=Math.max(1,+r.nd||1);for(let k=1;k<=n;k++)L.push({r,c,k,n})});
@@ -379,27 +379,26 @@ function bRp(){const go=()=>{const{V,D,P,I,RS,AE}=rpd(),ent=Object.entries,tb=(h
  $("#re2").onclick=()=>{const f=$("#rf").value,t=$("#rt").value;dl("intervention.csv",[["HN","วันที่","DTP","แจ้งแก่","รายละเอียด","การตอบรับ"],...S.pcr.filter(x=>x.ty==="dtp"&&x.date>=f&&x.date<=t).map(x=>[x.hn,x.date,(x.f||{})["DTP (TblDTPCat)"],(x.f||{})["Intervention"]+" → "+(x.f||{})["แจ้งแก่ (Intervention to)"],(x.f||{})["รายละเอียดปัญหา/intervention"],(x.f||{})["การตอบรับ (Response)"]])])}}
 async function saveSt(){const o={st:S.st,mn:S.mn};try{LS.setItem("chemorx_trial_st",JSON.stringify(o))}catch(e){}if(S.db)try{await S.db.collection("settings").doc("stock").set(o)}catch(e){}}
 function vSt(){const lo=i=>S.mn[i]>0&&S.st[i]<=S.mn[i],low=DRUGS.map((d,i)=>lo(i)?i:-1).filter(i=>i>=0);
-return`<div class="card"><h2>คลังยาห้องผลิต</h2>${low.length?`<p class="e">ถึงจุดเบิก/สั่งซื้อ: ${low.map(i=>esc(DRUGS[i][0]+" "+DRUGS[i][1])).join(", ")}</p>`:""}<div class="tw"><table><thead><tr><th>ยา</th><th>คงเหลือ (vial/เม็ด)</th><th>จุดเตือน (min)</th><th>สถานะ</th></tr></thead><tbody>${DRUGS.map((d,i)=>`<tr><td>${esc(d[0])} ${d[1]?d[1]+" mg":""}</td><td><input style="width:80px" type="number" data-k="st" data-i="${i}" value="${S.st[i]}"></td><td><input style="width:80px" type="number" data-k="mn" data-i="${i}" value="${S.mn[i]}"></td><td>${lo(i)?'<span class="e">ต่ำ</span>':'<span class="o">ปกติ</span>'}</td></tr>`).join("")}</tbody></table></div><div class="r"><button class="b" id="ss">บันทึกคลัง</button></div><p class="m">ยอดเริ่มต้นจากรายการคงเหลือของห้องผลิตยา ปรับให้ตรงของจริงก่อนใช้ · ระบบตัดสต็อกอัตโนมัติเมื่อบันทึก Visit (ปัดขึ้นเป็น vial)</p></div>`}
+return`<div class="card"><h2>คลังยาห้องผลิต</h2>${low.length?`<p class="e">ถึงจุดเบิก/สั่งซื้อ: ${low.map(i=>esc(DRUGS[i][0]+" "+DRUGS[i][1])).join(", ")}</p>`:""}<div class="tw"><table><thead><tr><th>ยา</th><th>คงเหลือ (vial/เม็ด)</th><th>จุดเตือน (min)</th><th>สถานะ</th></tr></thead><tbody>${DRUGS.map((d,i)=>`<tr><td>${esc(d[0])} ${d[1]?d[1]+" mg":""}</td><td><input style="width:80px" type="number" data-k="st" data-i="${i}" value="${esc(S.st[i])}"></td><td><input style="width:80px" type="number" data-k="mn" data-i="${i}" value="${esc(S.mn[i])}"></td><td>${lo(i)?'<span class="e">ต่ำ</span>':'<span class="o">ปกติ</span>'}</td></tr>`).join("")}</tbody></table></div><div class="r"><button class="b" id="ss">บันทึกคลัง</button></div><p class="m">ยอดเริ่มต้นจากรายการคงเหลือของห้องผลิตยา ปรับให้ตรงของจริงก่อนใช้ · ระบบตัดสต็อกอัตโนมัติเมื่อบันทึก Visit (ปัดขึ้นเป็น vial)</p></div>`}
 function bSt(){$("#ss").onclick=async()=>{document.querySelectorAll("[data-k]").forEach(e=>{const v=parseFloat(e.value);S[e.dataset.k][e.dataset.i]=isNaN(v)?0:v});await saveSt();render()}}
 function vDrug(){return`<div class="card"><h2>บัญชียาเคมีบำบัด</h2><p class="m">17 รายการแรกจากไฟล์คำนวณของห้องผลิตยา · รายการที่เพิ่มจากแบบฟอร์ม OPD/IPD ใส่ขนาดบรรจุที่มีจำหน่ายทั่วไปไว้ให้ (ยาผงใช้ปริมาตรหลังละลายตามเอกสารกำกับยา) กรุณาตรวจให้ตรงกับยี่ห้อที่ รพ. ใช้ แก้ได้แล้วกดบันทึก</p><div class="tw"><table><thead><tr><th>ยา</th><th>ขนาด/vial (mg)</th><th>ปริมาตร/vial (ml)</th><th>สารน้ำผสม/หมายเหตุ</th></tr></thead><tbody>${DRUGS.map((d,i)=>`<tr><td>${esc(d[0])}${d[1]?"":' <span class="w">ต้องกรอก</span>'}</td><td><input style="width:90px" type="number" step="any" data-dv="${i}" data-c="1" value="${d[1]}"></td><td><input style="width:90px" type="number" step="any" data-dv="${i}" data-c="2" value="${d[2]}"></td><td><input style="width:150px" data-dv="${i}" data-c="3" value="${esc(d[3])}"></td></tr>`).join("")}</tbody></table></div><div class="r"><button class="b" id="dsv">บันทึกบัญชียา</button><span class="m" id="dsm"></span></div><p class="m">ปริมาตร = ขนาดยา × ml/vial ÷ mg/vial ตรงกับสูตรในไฟล์ Excel เดิม · ใส่ ml/vial เป็น 0 สำหรับยาผงหรือยารับประทาน</p></div>`}
 function bDrug(){$("#dsv").onclick=async()=>{const ov={};DRUGS.forEach((d,i)=>{const g=c=>document.querySelector(`[data-dv="${i}"][data-c="${c}"]`).value;const a=[+g(1)||0,+g(2)||0,g(3)];if(a[0]!==DRUG0[i][1]||a[1]!==DRUG0[i][2]||a[2]!==DRUG0[i][3])ov[i]=a});
  S.dov=ov;DRUGS.forEach((d,i)=>DRUGS[i]=DRUG0[i].slice());applyDrugOv(ov);try{LS.setItem("chemorx_trial_drug",JSON.stringify(ov))}catch(e){}if(S.db)try{await S.db.collection("settings").doc("drugs").set({ov})}catch(e){}render();$("#dsm").textContent="บันทึกแล้ว ✓"}}
-function vConn(){return`${vUsers()}<div class="card"><h2>เกณฑ์เตือนก่อนเตรียมยา (ปรับได้)</h2><div class="g">${[["wbc","WBC &lt;"],["anc","ANC &lt;"],["plt","Plt &lt;"],["hb","Hb &lt;"],["ast","AST &gt;"],["tb","T.bili &gt;"],["cr","SCr &gt;"],["dev","เบี่ยงจาก protocol (%) &gt;"]].map(([k,t])=>`<div><label>${t}</label><input id="al_${k}" type="number" step="any" value="${S.al[k]}"></div>`).join("")}</div><div class="r"><button class="b" id="sa">บันทึกเกณฑ์</button><span class="m" id="am"></span></div><p class="m">ค่าเริ่มต้นตามหน้า Alerting ของ Cytotoxic V8.0 · เกรดผลข้างเคียงและหมวด DTP ดึงจากฐานข้อมูล V8.0 (ค่า lab ตรงกับ CTCAE v5.0 ของ NCI) · Calvert: GFR ไม่เกิน 125 และ SCr ขั้นต่ำ 0.8 ตามจดหมาย FDA เรื่อง carboplatin · doxorubicin สะสมไม่เกิน 550 mg/m² ตามฉลาก FDA/BC Cancer</p></div><div class="card"><h2>นำเข้า / ส่งออกข้อมูล</h2><p class="m">ใช้เชื่อมกับ Google Drive/Sheets และ HosXP ในขั้นแรกได้ทันทีผ่านไฟล์ CSV</p>
+function vConn(){return`${vUsers()}<div class="card"><h2>เกณฑ์เตือนก่อนเตรียมยา (ปรับได้)</h2><div class="g">${[["wbc","WBC &lt;"],["anc","ANC &lt;"],["plt","Plt &lt;"],["hb","Hb &lt;"],["ast","AST &gt;"],["tb","T.bili &gt;"],["cr","SCr &gt;"],["dev","เบี่ยงจาก protocol (%) &gt;"]].map(([k,t])=>`<div><label>${t}</label><input id="al_${k}" type="number" step="any" value="${esc(S.al[k])}"></div>`).join("")}</div><div class="r"><button class="b" id="sa">บันทึกเกณฑ์</button><span class="m" id="am"></span></div><p class="m">ค่าเริ่มต้นตามหน้า Alerting ของ Cytotoxic V8.0 · เกรดผลข้างเคียงและหมวด DTP ดึงจากฐานข้อมูล V8.0 (ค่า lab ตรงกับ CTCAE v5.0 ของ NCI) · Calvert: GFR ไม่เกิน 125 และ SCr ขั้นต่ำ 0.8 ตามจดหมาย FDA เรื่อง carboplatin · doxorubicin สะสมไม่เกิน 550 mg/m² ตามฉลาก FDA/BC Cancer</p></div><div class="card"><h2>นำเข้า / ส่งออกข้อมูล</h2><p class="m">ใช้เชื่อมกับ Google Drive/Sheets และ HosXP ในขั้นแรกได้ทันทีผ่านไฟล์ CSV</p>
 <div class="r"><button class="b" id="xp">ส่งออกผู้ป่วย CSV</button><button class="b" id="xv">ส่งออก Visit CSV</button><label class="b s" style="color:var(--pr)">นำเข้าผู้ป่วย Excel/CSV<input id="im" type="file" accept=".xlsx,.csv,.txt" style="display:none"></label></div><p class="m" id="cm">นำเข้าได้ทั้ง .xlsx และ .csv เลือกคอลัมน์และตรวจตัวอย่างก่อนบันทึก (วันเกิด วว/ดด/ปปปป พ.ศ.) · ปุ่มเดียวกับแท็บผู้ป่วย</p></div>
 <div class="card"><h2>สำรอง / กู้คืนข้อมูล (เวอร์ชันทดลอง)</h2><p class="m">ข้อมูลเก็บในเบราว์เซอร์เครื่องนี้ ถ้าล้างประวัติเบราว์เซอร์ข้อมูลจะหาย ควรกดสำรองเป็นไฟล์ไว้เป็นระยะ</p><div class="r"><button class="b" id="bk">สำรองข้อมูลทั้งหมด (.json)</button><label class="b s" style="color:var(--pr)">กู้คืนจากไฟล์สำรอง<input id="rs" type="file" accept=".json" style="display:none"></label><button class="b s" id="clr" style="color:var(--bad)">ล้างข้อมูลทั้งหมดในเครื่องนี้</button></div><p class="m" id="bkm"></p></div><div class="card"><h2>แผนเชื่อมต่อระบบ</h2><p><b>Google Drive</b> – ส่งออก CSV แล้วเก็บในโฟลเดอร์ Drive ของกลุ่มงาน</p>
 <p><b>HosXP</b> – เวอร์ชันทดลองนี้เป็นไฟล์เดียวที่ทำงานในเบราว์เซอร์ จึงเชื่อม MySQL ภายในโรงพยาบาลโดยตรงไม่ได้ ต้องมี API ภายในที่อ่านข้อมูลแบบ read-only (HN, ชื่อ, น้ำหนัก, ส่วนสูง, Lab) แล้วให้แอปเรียกผ่าน HTTPS โดยผ่านการอนุมัติของ IT/ผู้ดูแลระบบ</p>
 <p class="m">ข้อควรระวัง: ข้อมูลผู้ป่วยตาม PDPA ควรใช้บนระบบที่โรงพยาบาลอนุญาตเท่านั้น</p></div>`}
-function dl(name,rows){const t=rows.map(r=>r.map(c=>'"'+String(c??"").replace(/"/g,'""')+'"').join(",")).join("\n");
+function dl(name,rows){const t=rows.map(r=>r.map(c=>{let x=String(c??"");if(/^[=+\-@\t\r]/.test(x)&&isNaN(x))x="'"+x;return'"'+x.replace(/"/g,'""')+'"'}).join(",")).join("\n");
  dlBlob(name,"\ufeff"+t,"text/csv;charset=utf-8")}
 function dlBlob(name,data,type){const u=URL.createObjectURL(new Blob([data],{type})),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
-const BK=["chemorx_trial_v1","chemorx_trial_al","chemorx_trial_st","chemorx_trial_pc","chemorx_trial_drug"];
+const BK=["chemorx_trial_v1","chemorx_trial_al","chemorx_trial_st","chemorx_trial_pc","chemorx_trial_drug"],BK2=["arh_prot","arh_drugadd","arh_hol","arh_vials_v1","arh_vsbud_v1","arh_c14"];
 function bConn(){bUsers();$("#sa").onclick=async()=>{["wbc","anc","plt","hb","ast","tb","cr","dev"].forEach(k=>{const v=parseFloat($("#al_"+k).value);if(!isNaN(v))S.al[k]=v});try{LS.setItem("chemorx_trial_al",JSON.stringify(S.al))}catch(e){}if(S.db)try{await S.db.collection("settings").doc("alerts").set(S.al)}catch(e){}$("#am").textContent="บันทึกแล้ว ✓"};
  $("#xp").onclick=()=>dl("patients.csv",[["HN","ชื่อ-สกุล","เพศ","วันเกิด (พ.ศ.)","อายุ","Diagnosis","Protocol"],...S.pts.map(p=>[p.hn,p.nm,p.sx,iso2be(p.dob),age(p)??"",p.dx,p.pc])]);
- $("#xv").onclick=()=>dl("visits.csv",[["HN","วันที่","Cycle","น้ำหนัก","ส่วนสูง","BSA","SCr","Hb","WBC","ANC","Plt","รายการยา"],...S.vis.map(v=>[v.hn,v.date,v.cy,v.wt,v.ht,v.bsa&&v.bsa.toFixed(2),v.sc,v.hb,v.wbc,v.anc,v.plt,(v.orders||[]).map(o=>o.n+" "+o.dose+"mg").join("; ")])]);
+ $("#xv").onclick=()=>dl("visits.csv",[["HN","วันที่","Cycle","น้ำหนัก","ส่วนสูง","BSA","SCr","Hb","WBC","ANC","Plt","รายการยา"],...S.vis.map(v=>[v.hn,v.date,v.cy,v.wt,v.ht,v.bsa&&v.bsa.toFixed(2),v.sc,v.hb,v.wbc,v.anc,v.plt,(v.orders||[]).map(o=>o.n+" "+o.dose+" "+UNI([o.n])).join("; ")])]);
  $("#im").onchange=e=>{const f=e.target.files[0];if(f)impFile(f)};
- $("#bk").onclick=()=>{const o={app:"ChemoRx-trial",at:new Date().toISOString(),data:{}};BK.forEach(k=>{const v=LS.getItem(k);if(v!=null)o.data[k]=v});dlBlob("ARH-Chemo-Dose-backup-"+new Date().toISOString().slice(0,10)+".json",JSON.stringify(o),"application/json");$("#bkm").textContent="ดาวน์โหลดไฟล์สำรองแล้ว ✓"};
- $("#rs").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(o.app!=="ChemoRx-trial"||!o.data)throw 0;if(!confirm("กู้คืนจะเขียนทับข้อมูลปัจจุบันในเครื่องนี้ ยืนยัน?"))return;BK.forEach(k=>LS.removeItem(k));Object.entries(o.data).forEach(([k,v])=>{if(BK.includes(k))LS.setItem(k,v)});LS.flush().then(()=>location.reload())}catch(x){$("#bkm").textContent="ไฟล์ไม่ถูกต้อง"}};
- $("#clr").onclick=()=>{if(!confirm("ลบผู้ป่วย visit สต็อก และการตั้งค่าทั้งหมดในเครื่องนี้? (กู้คืนไม่ได้ถ้าไม่ได้สำรองไว้)"))return;BK.forEach(k=>LS.removeItem(k));LS.setItem(LK,"{}");LS.flush().then(()=>location.reload())}}
+ $("#bk").onclick=bkSave;$("#rs").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)bkLoad(f)};
+ $("#clr").onclick=async()=>{if(!confirm("ลบผู้ป่วย visit สต็อก ขวดที่เปิด ใบสั่งแพทย์ที่แนบ protocol/ยาที่เพิ่มเอง และการตั้งค่าทั้งหมดในเครื่องนี้? (กู้คืนไม่ได้ถ้าไม่ได้สำรองไว้)"))return;try{await idbDo("readwrite",s=>s.clear())}catch(e){$("#bkm").innerHTML='<span class="e">ลบใบสั่งแพทย์ที่แนบไม่สำเร็จ ยังไม่ได้ล้างข้อมูล</span>';return}[...BK,...BK2].forEach(k=>LS.removeItem(k));LS.setItem(LK,"{}");LS.flush().then(()=>location.reload())}}
 /* ===== v11: วันเกิด พ.ศ. · นำเข้าผู้ป่วยจาก Excel/CSV · แนบใบสั่งแพทย์ · ใบสั่งผลิต A4 · ฉลาก 80x50 ===== */
 const pad2=n=>String(n).padStart(2,"0"),MTH=["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
 function todayIso(){const d=new Date();return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate())}
@@ -528,12 +527,15 @@ const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),TE=new TextEncoder(),T
 async function kek(pw,salt,it){const k=await crypto.subtle.importKey("raw",TE.encode(pw),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:it,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
 async function aesE(key,data){const iv=crypto.getRandomValues(new Uint8Array(12));return{iv:b64(iv),ct:b64(await crypto.subtle.encrypt({name:"AES-GCM",iv},key,data))}}
 async function aesD(key,o){return crypto.subtle.decrypt({name:"AES-GCM",iv:ub64(o.iv)},key,ub64(o.ct))}
-async function vFlush(){clearTimeout(V.t);if(!V.on)return;const o=await aesE(V.key,TE.encode(JSON.stringify(Object.fromEntries(V.map))));try{localStorage.setItem(V.VK,JSON.stringify(o))}catch(e){const s=$("#st");if(s)s.textContent="⚠ บันทึกไม่สำเร็จ: พื้นที่เก็บข้อมูลเต็ม"}}
+/* เขียนทีละครั้งตามลำดับ และไม่เขียนทับถ้าข้อมูลในเครื่องถูกแท็บอื่นแก้ไปแล้ว (V.seen = ฉบับที่แท็บนี้เห็นล่าสุด) */
+function vFlush(){clearTimeout(V.t);return V.q=(V.q||Promise.resolve()).then(vWrite)}
+async function vWrite(){if(!V.on||V.dead)return;const s=JSON.stringify(await aesE(V.key,TE.encode(JSON.stringify(Object.fromEntries(V.map)))));if(V.dead)return;
+ if(localStorage.getItem(V.VK)!==V.seen){tabDead(1);return}try{localStorage.setItem(V.VK,s);V.seen=s}catch(e){const s=$("#st");if(s)s.textContent="⚠ บันทึกไม่สำเร็จ: พื้นที่เก็บข้อมูลเต็ม"}}
 function uLoad(){try{return JSON.parse(localStorage.getItem(V.UK)||"null")||{v:1,users:[]}}catch(e){return{v:1,users:[]}}}
 function uSave(o){localStorage.setItem(V.UK,JSON.stringify(o))}
 async function wrapFor(u,name,role,pw){const salt=crypto.getRandomValues(new Uint8Array(16)),it=600000;return{u:u.toLowerCase(),name,role,salt:b64(salt),it,w:await aesE(await kek(pw,salt,it),V.raw),at:todayIso()}}
 async function unwrap(rec,pw){return new Uint8Array(await aesD(await kek(pw,ub64(rec.salt),rec.it),rec.w))}
-async function vOpen(raw,user){V.raw=raw;V.key=await crypto.subtle.importKey("raw",raw,"AES-GCM",false,["encrypt","decrypt"]);const s=localStorage.getItem(V.VK);
+async function vOpen(raw,user){V.raw=raw;V.key=await crypto.subtle.importKey("raw",raw,"AES-GCM",false,["encrypt","decrypt"]);const s=V.seen=localStorage.getItem(V.VK);
  if(s){V.map=new Map(Object.entries(JSON.parse(TD.decode(await aesD(V.key,JSON.parse(s))))))}
  else{V.map=new Map();const mig=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^(arh_|chemorx_trial_)/.test(k)&&![V.VK,V.UK,V.FK].includes(k)){V.map.set(k,localStorage.getItem(k));mig.push(k)}}V.on=true;await vFlush();mig.forEach(k=>localStorage.removeItem(k))}
  V.on=true;V.user=user;chip();idleArm()}
@@ -566,7 +568,7 @@ ${first?`<div class="info"><b>ตั้งค่าครั้งแรก</b> 
   localStorage.removeItem(V.FK);try{await vOpen(raw,{u,name:rec.name,role:rec.role});ok()}catch(x){E.textContent="เปิดข้อมูลไม่สำเร็จ: "+x.message;B.disabled=false;B.textContent="เข้าสู่ระบบ"}}})}
 /* ---------- จัดการผู้ใช้ (แท็บฐานข้อมูลและการเชื่อมต่อ) ---------- */
 function vUsers(){if(!V.on)return"";const U=uLoad().users,ad=V.user.role==="admin";
- return`<div class="card"><h2>ผู้ใช้งานและความปลอดภัย (เครื่องนี้)</h2><p class="m">เข้าสู่ระบบในชื่อ <b>${esc(V.user.name)}</b> (${esc(V.user.u)}) · ข้อมูลในเครื่องเข้ารหัส AES-256 ด้วยรหัสผ่าน · ล็อกอัตโนมัติเมื่อไม่ใช้งาน ${V.IDLE} นาที · ไฟล์สำรอง .json ไม่ได้เข้ารหัส เก็บไว้ในที่ปลอดภัย</p>
+ return`<div class="card"><h2>ผู้ใช้งานและความปลอดภัย (เครื่องนี้)</h2><p class="m">เข้าสู่ระบบในชื่อ <b>${esc(V.user.name)}</b> (${esc(V.user.u)}) · ข้อมูลในเครื่องเข้ารหัส AES-256 ด้วยรหัสผ่าน · ล็อกอัตโนมัติเมื่อไม่ใช้งาน ${V.IDLE} นาที · ไฟล์สำรองเข้ารหัสด้วยรหัสที่ตั้งตอนสำรอง ถ้าลืมรหัสจะเปิดไฟล์ไม่ได้ · ไฟล์ CSV ไม่ได้เข้ารหัส</p>
 ${ad?`<div class="tw"><table><thead><tr><th>ชื่อ</th><th>ชื่อผู้ใช้</th><th>สิทธิ์</th><th>สร้างเมื่อ</th><th></th></tr></thead><tbody>${U.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.u)}</td><td>${x.role==="admin"?"ผู้ดูแล":"ผู้ใช้"}</td><td>${fmtBE(x.at)}</td><td><button class="b s" data-ur="${esc(x.u)}">ตั้งรหัสใหม่</button> ${x.u!==V.user.u?`<button class="b s" data-ud="${esc(x.u)}" style="color:var(--bad)">ลบ</button>`:""}</td></tr>`).join("")}</tbody></table></div>
 <h2 style="margin-top:12px">เพิ่มผู้ใช้</h2><div class="g"><div><label>ชื่อ-สกุล</label><input id="nun"></div><div><label>ชื่อผู้ใช้</label><input id="nuu" autocomplete="off"></div><div><label>รหัสผ่านเริ่มต้น (≥ 8)</label><input id="nup" type="password" autocomplete="new-password"></div><div><label>สิทธิ์</label><select id="nur"><option value="user">ผู้ใช้ (เภสัชกร/ผู้เตรียมยา)</option><option value="admin">ผู้ดูแลระบบ</option></select></div></div><div class="r"><button class="b" id="nug">เพิ่มผู้ใช้</button></div>`:""}
 <h2 style="margin-top:12px">เปลี่ยนรหัสผ่านของฉัน</h2><div class="g"><div><label>รหัสผ่านเดิม</label><input id="cpo" type="password" autocomplete="current-password"></div><div><label>รหัสผ่านใหม่ (≥ 8)</label><input id="cpn" type="password" autocomplete="new-password"></div><div><label>ยืนยันรหัสผ่านใหม่</label><input id="cpn2" type="password" autocomplete="new-password"></div></div><div class="r"><button class="b" id="cpg">เปลี่ยนรหัสผ่าน</button><span class="m" id="usm"></span></div></div>`}
@@ -839,6 +841,7 @@ function vsPlan(){const{B,C}=ctx(),real=S.vials,sim=real.map(v=>({...v})),out=[]
    for(let b=0;b<nd;b++){const day=addD(dt,D.length===nd?D[b]-D[0]:b),fut=day>t,x=vsMatchFefo(r.d,c.mg,fut?new Date(day+"T23:59:59").getTime():now);
     if(fut)x.blocked=x.blocked.filter(z=>/No-Share/.test(z));
     x.allocs.forEach(a=>{const v=sim.find(z=>z.id===a.vid);if(v)v.remMg=+(v.remMg-a.takeMg).toFixed(2)});bags.push(x)}
+   if(isOral14(DRUGS[r.d])&&c.vials!=null)bags.forEach(x=>{x.needNewVials=c.vials});
    const sum=k=>+bags.reduce((n,x)=>n+x[k],0).toFixed(2),al=[];bags.forEach(x=>x.allocs.forEach(a=>{const o=al.find(z=>z.vid===a.vid);if(o){o.takeMg=+(o.takeMg+a.takeMg).toFixed(2);o.remAfter=a.remAfter}else al.push({...a})}));
    out.push({i,r,c,nd,m:{allocs:al,bags,fromOpenMg:sum("fromOpenMg"),shortMg:sum("shortMg"),needNewVials:sum("needNewVials"),blocked:[...new Set(bags.flatMap(x=>x.blocked))]}})})}
  finally{S.vials=real}return out}
@@ -846,7 +849,7 @@ const vsMode=()=>(($("#stmd")||{}).value||"all")==="vshare";
 function vsCellHtml(x,print){const{m,r,c,nd}=x,d=DRUGS[r.d],cf=vsCfg(r.d),L=[];
  if(cf.ns)L.push(`<span class="e">🚫 ห้ามแชร์ขวด</span>`);
  m.allocs.forEach(a=>{const v=S.vials.find(z=>z.id===a.vid);if(print){L.push(`<b>${esc(a.lot)}</b> ${+a.takeMg.toFixed(2)}mg<br>BUD ${vsShortDt(a.budAt).replace(/\/\d\d /," ")}`);return}L.push(`Lot <b>${esc(a.lot)}</b> · ${+a.takeMg.toFixed(2)} mg · BUD ${vsShortDt(a.budAt)}${v&&v.expDate?` · Exp ${fmtBE(v.expDate)}`:""}`)});
- const need=m.shortMg>0?(d[1]?m.needNewVials:null):0;
+ const need=m.shortMg>0?(d[1]?m.needNewVials:null):0;if(isOral14(d))return`<span class="m">${need!=null?need+" เม็ด":"-"}</span>`;
  if(m.shortMg>0)L.push(print?`ใหม่ ${need!=null?need+"v ":""}${+m.shortMg.toFixed(2)}mg<br>Lot .........`:`ขวดใหม่ ${need!=null?need+" vial":""} (${+m.shortMg.toFixed(2)} mg)`);
  if(!print)m.blocked.filter(b=>!/No-Share/.test(b)).forEach(b=>L.push(`<span class="w">⚠ ${esc(b)}</span>`));
  if(!print&&m.allocs.length&&!vsMode())L.push(`<span class="m">เลือกโหมด "Vial Sharing" เพื่อตัดขวดเปิดและพิมพ์ Lot</span>`);
@@ -1033,7 +1036,14 @@ const RX14 = {
   },
   bleomycin: {
     ves: "Non-vesicant",
-    ren: [[50, "w", "CrCl < 50: พิจารณาลดขนาด (CrCl 30–40 ≈ 70%)"]],
+    ren: [
+      [5, "e", "CrCl < 5: ฉลากไม่มีขนาดแนะนำ"],
+      [10, "w", "CrCl 5–10: ฉลากแนะนำให้ 40% ของขนาดปกติ"],
+      [20, "w", "CrCl 10–20: ฉลากแนะนำให้ 45% ของขนาดปกติ"],
+      [30, "w", "CrCl 20–30: ฉลากแนะนำให้ 55% ของขนาดปกติ"],
+      [40, "w", "CrCl 30–40: ฉลากแนะนำให้ 60% ของขนาดปกติ"],
+      [50, "w", "CrCl 40–50: ฉลากแนะนำให้ 70% ของขนาดปกติ"],
+    ],
     cum: { amt: 400, per: "abs", unit: "units", why: "ความเสี่ยง pulmonary fibrosis" },
     nt: ["หน่วยเป็น units ตรวจไม่ให้สับสนกับ mg", "เฝ้าระวังพิษต่อปอด"],
   },
@@ -1148,7 +1158,7 @@ calcRow = function (r, B, C) {
     mg,
     raw,
     vol: d[1] && d[2] ? (mg / d[1]) * d[2] : null,
-    vials: d[1] ? Math.ceil(mg / d[1] - 1e-9) : null,
+    vials: !d[1] ? null : isOral14(d) ? tabN18(r, mg).n : Math.ceil(mg / d[1] - 1e-9),
   };
 };
 
@@ -1183,7 +1193,8 @@ function combo14(di, mg) {
     cur,
   };
 }
-function tabs14(di, mg) {
+/* จำนวนเม็ด capecitabine ต่อครั้ง (วันละ 2 ครั้ง) ที่ใกล้ขนาดสั่งที่สุด */
+function split14(di, mg) {
   const d0 = DRUGS[di];
   if (!d0 || !isOral14(d0) || !mg || gk(d0[0]) !== "capecitabine") return null;
   const T = [...new Set(DRUGS.filter((d) => isOral14(d) && gk(d[0]) === "capecitabine" && d[1] > 0).map((d) => +d[1]))].sort((a, b) => b - a);
@@ -1198,9 +1209,23 @@ function tabs14(di, mg) {
         e = Math.abs(t - per);
       if (t > 0 && (!best || e < best.e - 1e-6 || (Math.abs(e - best.e) < 1e-6 && a + b < best.a + best.b))) best = { t, e, a, b };
     }
+  return best && { ...best, a0, b0, per };
+}
+function tabs14(di, mg) {
+  const best = split14(di, mg);
   if (!best) return null;
-  const pct = ((best.t - per) / per) * 100;
+  const { a0, b0, per } = best,
+    pct = ((best.t - per) / per) * 100;
   return `เช้า–เย็น ครั้งละ ${best.t} mg (${[best.a ? a0 + "×" + best.a : "", best.b ? b0 + "×" + best.b : ""].filter(Boolean).join(" + ")} เม็ด) · ${best.t * 2} mg/วัน${Math.abs(pct) >= 0.5 ? ` (${pct > 0 ? "+" : ""}${pct.toFixed(1)}%)` : ""}`;
+}
+
+/* จำนวนเม็ดตลอดรอบของยากิน (คูณวันที่กินแล้ว เว้นแต่แถวนั้นใช้ nd ซึ่งจะคูณตอนตัดสต็อก) */
+function tabN18(r, mg) {
+  const d = DRUGS[r.d],
+    days = +r.nd > 1 ? 1 : days18(r.dy).length || 1,
+    b = split14(r.d, mg);
+  if (b && b.a0 === d[1]) return { n: b.a * 2 * days, n2: b.b * 2 * days, b, days };
+  return { n: Math.ceil(mg / d[1] - 1e-9) * days, n2: 0, b, days };
 }
 
 /* ---------- แจ้งเตือนรายยา ---------- */
@@ -1530,7 +1555,7 @@ function sum14() {
     const c = calcRow(r, B, C);
     if (!c) return;
     const d = DRUGS[r.d];
-    L.push(`${++n}. ${d[0]} ${r.v} ${U[r.m] || ""}${+r.r ? ` ลด ${+r.r}%${r.rr ? " (" + r.rr + ")" : ""}` : ""} = ${c.mg} mg${c.vol != null ? ` · ${c.vol.toFixed(1)} ml` : ""}${c.vials != null ? ` · ${c.vials} vial` : ""}${r.nd > 1 ? ` ×${r.nd} วัน` : ""}${r.dl || d[3] ? ` · ${r.dl || d[3]}` : ""}`);
+    L.push(`${++n}. ${d[0]} ${r.v} ${r.m === "fix" ? UNI(d) : U[r.m] || ""}${+r.r ? ` ลด ${+r.r}%${r.rr ? " (" + r.rr + ")" : ""}` : ""} = ${c.mg} ${UNI(d)}${c.vol != null ? ` · ${c.vol.toFixed(1)} ml` : ""}${c.vials != null ? ` · ${c.vials} vial` : ""}${r.nd > 1 ? ` ×${r.nd} วัน` : ""}${r.dl || d[3] ? ` · ${r.dl || d[3]}` : ""}`);
   });
   const W = labw()
     .map((x) => x.replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&"))
@@ -2070,6 +2095,25 @@ function gate18() {
     const c = p && B ? cumTot18(p, "doxorubicin", "m2", B, C) : 0;
     if (c > 550) ask.push(`Doxorubicin สะสม ${c.toFixed(0)} mg/m² เกิน 550`);
   }
+  /* ผลเลือดระดับ CTCAE grade 3 ขึ้นไป */
+  if (S.rows.some((r) => DRUGS[r.d] && calcRow(r, B, C)))
+    [["anc", "ANC", 1000], ["plt", "Plt", 50000], ["hb", "Hb", 8]].forEach(([k, t, x]) => {
+      const v = num(k);
+      if (v != null && v < x) ask.push(`ผลเลือดวิกฤต: ${t} ${v} (ต่ำกว่า ${x})`);
+    });
+  /* ข้อห้ามตามไต/ตับรายยา (ระดับ e ในตาราง RX14) */
+  const seen = new Set(),
+    tb = num("tb");
+  S.rows.forEach((r) => {
+    const k = DRUGS[r.d] && gk(DRUGS[r.d][0]),
+      R = RX14[k];
+    if (!R || seen.has(k) || !calcRow(r, B, C)) return;
+    seen.add(k);
+    const x = R.ren && C && R.ren.find((z) => C < z[0]),
+      y = R.hep && tb != null && R.hep.find((z) => tb > z[0]);
+    if (x && x[1] === "e") ask.push(`${DRUGS[r.d][0]}: ${x[2]} (CrCl ${C.toFixed(0)})`);
+    if (y && y[1] === "e" && !(k === "doxorubicin" && tb > 5)) ask.push(`${DRUGS[r.d][0]}: ${y[2]} (T.bili ${tb})`);
+  });
   if (p && on("bleomycin")) {
     const c = cumTot18(p, "bleomycin", "abs", B, C);
     if (c > 400) ask.push(`Bleomycin สะสม ${c.toFixed(0)} units เกิน 400`);
@@ -2109,7 +2153,8 @@ function pass18(go) {
   const _l = labw;
   labw = function () {
     const G = gate18();
-    return [...G.block, ...G.ask].map((x) => sp14("e", esc(x))).concat(_l.apply(this, arguments));
+    const top = [...G.block, ...G.ask].map((x) => sp14("e", esc(x)));
+    return top.concat(_l.apply(this, arguments).filter((x) => !top.includes(x)));
   };
 }
 /* เปลี่ยนผู้ป่วย = เริ่มรายการยาใหม่ (รวม % ลดขนาด เหตุผล และ protocol) · เลือก protocol ไว้ก่อนเลือกผู้ป่วยคนแรกยังเก็บไว้ */
@@ -2128,8 +2173,25 @@ function pass18(go) {
     const sv = $("#sv");
     if (!sv) return;
     const save = sv.onclick;
+    const run = async () => {
+      if (sv.dataset.busy) return;
+      const { p } = ctx(),
+        dt = $("#dt").value,
+        k = p.hn + "|" + dt;
+      if (vsMode() && sv.dataset.dup18 !== k && S.vis.some((v) => v.hn === p.hn && v.date === dt)) {
+        sv.dataset.dup18 = k;
+        $("#sm").innerHTML = '<span class="w">ผู้ป่วยรายนี้มี visit วันที่นี้แล้ว ถ้าต้องการบันทึกซ้ำ (จะตัดขวดและสต็อกซ้ำ) กดบันทึกอีกครั้ง</span>';
+        return;
+      }
+      sv.dataset.busy = 1;
+      try {
+        await save.call(sv);
+      } finally {
+        delete sv.dataset.busy;
+      }
+    };
     sv.onclick = function () {
-      return ctx().p ? pass18(() => save.call(sv)) : save.call(sv);
+      return ctx().p ? pass18(run) : save.call(sv);
     };
   };
   const _p = printDoc;
@@ -2140,6 +2202,18 @@ function pass18(go) {
   saveVis = function (v) {
     const o = S.tab === "calc" && ovr18(gate18());
     if (o) v.ovr = { why: o.why, by: o.by, list: o.list };
+    /* capecitabine ที่จัดเม็ด 500+150: สต็อกเม็ด 500 ตัดตามปกติ ที่นี่ตัดเม็ด 150 */
+    if (S.tab === "calc" && ($("#stmd") || {}).value !== "none") {
+      const { B, C } = ctx();
+      let n = 0;
+      S.rows.forEach((r) => {
+        const c = calcRow(r, B, C),
+          t = c && isOral14(DRUGS[r.d]) && DRUGS[r.d][1] ? tabN18(r, c.mg) : null,
+          j = t && t.n2 ? DRUGS.findIndex((d) => isOral14(d) && gk(d[0]) === "capecitabine" && d[1] === t.b.b0) : -1;
+        if (j >= 0) (S.st[j] = Math.max(0, (+S.st[j] || 0) - t.n2 * Math.max(1, +r.nd || 1))), n++;
+      });
+      if (n) saveSt();
+    }
     return _s.apply(this, arguments);
   };
 }
@@ -2148,6 +2222,7 @@ function pass18(go) {
   const _p = po;
   po = function () {
     _p.apply(this, arguments);
+    oral18();
     const tb = $("#po table.pd tbody"),
       G = gate18(),
       I = inc18(),
@@ -2160,6 +2235,281 @@ function pass18(go) {
     /* ติดเงื่อนไข block = ไม่ออกฉลากเลย กันพิมพ์ฉลากผิดหรือฉลากไม่ครบด้วย Ctrl+P */
     const l = $("#lb .lbw");
     if (l && G.block.length) l.innerHTML = `<p class="e">ยังไม่ออกฉลาก: ${esc(G.block.join(" · "))}</p>`;
+  };
+}
+
+/* ===== v19 (2026-12-22): ฉลากยากินต่อครั้ง · Calvert ในผู้ป่วยน้ำหนักเกิน · HN ซ้ำ · ไฟล์สำรองครบและเข้ารหัส · ใช้ทีละแท็บ · สิทธิ์ผู้ดูแล ===== */
+/* ฉลากและใบสั่งผลิตของ capecitabine: ตัวใหญ่เป็นขนาดต่อครั้ง ไม่ใช่ขนาดรวมต่อวัน */
+function oral18() {
+  const { B, C } = ctx(),
+    act = S.rows.map((r) => ({ r, c: calcRow(r, B, C) })).filter((x) => x.c),
+    L = act.flatMap((x) => Array(Math.max(1, +x.r.nd || 1)).fill(x)),
+    trs = [...document.querySelectorAll("#po table.pd tbody tr")],
+    lbs = [...document.querySelectorAll("#lb .lbl")],
+    t = (x) => {
+      const n = isOral14(DRUGS[x.r.d]) && DRUGS[x.r.d][1] ? tabN18(x.r, x.c.mg) : null;
+      return n && n.b ? n : null;
+    },
+    tabs = (n) => [n.b.a ? `${n.b.a0} mg × ${n.b.a}` : "", n.b.b ? `${n.b.b0} mg × ${n.b.b}` : ""].filter(Boolean).join(" + ");
+  if (trs.length === act.length)
+    trs.forEach((tr, j) => {
+      const n = t(act[j]);
+      if (n && tr.children[3]) tr.children[3].insertAdjacentHTML("beforeend", `<br><small>ต่อวัน แบ่ง 2 เวลา<br><b>ครั้งละ ${n.b.t} mg</b> (${tabs(n)})</small>`);
+      if (n && n.n2 && tr.children[5]) tr.children[5].innerHTML = `${n.n} + ${n.n2} เม็ด`;
+    });
+  if (lbs.length === L.length)
+    lbs.forEach((el, i) => {
+      const n = t(L[i]),
+        s = el.querySelector(".ld span");
+      if (!n || !s) return;
+      const ld = el.querySelector(".ld"),
+        [dl, rt] = el.querySelectorAll(".lr");
+      ld.firstChild.textContent = DRUGS[L[i].r.d][0].replace(/\s*\((tab|cap)\)/i, "") + " ";
+      ld.style.fontSize = "11pt";
+      s.textContent = `ครั้งละ ${n.b.t} mg`;
+      /* แทนบรรทัด "ใน รับประทาน" และ "PO mg/วัน" ด้วยวิธีกินต่อครั้ง ให้พอดีฉลาก 80×50 */
+      dl.innerHTML = `<b>วันละ 2 ครั้ง เช้า–เย็น</b>${L[i].r.dy ? " · " + esc(L[i].r.dy) : ""}`;
+      rt.innerHTML = `ครั้งละ ${tabs(n)} เม็ด`;
+      rt.insertAdjacentHTML("afterend", `<div class="lr l2">รวม ${n.b.t * 2} mg/วัน · จ่าย ${n.n + n.n2} เม็ด (${n.days} วัน)</div>`);
+    });
+}
+/* Calvert: ใช้น้ำหนักจริงในผู้ป่วย BMI ≥ 25 ทำให้ GFR สูงเกินจริง แสดงขนาดเมื่อใช้ AdjBW ให้เทียบ */
+{
+  const _l = labw;
+  labw = function () {
+    const o = _l.apply(this, arguments),
+      { p, w, h, B, C } = ctx();
+    if (!p || S.c14.wb !== "abw" || !w || !h || w / (h / 100) ** 2 < 25) return o;
+    S.rows.forEach((r) => {
+      const c = r.m === "auc" && calcRow(r, B, C);
+      if (!c) return;
+      let a = null;
+      S.c14.wb = "adjbw";
+      try {
+        ctx();
+        a = calcRow(r, B, C);
+      } finally {
+        S.c14.wb = "abw";
+        ctx();
+      }
+      if (a && c.mg - a.mg > c.mg * 0.05)
+        o.push(sp14("w", `${esc(DRUGS[r.d][0])}: BMI ${(w / (h / 100) ** 2).toFixed(1)} คำนวณด้วยน้ำหนักจริงได้ ${c.mg} mg ถ้าใช้ AdjBW ได้ ${a.mg} mg (เลือกได้ที่ "สูตร BSA / CrCl")`));
+    });
+    return o;
+  };
+}
+/* HN ที่มีอยู่แล้ว: เขียนทับได้เมื่อกด "แก้ไข" จากรายชื่อ หรือยืนยันอีกครั้ง */
+{
+  const _b = bPt;
+  bPt = function () {
+    _b.apply(this, arguments);
+    const sp = $("#sp");
+    if (!sp) return;
+    const save = sp.onclick;
+    sp.onclick = function () {
+      const hn = $("#hn").value.trim(),
+        nm = $("#nm").value.trim(),
+        old = S.pts.find((x) => x.hn === hn),
+        k = hn + "|" + nm;
+      if (old && nm && !$("#pm").textContent.startsWith("กำลังแก้ไข HN " + hn + " ") && sp.dataset.ok !== k) {
+        sp.dataset.ok = k;
+        $("#pm").innerHTML = `<span class="e">HN ${esc(hn)} เป็นของ ${esc(old.nm)} อยู่แล้ว ตรวจ HN อีกครั้ง ถ้าเป็นคนเดียวกันและต้องการแก้ข้อมูล กดบันทึกอีกครั้ง</span>`;
+        return;
+      }
+      return save.apply(this, arguments);
+    };
+  };
+}
+/* ---------- สำรอง / กู้คืน: ครบทุกส่วน รวมใบสั่งแพทย์ที่แนบ และเข้ารหัสด้วยรหัสที่ผู้ใช้ตั้ง ---------- */
+function pw19(title, twice) {
+  return new Promise((done) => {
+    const m = $("#vsModal"),
+      close = (v) => {
+        m.classList.remove("open");
+        $("#vsModalBody").innerHTML = "";
+        done(v);
+      };
+    $("#vsModalBody").innerHTML = `<h2 style="margin:0 0 6px">${esc(title)}</h2><form id="pw19"><label>รหัสไฟล์สำรอง${twice ? " (อย่างน้อย 8 ตัว ถ้าลืมจะเปิดไฟล์ไม่ได้)" : ""}</label><input id="pw19a" type="password" autocomplete="new-password">${twice ? '<label>ยืนยันรหัส</label><input id="pw19b" type="password" autocomplete="new-password">' : ""}<div class="e" id="pw19e"></div><div class="r"><button class="b">ตกลง</button><button class="b s" type="button" id="pw19x">ยกเลิก</button></div></form>`;
+    m.classList.add("open");
+    $("#pw19a").focus();
+    $("#pw19x").onclick = () => close(null);
+    $("#pw19").onsubmit = (e) => {
+      e.preventDefault();
+      const p = $("#pw19a").value;
+      if (!p || (twice && p.length < 8)) return ($("#pw19e").textContent = "รหัสต้องมีอย่างน้อย 8 ตัว");
+      if (twice && p !== $("#pw19b").value) return ($("#pw19e").textContent = "รหัสทั้งสองช่องไม่ตรงกัน");
+      close(p);
+    };
+  });
+}
+async function rxAll19() {
+  const out = [];
+  for (const x of (await idbDo("readonly", (s) => s.getAll())) || []) {
+    let r = x,
+      buf;
+    if (x.em) {
+      if (!V.on) throw new Error("เปิดใบสั่งแพทย์ที่แนบไม่ได้");
+      r = JSON.parse(TD.decode(await aesD(V.key, x.em)));
+      buf = await aesD(V.key, x.ev);
+    } else buf = await x.blob.arrayBuffer();
+    const { blob, em, ev, ...rec } = r;
+    out.push({ ...rec, id: x.id, b: b64(buf) });
+  }
+  return out;
+}
+async function bkSave() {
+  const M = (t) => ($("#bkm").innerHTML = t),
+    pw = await pw19("ตั้งรหัสไฟล์สำรอง", 1);
+  if (!pw) return;
+  M("กำลังสำรองข้อมูล…");
+  try {
+    const o = { data: {}, rx: await rxAll19() };
+    [...BK, ...BK2].forEach((k) => {
+      const v = LS.getItem(k);
+      if (v != null) o.data[k] = v;
+    });
+    const salt = crypto.getRandomValues(new Uint8Array(16)),
+      it = 600000,
+      enc = await aesE(await kek(pw, salt, it), TE.encode(JSON.stringify(o)));
+    dlBlob("ARH-Chemo-Dose-backup-" + todayIso() + ".json", JSON.stringify({ app: "ChemoRx-trial", v: 2, at: new Date().toISOString(), salt: b64(salt), it, enc }), "application/json");
+    M(`<span class="o">ดาวน์โหลดไฟล์สำรองแล้ว ✓ (เข้ารหัส · ใบสั่งแพทย์ที่แนบ ${o.rx.length} ไฟล์)</span>`);
+  } catch (e) {
+    M('<span class="e">สำรองไม่สำเร็จ: ' + esc(e.message || e) + "</span>");
+  }
+}
+/* ข้อความในไฟล์สำรองต้องไม่มีแท็ก HTML กันไฟล์ที่ถูกดัดแปลง */
+const clean19 = (x) =>
+  typeof x === "string"
+    ? x.replace(/<(?=[a-z!\/?])/gi, "‹")
+    : Array.isArray(x)
+      ? x.map(clean19)
+      : x && typeof x === "object"
+        ? Object.fromEntries(Object.entries(x).map(([k, v]) => [clean19(k), clean19(v)]))
+        : x;
+async function bkLoad(f) {
+  const M = (t) => ($("#bkm").innerHTML = t);
+  let o, d;
+  try {
+    o = JSON.parse(await f.text());
+    if (o.app !== "ChemoRx-trial" || !(o.data || o.enc)) throw 0;
+  } catch (e) {
+    return M('<span class="e">ไฟล์ไม่ถูกต้อง</span>');
+  }
+  if (o.enc) {
+    const pw = await pw19("ใส่รหัสไฟล์สำรอง");
+    if (!pw) return;
+    M("กำลังเปิดไฟล์…");
+    try {
+      d = JSON.parse(TD.decode(await aesD(await kek(pw, ub64(o.salt), +o.it), o.enc)));
+    } catch (e) {
+      return M('<span class="e">รหัสไม่ถูกต้องหรือไฟล์เสียหาย ข้อมูลเดิมยังอยู่ครบ</span>');
+    }
+  } else d = { data: o.data };
+  try {
+    const K = o.enc ? [...BK, ...BK2] : BK,
+      nx = {};
+    Object.entries(d.data).forEach(([k, v]) => {
+      if ([...BK, ...BK2].includes(k)) nx[k] = JSON.stringify(clean19(JSON.parse(v)));
+    });
+    const old = JSON.parse(nx[LK] || "{}");
+    if (!confirm(`กู้คืนจะเขียนทับข้อมูลปัจจุบันในเครื่องนี้ (ไฟล์มีผู้ป่วย ${(old.p || []).length} ราย · visit ${(old.v || []).length} ครั้ง) ยืนยัน?`)) return M("");
+    if (d.rx) {
+      const recs = [];
+      for (const { b, ...r0 } of d.rx) {
+        const r = clean19(r0),
+          buf = ub64(b);
+        if (!/^image\/|pdf$/.test(r.type || "")) continue;
+        recs.push(V.on ? { id: r.id, em: await aesE(V.key, TE.encode(JSON.stringify(r))), ev: await aesE(V.key, buf) } : { ...r, blob: new Blob([buf], { type: r.type }) });
+      }
+      await idbDo("readwrite", (s) => {
+        s.clear();
+        recs.forEach((r) => s.put(r));
+      });
+    }
+    K.forEach((k) => LS.removeItem(k));
+    Object.entries(nx).forEach(([k, v]) => LS.setItem(k, v));
+    await LS.flush();
+    location.reload();
+  } catch (e) {
+    M('<span class="e">กู้คืนไม่สำเร็จ: ' + esc(e.message || "ไฟล์ไม่ถูกต้อง") + "</span>");
+  }
+}
+/* ผู้ใช้ทั่วไป: สำรอง กู้คืน ล้างข้อมูล และแก้เกณฑ์เตือนไม่ได้ */
+{
+  const _b = bConn;
+  bConn = function () {
+    _b.apply(this, arguments);
+    if (!V.on || V.user.role === "admin") return;
+    ["sa", "bk", "rs", "clr"].forEach((id) => {
+      const el = $("#" + id);
+      if (!el) return;
+      el.disabled = true;
+      el.onclick = el.onchange = null;
+      (el.closest("label") || el).style.opacity = ".45";
+    });
+    ["am", "bkm"].forEach((id) => $("#" + id) && ($("#" + id).textContent = "เฉพาะผู้ดูแลระบบ"));
+    document.querySelectorAll('[id^="al_"]').forEach((x) => (x.disabled = true));
+  };
+}
+/* ---------- ใช้ข้อมูลในเครื่องได้ทีละแท็บ กันแท็บเก่าเขียนทับข้อมูลใหม่ ---------- */
+function tabScreen(title, text, btn, fn) {
+  let el = $("#tab19");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "tab19";
+    el.className = "noprint";
+    el.style.cssText = "position:fixed;inset:0;z-index:2000;display:grid;place-items:center;padding:20px;background:#f4effc;color:#1d1530;font:16px/1.6 Sarabun,Tahoma,sans-serif;text-align:center";
+    document.body.appendChild(el);
+  }
+  el.innerHTML = `<div style="max-width:420px"><h2>${esc(title)}</h2><p>${esc(text)}</p><button style="padding:12px 20px;border:0;border-radius:10px;background:#7c3aed;color:#fff;font:inherit;cursor:pointer">${esc(btn)}</button></div>`;
+  el.querySelector("button").onclick = fn;
+}
+/* หยุดแท็บนี้: ไม่เขียนข้อมูลอีก · lost = พบว่าข้อมูลถูกแก้จากที่อื่นก่อน จึงยังไม่ได้บันทึกรายการล่าสุด */
+function tabDead(lost) {
+  if (V.dead) return;
+  V.dead = 1;
+  tabScreen("หน้านี้หยุดใช้งานแล้ว", (lost ? "รายการล่าสุดในหน้านี้ยังไม่ได้บันทึก เพราะ" : "") + "มีการเปิดแอปในอีกแท็บหรืออีกหน้าต่าง ใช้หน้านั้นต่อได้เลย", "กลับมาใช้หน้านี้", () => location.reload());
+}
+async function tab19() {
+  if (window.claude || !navigator.locks || !window.BroadcastChannel) return;
+  const bc = new BroadcastChannel("arh_chemo_tab");
+  let held = false,
+    rel;
+  const hold = (opt) =>
+    new Promise((ok) =>
+      navigator.locks
+        .request("arh_chemo_tab", opt, (l) => {
+          ok(!!l);
+          if (l) return (held = true), new Promise((r) => (rel = r));
+        })
+        .catch(() => (held ? tabDead() : ok(true))),
+    );
+  bc.onmessage = async (e) => {
+    if (e.data !== "take" || !held) return;
+    await vFlush();
+    tabDead();
+    held = false;
+    rel();
+  };
+  if (await hold({ ifAvailable: true })) return;
+  await new Promise((r) => setTimeout(r, 400));
+  if (await hold({ ifAvailable: true })) return;
+  await new Promise((r) => tabScreen("แอปเปิดอยู่ในอีกแท็บ", "ใช้ได้ทีละแท็บเพื่อไม่ให้ข้อมูลผู้ป่วยทับกัน ถ้าใช้แท็บนี้แทน งานที่ยังไม่กดบันทึกในแท็บเดิมจะหาย", "ใช้แท็บนี้แทน", r));
+  const ac = new AbortController(),
+    wait = hold({ signal: ac.signal });
+  bc.postMessage("take");
+  const ok = await Promise.race([wait, new Promise((r) => setTimeout(() => r(null), 4000))]);
+  if (ok === null) {
+    ac.abort();
+    await hold({ steal: true });
+  }
+  $("#tab19").remove();
+}
+{
+  const _g = gate;
+  gate = async function () {
+    await tab19();
+    return _g.apply(this, arguments);
   };
 }
 gate().then(init);
