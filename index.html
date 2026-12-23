@@ -2973,7 +2973,14 @@ function kp15(){const kp=$("#kp");if(!kp)return;const o=kp.querySelector(".k15g"
    pt/{ผู้ป่วย}  = ผู้ป่วย 1 ราย พร้อม visit ทั้งหมดของรายนั้น (เปิดแอป 1 ครั้ง อ่าน 1 ครั้งต่อผู้ป่วย 1 ราย)
    kv/{คีย์}     = คลังยา บริบาลเภสัชกรรม ขวดเปิด วันหยุด (ทุกคนแก้ได้) · เกณฑ์เตือน บัญชียา protocol สูตรคำนวณ BUD โลโก้ (ผู้ดูแล)
    users/{uid}  = ชื่อ สิทธิ์ และสถานะบัญชี (ผู้ดูแลเป็นคนสร้าง) · meta/owner = ผู้ดูแลหลักคนแรก */
-const FB_CFG = null;
+const FB_CFG = {
+  apiKey: "AIzaSyCa7C9H9f03K68egJk8hRXhVAmx0Rg8hlI",
+  authDomain: "arh-chemo-dose.firebaseapp.com",
+  projectId: "arh-chemo-dose",
+  storageBucket: "arh-chemo-dose.firebasestorage.app",
+  messagingSenderId: "846186240248",
+  appId: "1:846186240248:web:3874a9433c33bd2251830d",
+}; /* โปรเจกต์ Firebase ของ รพ.อรัญประเทศ (ค่านี้ไม่ใช่รหัสลับ ความปลอดภัยอยู่ที่ firestore.rules) · เปลี่ยนเป็น null เพื่อกลับไปเก็บข้อมูลในเครื่อง */
 const FB_VER = "10.14.1",
   FB_DOM = "arh.example.com",
   LV_KEY = "arh_cloud_lv",
