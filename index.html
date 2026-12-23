@@ -4981,6 +4981,204 @@ let last17=null;
 {const _r=render;render=function(){const p=last17;_r.apply(this,arguments);last17=S.tab;nav17(p);if(p!==S.tab)enter17(p)}}
 }
 
+/* ===== v23 (2026-12-23): อ่านใบสั่งยาที่แนบแล้วเสนอค่าให้เติม · แนบหลายไฟล์ = หลาย visit =====
+   อ่านในเบราว์เซอร์นี้เท่านั้น (vendor/ocr) ไม่ส่งไฟล์ออกไปที่ใด
+   อ่านสามรอบคนละขนาด ค่าที่ไม่ตรงกันเว้นว่างไว้ · สแกนความละเอียดต่ำอ่านเลขผิดซ้ำกันทุกรอบได้ (195 → 185)
+   จึงเติมน้ำหนัก ส่วนสูง และขนาดยาให้เฉพาะเมื่อตรวจย้อนกับ BSA, mg/m² หรือจำนวนเม็ดในใบเดียวกันแล้วตรง */
+const OCR23="vendor/ocr/",X23={tok:0,J:null,k:0};
+const N23="(\\d{1,3}(?:,\\d{3})+|\\d+(?:\\.\\d+)?)(?!\\s*[.,]?\\s*\\d)(?![A-Za-z€%]*\\d)",G23="[\\s:.…_]*";
+/* id ของช่อง, ชื่อที่แสดง, ป้ายบนแบบฟอร์ม, ช่วงที่เป็นไปได้ (นอกช่วง = น่าจะอ่านผิดหรือคนละหน่วย) */
+const F23=[["wt","น้ำหนัก (kg)","(?:B\\.?[WY]|Wt)",20,250],["ht","ส่วนสูง (cm)","H[ti1l]",100,220],["hb","Hb (g/dL)","Hb",3,22],["hct","Hct (%)","H[ceo]t",9,65],["wbc","WBC","W[BE]C",200,500000],["anc","ANC","AN[CG]",100,200000],["plt","Plt","(?:P[l1i][tk]|pk)",2000,2000000],["sc","SCr (mg/dL)","S?Cr",.2,20],["ast","AST","AST",3,5000],["alt","ALT","ALT",3,5000],["alp","ALP","ALP",10,5000],["tb","T.bili","T\\.?\\s?bili\\w*",.1,60]].map(([id,t,l,a,b])=>({id,t,a,b,re:new RegExp(`(?:^|[^A-Za-z])${l}${G23}${N23}`,"i")}));
+const RX23={hn:/(?:^|[^A-Za-z])H\.?\s?N\.?[\s:.…_]*(\d{5,12})(?!\d)/i,bsa:new RegExp(`BSA${G23}${N23}`,"i"),cy:/Cycle\s*N[o0]\.?[\s:.…_]*(\d{1,2})(?!\s*[.,/]?\s*\d)/i,dt:/(?:^|[^\d/])(\d{1,2})\s*\/\s*(\d{1,2})\s*\/\s*(\d{4}|\d{2})(?!\d)/};
+const TT23={singlegemcitabine:"Gemcitabine",cisplatingemcitabineforcholangiocarcinoma:"Cisplatin Gemcitabine",tpfdocetaxelplatinum5fu:"TPF"};
+const nk23=s=>String(s||"").toLowerCase().replace(/[^a-z0-9]/g,""),hk23=s=>String(s||"").replace(/\D/g,"").replace(/^0+/,"");
+function date23(m){let d=+m[1],mo=+m[2],y=+m[3];if(m[3].length===2)y+=y>=60?2500:2000;if(y>2400)y-=543;const t=new Date(y,mo-1,d),df=(t-new Date())/864e5;return t.getMonth()===mo-1&&t.getDate()===d&&df<60&&df>-3650?`${y}-${pad2(mo)}-${pad2(d)}`:null}
+/* L = [{t:ข้อความทั้งบรรทัด, w:[{s,e,b:[x0,y0,x1,y1] สัดส่วน 0–1}]}] → {ช่อง:{v,b}} และรายการยา */
+function ex23(L){const o={f:{},rx:[],nm:""},P={};Object.keys(PROT).forEach(k=>P[nk23(k)]=k);Object.assign(P,TT23);
+ const box=(l,s,e)=>{const W=l.w.filter(w=>w.e>s&&w.s<e);return W.length?[Math.min(...W.map(w=>w.b[0])),Math.min(...W.map(w=>w.b[1])),Math.max(...W.map(w=>w.b[2])),Math.max(...W.map(w=>w.b[3]))]:null};
+ const put=(k,v,l,m)=>{if(!o.f[k])o.f[k]={v,b:box(l,m.index,m.index+m[0].length)}},A=alias18();let sec="",title=null;
+ for(const l0 of L){if(/\d:\d\d:\d\d/.test(l0.t))continue;const l={t:l0.t.replace(/\bSFU\b/g,"5FU").replace(/(\d)([CcOo]{1,3})(?=\d|\b)/g,(m,a,b)=>a+"0".repeat(b.length)),w:l0.w},t=l.t;let m;
+  for(const x of F23)if((m=x.re.exec(t))){const v=/^0\d/.test(m[1])?NaN:+m[1].replace(/,/g,"");put(x.id,v,l,m)}
+  if((m=RX23.hn.exec(t)))put("hn",m[1],l,m);if((m=RX23.bsa.exec(t)))put("bsa",+m[1],l,m);if((m=RX23.cy.exec(t))&&+m[1]>0)put("cy",+m[1],l,m);
+  if(!/version/i.test(t)&&(m=RX23.dt.exec(t))){const v=date23(m);if(v)put("dt",v,l,m)}
+  const q=t.replace(/[\s.…_|[\]()-]/g,"");if(!o.nm&&(m=/(?:ชื่อสกุล|ชื่อ)[:]?([ก-๙]{4,60}?)(?=อายุ|Dx|\d|[A-Za-z]|$)/.exec(q))){o.nm=m[1];o.nb=box(l,0,t.length)}
+  const k=nk23(t);if(!sec&&P[k]&&(!title||P[k].length>title.v.length))title={v:P[k],b:box(l,0,t.length)};
+  if(/pre-?medication/i.test(t)&&!sec)sec="pre";if(/chemo\w*\s*order/i.test(t))sec="rx";if(/home\s*med/i.test(t))sec="home";if(sec==="home")continue;
+  const H=find18(t,A);H.forEach((h,j)=>{const e=j+1<H.length?H[j+1].i:t.length,g=t.slice(h.e,e).replace(/T-?DM-?1/gi,x=>" ".repeat(x.length)),kk=gk(DRUGS[h.d][0]),orl=DRUGS.findIndex(d=>gk(d[0])===kk&&isOral14(d));let r=null;
+   if(orl>=0&&/\bpo\b|tab|#|mg\/m\s?2\/day/i.test(g)&&(kk==="capecitabine"||/tabs?\s*po/i.test(g))){const st=/(\d{2,3})\s*mg/i.exec(g),s=/(?:^|[^\d-])(\d(?:\.5)?)\s*[-–]\s*(\d(?:\.5)?)\s*[-–]\s*(\d(?:\.5)?)(?![\d-])/.exec(g),q=/(\d(?:\.5)?)\s*tabs?\s*po\s*(od|bid|tid)?/i.exec(g);
+     const ct=/#\s*(\d+)/.exec(g),dy=/day\s*(\d+)\s*[-–=]\s*(\d+)/i.exec(g),ds=dy?dy[2]-dy[1]+1:14;if(st&&s)r={ck:ct?(+s[1]+ +s[2]+ +s[3])*ds===+ct[1]:null,mg:(+s[1]+ +s[2]+ +s[3])*st[1],sg:`${s[1]}-${s[2]}-${s[3]} × ${st[1]} mg`,n:s.index+s[0].length};else if(st&&q)r={mg:q[1]*st[1]*({bid:2,tid:3}[(q[2]||"").toLowerCase()]||1),sg:q[0].trim(),n:q.index+q[0].length};
+     if(r){const p=o.rx.find(x=>x.k===kk&&x.oral);if(p){p.mg+=r.mg;p.sg+=" + "+r.sg;p.ck=p.ck&&r.ck}else o.rx.push({k:kk,d:orl,oral:1,mg:r.mg,sg:r.sg,ck:r.ck,b:box(l,h.i,h.e+r.n)})}return}
+   if(orl>=0&&!DRUGS.some(d=>gk(d[0])===kk&&!isOral14(d)))return;
+   const D=/^(?:\s*\([A-Za-z\/\s]+\))?[^\d(]{0,45}?(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(mg|units?|iu)\b(?!\s*\/)/i.exec(g)||(kk==="eribulin"?/^[^\d(]{0,45}?(\d+(?:\.\d+)?)\s*\(/.exec(g):null);
+   if(D&&+D[1].replace(/,/g,"")>0){const sc=/^\s*(?:\([^)]*\))?\s*600\s*mg\s*SC\b/i.test(g)&&kk==="trastuzumab"?DRUGS.findIndex(d=>d[0]==="Trastuzumab SC"):-1;const pm=/[({[]\s*(\d[\d,]*(?:\.\d+)?)\s*mg\s*\/?\s*m/i.exec(g);o.rx.push({k:kk,d:sc>=0?sc:h.d,per:pm?+pm[1].replace(/,/g,""):null,mg:+D[1].replace(/,/g,""),b:box(l,h.i,h.e+D[0].length)})}})}
+ if(title)o.f.pr=title;return o}
+/* รวมผลทุกรอบ · low = สแกนความละเอียดต่ำ · sys = HN/วันที่จากตัวอักษรที่ HOSxP พิมพ์ไว้หัวกระดาษ (เชื่อถือได้) */
+function mg23(E,low,sys){sys=sys||{};const last=E.find(e=>e.nm)||{},o={f:{},nm:last.nm||"",nb:last.nb,sys,low,hns:E.map(e=>e.f.hn&&e.f.hn.v).filter(Boolean)};
+ const cand=k=>{const c=new Map();E.forEach(e=>{const x=e.f[k];if(!x)return;const q=c.get(String(x.v))||{v:x.v,n:0};q.n++;c.set(String(x.v),q)});return[...c.values()].sort((a,b)=>b.n-a.n)},say=C=>C.map(c=>Number.isNaN(c.v)?"ไม่ชัด":c.v).join(" / ");
+ ["hn","dt","cy","pr","bsa",...F23.map(x=>x.id)].forEach(k=>{const C=cand(k),x=F23.find(q=>q.id===k),z=o.f[k]={v:"",b:(E.map(e=>e.f[k]).find(Boolean)||{}).b||null,on:false,n:"",C};if(!C.length){z.no=1;return}
+  const ok=c=>!x||(c.v>=x.a&&c.v<=x.b);if(C.length===1&&C[0].n>1&&ok(C[0])){z.v=C[0].v;z.on=true}else z.n=C.length>1?`อ่านแต่ละรอบไม่ตรงกัน (${say(C)})`:ok(C[0])?`อ่านได้รอบเดียว (${say(C)})`:`อ่านได้ ${say(C)} ไม่น่าใช่ค่านี้ หรือคนละหน่วย`});
+ const f=o.f,put=(k,v,g)=>Object.assign(f[k],{v,on:true,n:"",g,no:0}),drop=(k,n)=>Object.assign(f[k],{v:"",on:false,n,g:""});
+ /* น้ำหนัก ส่วนสูง: หาคู่เดียวที่ให้ BSA ตรงกับที่พิมพ์ */
+ const inr=(k,c)=>{const x=F23.find(q=>q.id===k);return c.v>=x.a&&c.v<=x.b},BB=[...new Set(f.bsa.C.map(c=>c.v>10?c.v/100:c.v))],M=[];f.wt.C.filter(c=>inr("wt",c)).forEach(w=>f.ht.C.filter(c=>inr("ht",c)).forEach(h=>BB.forEach(b=>{if(Math.min(Math.abs(Math.sqrt(w.v*h.v/3600)-b),Math.abs(.007184*w.v**.425*h.v**.725-b))<=.011)M.push([w.v,h.v,b])})));
+ if(M.length===1){put("wt",M[0][0],"ตรงกับ BSA ในใบสั่ง");put("ht",M[0][1],"ตรงกับ BSA ในใบสั่ง");o.bsa=M[0][2]}
+ else ["wt","ht"].forEach(k=>{if(f[k].v!==""&&(low||BB.length)){const v=f[k].v;drop(k,`อ่านได้ ${v} แต่ตรวจย้อนกับ BSA${BB.length?" "+BB.join(" / "):""} ไม่ได้`)}});
+ if(low&&f.sc.v!=="")drop("sc",`อ่านได้ ${f.sc.v} ภาพความละเอียดต่ำ พิมพ์ค่านี้เอง`);
+ if(f.anc.v&&f.wbc.v&&f.anc.v>f.wbc.v)["anc","wbc"].forEach(k=>drop(k,`อ่านได้ ${f[k].v} แต่ ANC มากกว่า WBC`));
+ if(sys.dt){if(f.dt.no||f.dt.C.some(c=>c.v===sys.dt))put("dt",sys.dt,"ตรงกับ VN หัวกระดาษ HOSxP");else drop("dt",`ใบสั่งอ่านได้ ${f.dt.C.map(c=>fmtBE(c.v)).join(" / ")} แต่ VN หัวกระดาษเป็น ${fmtBE(sys.dt)}`)}else if(f.dt.n)f.dt.n=f.dt.n.replace(/\d{4}-\d\d-\d\d/g,fmtBE);
+ /* รายการยา: จับคู่ข้ามรอบตามชื่อยาและลำดับ */
+ const G=[];E.forEach(e=>{const n={};e.rx.forEach(r=>{const id=r.k+(r.oral?"o":"")+"#"+(n[r.k+!!r.oral]=(n[r.k+!!r.oral]||0)+1);let g=G.find(q=>q.id===id);if(!g)G.push(g={id,r,A:[]});g.A.push(r)})});
+ o.rx=G.map(({r,A})=>{const c=new Map();A.forEach(x=>c.set(x.mg,(c.get(x.mg)||0)+1));const C=[...c].sort((a,b)=>b[1]-a[1]),mg=C[0][0],t=A.find(x=>x.mg===mg),per=(A.find(x=>x.per)||{}).per,q={...t,b:r.b,on:true,v:"",n:"",g:""},say=C.map(x=>x[0]).join(" / ");
+  const chk=t.oral?A.filter(x=>x.mg===mg).some(x=>x.ck):!!(per&&o.bsa&&Math.abs(mg-per*o.bsa)<=per*o.bsa*.03);
+  if(C.length===1&&(chk||(!low&&A.length>1))){q.v=mg;if(chk)q.g=t.oral?"ตรงกับจำนวนเม็ดในใบสั่ง":`ตรงกับ ${per} mg/m² × BSA`}
+  else q.n=C.length>1?`อ่านแต่ละรอบไม่ตรงกัน (${say}) พิมพ์ตามภาพ`:low?`อ่านได้ ${say} แต่ตรวจย้อนไม่ได้ พิมพ์ตามภาพ`:`อ่านได้รอบเดียว (${say}) พิมพ์ตามภาพ`;return q});
+ /* protocol ต้องมียาทุกตัวที่แพทย์สั่ง (กัน XELOX อ่านเป็น FLOX) */
+ const K=o.rx.map(r=>r.k),fit=f.pr.C.filter(c=>K.length&&K.every(k=>PROT[c.v].rows.some(r=>gk(DRUGS[r.d][0])===k)));
+ if(fit.length===1)put("pr",fit[0].v,"ตรงกับยาที่สั่ง");else if(f.pr.v!==""&&K.length)drop("pr",`อ่านได้ ${f.pr.v} แต่ยาไม่ตรงกับสูตรนี้`);
+ return o}
+
+/* ---------- ตัวอ่านภาพ ---------- */
+const SIMD23=()=>WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11]));
+const W23={};
+async function wk23(k){clearTimeout(W23.t);if(W23[k])return W23[k];const B=new URL(OCR23,location.href).href;
+ if(!window.Tesseract)await(W23.s=W23.s||new Promise((ok,no)=>{const s=document.createElement("script");s.src=B+"tesseract.min.js";s.onload=ok;s.onerror=()=>{W23.s=null;s.remove();no(Error("โหลดตัวอ่านไม่ได้ ต้องเปิดจากเว็บแอปและต่ออินเทอร์เน็ตในครั้งแรก"))};document.head.appendChild(s)}));
+ const w=await Tesseract.createWorker(k==="a"?"eng":["eng","tha"],1,{workerPath:B+"worker.min.js",corePath:B+(SIMD23()?"tesseract-core-simd-lstm.wasm.js":"tesseract-core-lstm.wasm.js"),langPath:B.slice(0,-1),workerBlobURL:false,cacheMethod:"none",errorHandler:()=>{}});
+ return W23[k]=w}
+const idle23=()=>{clearTimeout(W23.t);W23.t=setTimeout(()=>["a","b"].forEach(k=>{if(W23[k]){W23[k].terminate();W23[k]=null}}),12e4)};
+function fit23(src,w,h,long,rot){const k=long/Math.max(w,h),W=Math.round(w*k),H=Math.round(h*k),c=document.createElement("canvas"),r=(rot||0)%4,g=c.getContext("2d");c.width=r%2?H:W;c.height=r%2?W:H;g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.imageSmoothingQuality="high";g.translate(c.width/2,c.height/2);g.rotate(r*Math.PI/2);g.drawImage(src,-W/2,-H/2,W,H);return c}
+async function ocr23(cv,k,psm){const w=await wk23(k);await w.setParameters({tessedit_pageseg_mode:psm});const r=await w.recognize(cv,{},{text:false,blocks:true}),L=[];
+ (r.data.blocks||[]).forEach(b=>b.paragraphs.forEach(p=>p.lines.forEach(l=>{let t="";const W=[];l.words.forEach(x=>{if(t)t+=" ";const s=t.length;t+=x.text;W.push({s,e:t.length,b:[x.bbox.x0/cv.width,x.bbox.y0/cv.height,x.bbox.x1/cv.width,x.bbox.y1/cv.height]})});if(t.trim())L.push({t,w:W})})));return L}
+/* ข้อความในตัว PDF (ถ้ามี) จัดเป็นบรรทัดตามตำแหน่ง */
+async function txt23(pg,vp){const T=(await pg.getTextContent()).items.filter(i=>i.str&&i.str.trim()).map(i=>{const[x,y]=vp.convertToViewportPoint(i.transform[4],i.transform[5]),h=Math.hypot(i.transform[2],i.transform[3])*vp.scale;return{s:i.str,x,y,h,w:i.width*vp.scale}}),LN=[];
+ T.sort((a,b)=>a.y-b.y||a.x-b.x).forEach(i=>{const l=LN.find(l=>Math.abs(l.y-i.y)<Math.max(3,i.h*.4));l?l.i.push(i):LN.push({y:i.y,i:[i]})});
+ return LN.map(l=>{let t="",e=null;const W=[];l.i.sort((a,b)=>a.x-b.x).forEach(i=>{if(e!=null&&i.x-e>i.h*.12&&!/\s$/.test(t))t+=" ";const s=t.length;t+=i.s;e=i.x+i.w;W.push({s,e:t.length,b:[i.x/vp.width,(i.y-i.h)/vp.height,e/vp.width,(i.y+i.h*.25)/vp.height]})});return{t,w:W}})}
+async function pages23(bl,rot){const h=new Uint8Array(await bl.slice(0,5).arrayBuffer());
+ if(String.fromCharCode(...h)!=="%PDF-"){let bm;try{bm=await createImageBitmap(bl)}catch(e){throw Error("เปิดไฟล์รูปนี้ไม่ได้")}return[{no:1,all:1,cv:fit23(bm,bm.width,bm.height,2200,rot),L:null,low:Math.max(bm.width,bm.height)<1650}]}
+ let lib;try{lib=await import(new URL(OCR23+"pdf.min.mjs",location.href).href)}catch(e){throw Error("โหลดตัวอ่านไม่ได้ ต้องเปิดจากเว็บแอปและต่ออินเทอร์เน็ตในครั้งแรก")}
+ lib.GlobalWorkerOptions.workerSrc=new URL(OCR23+"pdf.worker.min.mjs",location.href).href;
+ let d;try{d=await lib.getDocument({data:new Uint8Array(await bl.arrayBuffer()),isEvalSupported:false}).promise}catch(e){throw Error(/password/i.test(e.name+e.message)?"PDF นี้ล็อกรหัสไว้":"เปิด PDF นี้ไม่ได้")}
+ const O=[],n=d.numPages,from=Math.max(1,n-11);
+ for(let i=from;i<=n;i++)O.push({no:i,all:n,load:async function(){const pg=await d.getPage(i),v1=pg.getViewport({scale:1}),vp=pg.getViewport({scale:2200/Math.max(v1.width,v1.height)}),c=document.createElement("canvas");c.width=Math.round(vp.width);c.height=Math.round(vp.height);await pg.render({canvasContext:c.getContext("2d"),viewport:vp,background:"#fff"}).promise;const op=await pg.getOperatorList(),im=op.fnArray.map((f,j)=>f===lib.OPS.paintImageXObject||f===lib.OPS.paintInlineImageXObject?op.argsArray[j]:null).filter(Boolean).map(a=>a[1]?Math.max(a[1],a[2]):a[0]?Math.max(a[0].width,a[0].height):0);this.low=!!im.length&&Math.max(...im)<1650;this.cv=rot?fit23(c,c.width,c.height,2200,rot):c;this.L=rot?null:await txt23(pg,vp).catch(()=>null);this.load=null}});
+ return O}
+const cnt23=E=>["hn","dt","cy","pr","bsa","wt","ht","wbc","anc","plt"].filter(k=>E.f[k]).length;
+const J23=()=>X23.J&&X23.J[X23.k];
+/* L = ไฟล์แนบ · ไฟล์ละหน้าที่เป็นใบสั่ง = 1 รายการให้ตรวจ */
+async function read23(L,rot){const tok=++X23.tok,hn=S.hn,live=()=>tok===X23.tok&&S.hn===hn,st=t=>{X23.msg=t;xp23()};L=[].concat(L);
+ const J=[];Object.assign(X23,{hn,busy:1,J:null,k:0,done:""});st("กำลังเปิดไฟล์…");
+ for(let q=0;q<L.length;q++){const x=L[q],who=L.length>1?`ไฟล์ ${q+1}/${L.length} `:"";let n=0;
+  try{const bl=await(await fetch(x.url)).blob(),P=await pages23(bl,rot||0);
+   for(let i=0;i<P.length;i++){if(!live())return;const p=P[i];st(`กำลังอ่านใบสั่งยา ${who}${P.length>1?`หน้า ${i+1}/${P.length} `:""}… (ครั้งแรกใช้เวลาโหลดตัวอ่านเพิ่ม)`);if(p.load)await p.load();await one23(p);if(!live())return;
+    const pv=J[J.length-1];
+    /* หน้าต่อของใบเดิม: มียาแต่ไม่มีหัวใบสั่ง */
+    if(p.R&&n&&p.R.rx.length&&!["dt","cy","wt","bsa"].some(k=>!p.R.f[k].no)&&!p.R.sys.dt){p.R.rx.forEach(r=>pv.R.rx.push({...r,cv:p.cv}));continue}
+    if(p.R){n++;p.R.rx.forEach(r=>r.cv=p.cv);J.push({id:x.id,name:x.name,no:P.length>1?p.no:0,cv:p.cv,R:p.R,rot:rot||0})}}
+   if(!n)J.push({id:x.id,name:x.name,rot:rot||0,err:"ไม่พบใบสั่งยาเคมีบำบัดในไฟล์นี้ อาจเป็นหน้าอื่นของเวชระเบียน หรือภาพตะแคง",cv:(P[0]||{}).cv});
+   if(P[0]&&P[0].all>P.length)J[J.length-1].more=`ไฟล์มี ${P[0].all} หน้า อ่านเฉพาะ ${P.length} หน้าสุดท้าย`}
+  catch(e){if(!live())return;J.push({id:x.id,name:x.name,rot:rot||0,err:e.message||"อ่านไฟล์ไม่ได้"})}}
+ idle23();if(!live())return;const t=j=>j.R?j.R.f.dt.v||"9":"99";J.sort((a,b)=>t(a)<t(b)?-1:t(a)>t(b)?1:0);
+ Object.assign(X23,{J,busy:0,k:Math.max(0,J.findIndex(j=>j.R))});xp23()}
+/* อ่านหนึ่งหน้า: รอบแรกดูว่าเป็นใบสั่งหรือไม่ แล้วจึงอ่านซ้ำอีกสองรอบ */
+async function one23(p){let T=null;const sys={};
+ if(p.L){const t=p.L.map(l=>l.t).join("\n"),h=/HN\s*:?\s*(\d{5,12})\b[\s\S]{0,40}?VN\s*:?\s*(\d{12})\b/.exec(t);T=ex23(p.L);if(cnt23(T)<3)T=null;
+  if(h&&!T){sys.hn=h[1];const v=date23([0,h[2].slice(4,6),h[2].slice(2,4),"25"+h[2].slice(0,2)]);if(v)sys.dt=v}}
+ /* ตัดหัว/ท้ายกระดาษที่ HOSxP พิมพ์ (วันที่พิมพ์ ไม่ใช่วันที่สั่ง) ออกจากผลอ่านภาพ */
+ const Y=T||!p.L?[]:p.L.map(l=>[Math.min(...l.w.map(w=>w.b[1])),Math.max(...l.w.map(w=>w.b[3]))]),cl=L=>L.filter(l=>{const c=l.w.reduce((a,w)=>a+(w.b[1]+w.b[3])/2,0)/l.w.length;return!Y.some(y=>c>y[0]-.004&&c<y[1]+.004)});
+ const A=ex23(cl(await ocr23(p.cv,"a","3")));if(cnt23(T||A)<2&&!(T||A).rx.length)return;
+ const sc=k=>fit23(p.cv,p.cv.width,p.cv.height,k),[B,C]=await Promise.all([ocr23(sc(2700),"b","6"),ocr23(sc(3600),"a","6")]);const E=[...(T?[T,T]:[]),A,ex23(cl(B)),ex23(cl(C))];
+ if(T)E.length=3;if(!E.some(e=>cnt23(e)>=3||e.rx.length))return;const R=p.R=mg23(E,p.low&&!T,sys);
+ /* อ่านชื่อสูตรไม่ได้: เสนอสูตรเดิมของผู้ป่วย ถ้ามียาครบตามที่สั่ง */
+ if(R.f.pr.v===""&&R.rx.length){const V=S.vis.filter(v=>v.hn===S.hn&&v.pc&&given(v)).sort((a,b)=>a.date<b.date?1:-1)[0],k=(V&&V.pc)||(S.pts.find(x=>x.hn===S.hn)||{}).pc;if(PROT[k]&&R.rx.every(r=>PROT[k].rows.some(q=>gk(DRUGS[q.d][0])===r.k)))Object.assign(R.f.pr,{v:k,on:true,no:0,n:"",g:"สูตรเดิมของผู้ป่วย ยาตรงกับที่สั่ง (อ่านชื่อสูตรบนใบไม่ได้)"})}}
+
+/* ---------- ตัวตนผู้ป่วยบนใบสั่ง ---------- */
+const nm23=s=>String(s||"").replace(/\s/g,"").replace(/^(นางสาว|น\.?ส\.?|นาง|นาย|ด\.?ช\.?|ด\.?ญ\.?)/,"");
+function sim23(a,b){const g=s=>{const o=[];for(let i=0;i<s.length-1;i++)o.push(s.slice(i,i+2));return o};a=g(nm23(a));b=g(nm23(b));if(!a.length||!b.length)return 0;const c=[...b];let n=0;a.forEach(x=>{const i=c.indexOf(x);if(i>=0){n++;c.splice(i,1)}});return 2*n/(a.length+b.length)}
+/* ลำดับ: HN หัวกระดาษ HOSxP → HN ที่พิมพ์ในใบสั่ง → ชื่อ */
+function who23(R){const p=S.pts.find(x=>x.hn===S.hn),k=hk23(S.hn),H=R.hns.map(hk23),y=hk23(R.sys.hn),no=(h,t)=>{const o=S.pts.find(x=>hk23(x.hn)===hk23(h));return{ok:false,c:"e",t:`${t} (${h}) ไม่ตรงกับผู้ป่วยที่เลือก (${S.hn})${o?` แต่ตรงกับ ${o.nm}`:""}`}};if(!p)return{ok:false,t:"ยังไม่ได้เลือกผู้ป่วย"};
+ if(y&&y!==k)return no(R.sys.hn,"HN หัวกระดาษ HOSxP");const s=R.nm?sim23(R.nm,p.nm):null,low=s!=null&&s<.35;
+ if(k&&H.includes(k))return low&&!y&&!R.low?{ok:false,c:"w",t:"HN ตรงกับผู้ป่วยที่เลือก แต่ชื่อที่อ่านได้ไม่เหมือน เทียบชื่อกับภาพ"}:{ok:true,t:"HN บนใบสั่งตรงกับผู้ป่วยที่เลือก"};
+ if(y)return H.length?{ok:false,c:"e",t:`HN หัวกระดาษ HOSxP ตรงกับผู้ป่วยที่เลือก แต่ HN ที่พิมพ์ในใบสั่งอ่านได้ ${[...new Set(R.hns)].join(" / ")} ตรวจว่าเป็นใบของผู้ป่วยรายนี้`}:{ok:true,t:"HN หัวกระดาษ HOSxP ตรงกับผู้ป่วยที่เลือก (HN ในใบสั่งอ่านไม่ได้)"};
+ if(H.length)return no(R.hns[0],"HN บนใบสั่ง");
+ return{ok:false,c:"w",t:"อ่าน HN บนใบสั่งไม่ได้ ตรวจว่าเป็นใบของผู้ป่วยที่เลือก"}}
+
+/* ---------- แผงตรวจค่า ---------- */
+function crop23(b,cv){if(!b||!cv)return"";const W=cv.width,H=cv.height,h=(b[3]-b[1])*H,x=Math.max(0,b[0]*W-h*.6),y=Math.max(0,b[1]*H-h*.4),w=Math.min(W-x,(b[2]-b[0])*W+h*1.4),q=Math.min(H-y,h*1.8),c=document.createElement("canvas");if(w<4||q<4)return"";c.width=w;c.height=q;c.getContext("2d").drawImage(cv,x,y,w,q,0,0,w,q);return`<img src="${c.toDataURL("image/jpeg",.9)}" alt="ภาพตัดจากใบสั่ง">`}
+/* แถวของ protocol ที่ตรงกับยาในใบสั่ง (5-FU bolus/infusion เลือกจากขนาดต่อ m² ที่ใกล้สุด) */
+function row23(R,r){const P=PROT[R.f.pr.v],b=R.bsa||bsa(+R.f.wt.v||null,+R.f.ht.v||null),L=P?P.rows.filter(x=>gk(DRUGS[x.d][0])===r.k&&isOral14(DRUGS[x.d])===!!r.oral):[],d=x=>x.m==="bsa"&&x.v!==""&&b&&r.v?Math.abs(x.v*b-r.v):x.m==="kg"&&x.v!==""&&R.f.wt.v&&r.v?Math.abs(x.v*R.f.wt.v-r.v):1e9;return[...L].sort((x,y)=>d(x)-d(y))[0]||null}
+function exp23(R,r){const x=row23(R,r),b=R.bsa||bsa(+R.f.wt.v||null,+R.f.ht.v||null);if(!x||x.v===""||r.v==="")return"";const e=x.m==="bsa"&&b?x.v*b:x.m==="kg"&&R.f.wt.v?x.v*R.f.wt.v:null;if(!e)return"";const p=(r.v-e)/e*100;return`<span class="${Math.abs(p)>S.al.dev?"e":"m"}">ตามสูตร ${Math.round(e)} (${p>0?"+":p<0?"−":""}${Math.abs(p).toFixed(0)}%)</span>`}
+const dup23=d=>d?S.vis.filter(v=>v.hn===S.hn&&v.date===d&&v.st!==VOID20):[];
+function xp23(){const el=$("#xr23");if(!el)return;if(X23.hn!==S.hn||(!X23.busy&&!X23.J)){el.innerHTML="";return}
+ if(X23.busy){el.innerHTML=`<div class="im18" role="status"><span class="sp23"></span> ${esc(X23.msg)}</div>`;return}
+ const J=X23.J,j=J23(),head=`<div class="r" style="margin:0 0 8px;justify-content:space-between"><b style="font-size:18px">ค่าที่อ่านได้จากใบสั่งยา</b><span class="r" style="margin:0">${j.cv?'<button class="b s" type="button" id="xt23">หมุนภาพ</button>':""}<button class="b s" type="button" id="xc23">ปิด</button></span></div>${X23.done?`<p class="o" role="status">${esc(X23.done)}</p>`:""}${J.length>1?`<div class="sg17 tb23">${J.map((q,i)=>`<button type="button" data-j23="${i}" class="${i===X23.k?"on":""}">${q.st?"✓ ":q.err?"⚠ ":""}${q.R?`${q.R.f.cy.v?"C"+esc(q.R.f.cy.v):"ใบที่ "+(i+1)}${q.R.f.dt.v?" · "+fmtBE(q.R.f.dt.v):""}`:"ใบที่ "+(i+1)}</button>`).join("")}</div>`:""}<p class="m" style="margin:6px 0">${esc(j.name)}${j.no?` หน้า ${j.no}`:""}${j.more?` · <span class="w">${esc(j.more)}</span>`:""}</p>`;
+ const wire=()=>{$("#xc23").onclick=()=>{X23.tok++;Object.assign(X23,{J:null,done:""});xp23()};const t=$("#xt23");if(t)t.onclick=async()=>{const x=RX.list.find(y=>y.id===j.id);if(!x)return;const keep=J.filter(q=>q.id!==j.id);await read23(x,(j.rot+1)%4);if(X23.J&&keep.length&&!X23.busy){X23.k=keep.length;X23.J=keep.concat(X23.J);xp23()}};
+  const b=el.querySelector(".tb23");if(b)b.onclick=e=>{const i=e.target.dataset.j23;if(i!=null){X23.k=+i;X23.done="";xp23()}}};
+ const full=j.cv?`<details><summary>ดูใบสั่งทั้งหน้า</summary><div id="xf23"></div></details>`:"",wf=()=>{const d=el.querySelector("details");if(d)d.ontoggle=()=>{const b=$("#xf23");if(d.open&&!b.firstChild)b.innerHTML=`<img src="${j.cv.toDataURL("image/jpeg",.8)}" alt="ใบสั่งยาทั้งหน้า" style="width:100%">`}};
+ if(j.err||j.st){el.innerHTML=`<div class="im18">${head}<p class="${j.st?"o":"e"}">${esc(j.st||j.err)}</p>${j.err?'<p class="m">ไฟล์ยังแนบอยู่ กรอกค่าเองได้</p>':""}${full}</div>`;wire();wf();return}
+ const R=j.R,f=R.f,W=who23(R),ids=[["dt","วันที่"],["cy","Cycle"],["pr","Protocol"],...F23.map(x=>[x.id,x.t])],need=["dt","cy","pr"],none=ids.filter(([id])=>f[id].no&&!need.includes(id)).map(x=>x[1]),cur=id=>id==="pr"?S.pcn||"":($("#"+id)||{}).value||"";
+ const rows=ids.filter(([id])=>!f[id].no||need.includes(id)).map(([id,t])=>{const z=f[id],c=cur(id),df=c!==""&&z.v!==""&&String(z.v)!==String(c)&&+z.v!==+c;
+   const inp=id==="pr"?`<select data-v23="pr" aria-label="${t}"><option value="">– เลือก –</option>${Object.keys(PROT).map(k=>`<option value="${esc(k)}" ${k===z.v?"selected":""}>${esc(k)}</option>`).join("")}</select>`:`<input data-v23="${id}" aria-label="${t}" type="${id==="dt"?"date":"number"}" step="any" value="${esc(z.v)}">`;
+   return`<div class="r23 ${z.on?"":"q"}"><label class="ck18"><input type="checkbox" data-c23="${id}" ${z.on?"checked":""}> ${t}</label><div class="c23">${crop23(z.b,j.cv)}</div><div>${inp}${z.n?`<div class="w">${esc(z.n)}</div>`:z.g?`<div class="o">${esc(z.g)}</div>`:""}${df?`<div class="m">ในหน้าจอตอนนี้: ${esc(id==="dt"?fmtBE(c):c)}</div>`:""}</div></div>`}).join(""),
+  rx=R.rx.map((r,i)=>`<div class="r23 ${r.v===""?"q":""}"><label class="ck18"><input type="checkbox" data-o23="${i}" ${r.on?"checked":""}> ${esc(DRUGS[r.d][0])}</label><div class="c23">${crop23(r.b,r.cv)}</div><div><span class="r" style="margin:0;flex-wrap:nowrap"><input data-d23="${i}" aria-label="ขนาด ${esc(DRUGS[r.d][0])}" type="number" step="any" value="${esc(r.v)}"><span class="m" style="white-space:nowrap">${UNI(DRUGS[r.d])}${r.oral?"/วัน":""}</span></span>${r.n?`<div class="w">${esc(r.n)}</div>`:r.g?`<div class="o">${esc(r.g)}</div>`:""}<div data-e23="${i}">${exp23(R,r)}</div></div></div>`).join("");
+ el.innerHTML=`<div class="im18">${head}
+ <div class="i23 ${W.ok?"":"bad"}"><div class="${W.ok?"o":W.c||"e"}"><b>${esc(W.t)}</b></div><div class="c23">${crop23(R.nb,j.cv)}${f.hn.b&&(!R.nb||Math.abs(f.hn.b[1]-R.nb[1])>.004)?crop23(f.hn.b,j.cv):""}</div>${W.ok?"":`<label class="ck18"><input type="checkbox" id="xi23" ${j.okid?"checked":""}> เทียบชื่อและ HN กับภาพแล้ว เป็นใบสั่งของ ${esc((S.pts.find(x=>x.hn===S.hn)||{}).nm||"ผู้ป่วยที่เลือก")}</label>`}</div>
+ ${R.low?'<p class="w">ภาพความละเอียดต่ำ เลขบางตัวอาจอ่านผิด (เช่น 9 เป็น 8) เทียบกับภาพทุกแถว</p>':""}<p class="m">ค่าที่อ่านไม่ชัดเว้นว่างไว้ให้พิมพ์ตามภาพ อ่านเฉพาะตัวพิมพ์ ถ้ามีลายมือแก้ค่าให้แก้ในช่อง</p>${rows}
+ ${none.length?`<p class="m">ไม่พบค่าในใบสั่ง: ${esc(none.join(", "))}</p>`:""}
+ <h3 style="margin:14px 0 4px;font-size:16px">ขนาดยาที่แพทย์สั่ง</h3>${rx||'<p class="w">อ่านขนาดยาในใบสั่งไม่ได้</p>'}${full}
+ <label class="ck18" style="margin:12px 0 4px"><input type="checkbox" id="xk23" ${j.ok?"checked":""}> เทียบทุกช่องกับภาพแล้ว</label>
+ <div class="r" style="margin-top:6px"><button class="b" type="button" id="xa23">เติมในหน้าคำนวณ</button><button class="b s" type="button" id="xh23">บันทึกเป็น visit ที่ให้ยาแล้ว (ไม่ตัดสต็อก)</button></div><p class="m" id="xm23" style="margin:4px 0 0"></p></div>`;
+ wire();wf();
+ const st=()=>{const gate=(!W.ok&&!j.okid)?"ยืนยันว่าเป็นใบของผู้ป่วยรายนี้ก่อน":!j.ok?'เทียบกับภาพแล้วติ๊ก "เทียบทุกช่องกับภาพแล้ว"':"",h=gate||hist23(R);$("#xa23").disabled=!!gate;$("#xh23").disabled=!!h;$("#xm23").textContent=gate||(h?"บันทึกเป็น visit ย้อนหลังไม่ได้: "+h:"เติมในหน้าคำนวณ = คำนวณและตรวจต่อก่อนบันทึก ขนาดของแพทย์ใช้เทียบเท่านั้น · บันทึกเป็น visit = เก็บขนาดตามใบสั่งเป็นประวัติ")};st();
+ el.querySelector(".im18").oninput=e=>{const t=e.target,d=t.dataset,row=t.closest(".r23");
+  if(t.id==="xi23")j.okid=t.checked;else if(t.id==="xk23")j.ok=t.checked;
+  else{if(d.c23){f[d.c23].on=t.checked&&f[d.c23].v!=="";t.checked=f[d.c23].on;row.classList.toggle("q",!t.checked)}
+   else if(d.v23){const k=d.v23;f[k].v=t.value===""?"":k==="dt"||k==="pr"?t.value:+t.value;f[k].on=t.value!=="";el.querySelector(`[data-c23="${k}"]`).checked=f[k].on;row.classList.toggle("q",!f[k].on);if(k==="wt"||k==="ht")R.bsa=null}
+   else if(d.d23!=null){const r=R.rx[d.d23];r.v=t.value===""?"":+t.value;row.classList.toggle("q",t.value==="")}
+   else if(d.o23!=null)R.rx[d.o23].on=t.checked;else return;
+   /* แก้ค่าหลังติ๊กแล้วต้องติ๊กใหม่ */
+   j.ok=false;$("#xk23").checked=false;R.rx.forEach((r,i)=>{const b=el.querySelector(`[data-e23="${i}"]`);if(b)b.innerHTML=exp23(R,r)})}st()};
+ const run=fn=>async e=>{e.target.disabled=true;try{await fn(j)}catch(x){st();$("#xm23").innerHTML=`<span class="e">บันทึกไม่สำเร็จ: ${esc(x.message||x)}</span>`}};
+ $("#xa23").onclick=run(fill23);$("#xh23").onclick=run(save23)}
+const pass23=j=>j&&j.R&&!j.st&&j.ok&&X23.hn===S.hn&&(who23(j.R).ok||j.okid),on23=(R,k)=>R.f[k].on&&R.f[k].v!=="";
+async function fill23(j){if(!pass23(j))return;const R=j.R,f=R.f,ev=(e,t)=>e.dispatchEvent(new Event(t,{bubbles:true})),set=(k,v)=>{const e=$("#"+k);if(!e)return;e.value=v;ev(e,"input");ev(e,"change")};let n=0;
+ /* ใบละ visit: ล้างค่าของใบก่อนหน้าที่เติมไว้ กันค่าปนกันข้ามรอบ */
+ if(S.rx23&&S.rx23.hn===S.hn&&S.rx23.id!==j.key)F23.forEach(x=>{const e=$("#"+x.id);if(e)e.value=""});
+ ["cy","dt"].forEach(k=>{if(on23(R,k)){set(k,f[k].v);n++}});
+ if(on23(R,"pr")&&PROT[f.pr.v]){n++;if(S.pcn!==f.pr.v||!S.pg){const q=$("#prq");if(q&&q.value){S.prq="";q.value="";$("#pr").innerHTML=protOpts("")}const s=$("#pr");s.value=f.pr.v;ev(s,"change")}}
+ F23.forEach(x=>{if(on23(R,x.id)){const e=$("#"+x.id);if(e){e.value=f[x.id].v;n++}}});
+ j.key=j.key||{};const L=R.rx.filter(r=>r.on);
+ S.rx23={id:j.key,hn:S.hn,dt:$("#dt").value,cy:$("#cy").value,L:L.filter(r=>r.v!=="").map(r=>({k:r.k,d:r.d,oral:!!r.oral,mg:+r.v})),q:L.filter(r=>r.v==="").map(r=>DRUGS[r.d][0])};
+ upd();const mt=F23.filter(x=>["wt","ht","sc","anc","plt"].includes(x.id)&&num(x.id)==null).map(x=>x.t);
+ X23.done=`เติมในหน้าคำนวณแล้ว ${n} ช่อง ✓${mt.length?` ยังไม่มีค่า: ${mt.join(", ")}`:""}`;xp23();
+ await meta23(j.id,$("#dt").value,$("#cy").value)}
+/* เหตุผลที่บันทึกย้อนหลังไม่ได้ ("" = ได้) */
+function hist23(R){const f=R.f,L=R.rx.filter(r=>r.on);if(!on23(R,"dt"))return"ไม่มีวันที่";if(f.dt.v>=todayIso())return"ใช้ได้เฉพาะวันที่ผ่านมาแล้ว";if(!on23(R,"cy"))return"ไม่มี Cycle";if(!on23(R,"pr"))return"ไม่ได้เลือก Protocol";if(!L.length)return"ไม่มีรายการยา";if(L.some(r=>!(r.v>0)))return"ยังมียาที่ไม่มีขนาด (ติ๊กออกถ้าไม่ได้สั่ง)";
+ if(dup23(f.dt.v).length)return`มี visit วันที่ ${fmtBE(f.dt.v)} อยู่แล้ว`;const c=S.vis.find(v=>v.hn===S.hn&&given(v)&&v.pc===f.pr.v&&String(v.cy)===String(f.cy.v)&&!v.cd);return c?`มี ${f.pr.v} C${f.cy.v} อยู่แล้ว (${fmtBE(c.date)})`:""}
+async function save23(j){if(!pass23(j)||hist23(j.R))return;const R=j.R,f=R.f,g=k=>on23(R,k)?+f[k].v:null,w=g("wt"),h=g("ht"),used=new Set();
+ const orders=R.rx.filter(r=>r.on).map(r=>{const q=row23(R,r),x=q&&!used.has(q)?q:null;if(x)used.add(x);const di=x?x.d:r.d,d=DRUGS[di];return{di,n:(d[0]+" "+(d[1]||"")).trim(),red:0,dose:+r.v,vol:null,vials:null,nd:x&&!r.oral&&+x.nd>1?+x.nd:1,k:(x&&x.k)||"",dy:(x&&x.dy)||"",dl:"",rt:""}});
+ const v={hn:S.hn,pc:f.pr.v,date:f.dt.v,cy:String(f.cy.v),wt:w,ht:h,bsa:bsa(w,h)||R.bsa||null,crcl:null,sc:g("sc"),hb:g("hb"),hct:g("hct"),wbc:g("wbc"),anc:g("anc"),plt:g("plt"),ast:g("ast"),alt:g("alt"),tb:g("tb"),orders,ty:(PROT[f.pr.v]||{}).g||"",st:"ได้ยา",nx:"",rx:[j.id],sm:"none",imp:1,chk:[],at:Date.now(),...(V.user?{by:V.user.name}:{})};
+ if(S.db)await S.db.collection("visits").add(v);else{S.vis.push(v);lsSave()}
+ j.st=`บันทึก C${v.cy} วันที่ ${fmtBE(v.date)} เป็น visit แล้ว`;X23.done=j.st+" ✓";const n=X23.J.findIndex(q=>q.R&&!q.st);if(n>=0)X23.k=n;soft20();xp23();await meta23(j.id,v.date,v.cy)}
+/* ไฟล์แนบผูกกับวันที่และ cycle จึงต้องย้ายตามค่าที่เติม */
+async function meta23(id,date,cy){const x=RX.list.find(y=>y.id===id);if(!x||!date||(x.date===date&&String(x.cy||"")===cy))return;
+ if(x.on)await S.db.collection("rxfiles").doc(id).update({date,cy});else{const r=await idbDo("readonly",s=>s.get(id));if(!r)return;if(r.em){const m=JSON.parse(TD.decode(await aesD(V.key,r.em))),ev=V.key2?await aesE(V.key,await aesD(V.key,r.ev)):r.ev;Object.assign(r,{em:await aesE(V.key,TE.encode(JSON.stringify({...m,date,cy}))),ev})}else Object.assign(r,{date,cy});await idbDo("readwrite",s=>s.put(r))}
+ x.date=date;x.cy=cy;rxDraw()}
+
+/* ---------- เทียบขนาดที่แพทย์สั่งกับที่โปรแกรมคำนวณ ---------- */
+const LIM23=5; /* ต่างเกิน % นี้ให้เตือน */
+function cmp23(){const X=S.rx23;if(!X||X.hn!==S.hn)return null;const{B,C}=ctx(),A=S.rows.map(r=>({r,c:calcRow(r,B,C),k:gk((DRUGS[r.d]||[""])[0]),o:!!DRUGS[r.d]&&isOral14(DRUGS[r.d])})).filter(x=>x.r.on!==false),pair=[];
+ X.L.forEach((q,i)=>A.forEach((a,j)=>{if(a.k===q.k&&a.o===q.oral)pair.push([a.c?Math.abs(a.c.mg-q.mg)/q.mg:9,i,j])}));pair.sort((a,b)=>a[0]-b[0]);const I={},J={};pair.forEach(([,i,j])=>{if(I[i]==null&&J[j]==null){I[i]=j;J[j]=i}});
+ return X.L.map((q,i)=>{const a=I[i]==null?null:A[I[i]],mg=a&&a.c?a.c.mg:null;return{n:DRUGS[q.d][0],u:UNI(DRUGS[q.d])+(q.oral?"/วัน":""),q:q.mg,mg,df:mg==null?null:(q.mg-mg)/mg*100,none:!a,off:!a&&S.rows.some(r=>r.on===false&&gk(DRUGS[r.d][0])===q.k)}}).concat(A.filter((a,j)=>J[j]==null).map(a=>({n:DRUGS[a.r.d][0],u:UNI(DRUGS[a.r.d]),q:null,mg:a.c?a.c.mg:null})))}
+function cm23(){const el=$("#cm23");if(!el)return;const L=cmp23();if(!L||!L.length){el.innerHTML="";return}const X=S.rx23,sg=v=>(v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(1)+"%";
+ el.innerHTML=`<div class="im18"><div class="r" style="margin:0 0 6px;justify-content:space-between"><b>เทียบกับใบสั่งแพทย์ ${fmtBE(X.dt)}${X.cy?" · C"+esc(X.cy):""}</b><button class="b s" type="button" id="cx23">ปิด</button></div><div class="tw"><table class="ct23"><thead><tr><th>ยา</th><th>แพทย์สั่ง</th><th>โปรแกรมคำนวณ</th><th>ต่างกัน</th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(x.n)}</td><td>${x.q==null?"-":`<b>${x.q}</b> ${x.u}`}</td><td>${x.mg==null?"-":`${x.mg} ${x.u}`}</td><td>${x.q==null?'<span class="w">ไม่พบขนาดในใบสั่ง</span>':x.none?`<span class="w">${x.off?"ในตารางยังไม่ได้ติ๊กใช้":"ไม่มีในตาราง"}</span>`:x.df==null?'<span class="m">ยังคำนวณไม่ได้</span>':`<span class="${Math.abs(x.df)>LIM23?"e":"o"}">${Math.abs(x.df)<.05?"ตรงกัน":sg(x.df)}</span>`}</td></tr>`).join("")}</tbody></table></div>${X.q.length?`<p class="w" style="margin:6px 0 0">อ่านขนาดไม่ชัด ยังไม่ได้เทียบ: ${esc(X.q.join(", "))}</p>`:""}</div>`;
+ $("#cx23").onclick=()=>{S.rx23=null;uw()}}
+{const _l=labw;labw=function(){const o=_l.apply(this,arguments);(cmp23()||[]).forEach(x=>{if(x.df!=null&&Math.abs(x.df)>LIM23)o.push(`<span class="e">${esc(x.n)}: แพทย์สั่ง ${x.q} ${x.u} แต่โปรแกรมคำนวณ ${x.mg} ${x.u} (${x.df>0?"+":"−"}${Math.abs(x.df).toFixed(0)}%)</span>`)});return o}}
+{const _u=uw;uw=function(){_u.apply(this,arguments);cm23()}}
+{const _s=saveVis;saveVis=async function(){const r=await _s.apply(this,arguments),x=S.rx23;if(S.tab==="calc"&&x&&x.hn===S.hn){const j=(X23.J||[]).find(q=>q.key===x.id);if(j)j.st=`บันทึก visit จากหน้าคำนวณแล้ว`;S.rx23=null;X23.done="";xp23()}return r}}
+{const _a=rxAdd;rxAdd=async function(){const h=S.hn,was=new Set(RX.list.map(x=>x.id));await _a.apply(this,arguments);if(!h||h!==S.hn||RX.hn!==h)return;const L=RX.list.filter(y=>!was.has(y.id)).reverse();if(L.length)read23(L)}}
+{const _d=rxDraw;rxDraw=function(){_d.apply(this,arguments);const c=$("#rxc");if(c&&!$("#rxr23")){const b=document.createElement("button");b.className="b";b.type="button";b.id="rxr23";b.textContent="อ่านค่าจากใบสั่ง";b.onclick=e=>{e.stopPropagation();const x=RX.list.find(y=>y.id===RX.view);if(x)read23(x)};c.parentNode.insertBefore(b,c.parentNode.querySelector("#rxpin"))}}}
+{const _d=rxDel;rxDel=async function(id){if(X23.busy||(X23.J||[]).some(q=>q.id===id)){X23.tok++;Object.assign(X23,{J:null,busy:0,done:""});xp23()}return _d.apply(this,arguments)}}
+{const _v=vCalc,_b=bCalc;vCalc=function(){return _v().replace('<div id="rxl" class="rxl"></div>','<div id="xr23"></div><div id="rxl" class="rxl"></div>').replace('<div id="pinfo"></div>','<div id="cm23" class="noprint"></div><div id="pinfo"></div>')};
+ bCalc=function(){if(X23.hn!==S.hn){X23.tok++;Object.assign(X23,{hn:null,J:null,busy:0,done:""})}if(S.rx23&&S.rx23.hn!==S.hn)S.rx23=null;_b.apply(this,arguments);xp23()}}
+{const e=document.createElement("style");e.textContent=`.r23{display:grid;grid-template-columns:150px minmax(0,1fr) 210px;gap:12px;align-items:center;padding:8px 10px;border-top:1px solid var(--bd)}.r23.q{background:color-mix(in srgb,#d97706 9%,transparent)}.r23 input:not([type=checkbox]),.r23 select{width:100%}.c23{overflow-x:auto}.c23 img{display:block;max-height:52px;max-width:100%;object-fit:contain;object-position:left;background:#fff;border-radius:6px;margin:2px 0}.i23{border:2px solid var(--ok);border-radius:14px;padding:10px 12px;margin-bottom:8px;background:var(--card)}.i23.bad{border-color:#c0392b}.ct23 td,.ct23 th{white-space:nowrap}.sp23{display:inline-block;width:16px;height:16px;border:3px solid var(--bd);border-top-color:var(--pr2);border-radius:50%;vertical-align:-3px;animation:sp23 .8s linear infinite}@keyframes sp23{to{transform:rotate(1turn)}}.tb23{flex-wrap:wrap}@media(max-width:699px){.r23{grid-template-columns:1fr;gap:4px}}`;document.head.appendChild(e)}
+
 gate().then(init);
 </script><script>/* PWA: offline + install */
 (function(){
