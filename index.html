@@ -2912,7 +2912,7 @@ function hist20() {
         const x = v.st === VOID20,
           why = x && v.void ? `ยกเลิกโดย ${v.void.by || "-"}: ${v.void.why}` : "",
           rx = (v.orders || []).map((o) => o.n + " " + (o.txt || o.dose + " " + UNI([o.n]))).join(", ");
-        return `<tr${x ? ' style="opacity:.6"' : ""}><td>${fmtBE(v.date)}${v.ty ? " · " + esc(v.ty) : ""}${v.rx && v.rx.length ? " 📎" : ""}${v.imp ? ' <span class="m">Excel</span>' : ""}</td><td>${esc(v.pc)}${v.st && v.st !== "ได้ยา" ? ' <span class="w">' + esc(v.st) + "</span>" : ""}</td><td>${v.cyt ? esc(v.cyt) : esc(v.cy) + (v.cd ? " D" + esc(v.cd) : "")}</td><td>${v.bsa ? (+v.bsa).toFixed(2) : "-"}</td><td>${esc(v.anc ?? "-")}</td><td>${esc(v.plt ?? "-")}</td><td style="white-space:normal"${x ? "" : ` data-h19="${esc(key19(v))}"`}>${x ? `<s>${esc(rx)}</s><br><span class="w">${esc(why)}</span>` : ord19(v)}</td><td>${x || !given(v) ? "" : `<button class="b s" data-vx="${esc(vid20(v))}">ยกเลิก</button>`}</td></tr>`;
+        return `<tr${x ? ' style="opacity:.6"' : ""}><td>${fmtBE(v.date)}${v.ty ? " · " + esc(v.ty) : ""}${v.rx && v.rx.length ? " 📎" : ""}${v.imp ? ' <span class="m">Excel</span>' : ""}</td><td>${esc(v.pc)}${v.st && v.st !== "ได้ยา" ? ' <span class="w">' + esc(v.st) + "</span>" : ""}</td><td>${v.cyt ? esc(v.cyt) : esc(v.cy) + (v.cd ? " D" + esc(v.cd) : "")}</td><td>${v.bsa ? (+v.bsa).toFixed(2) : "-"}</td><td>${esc(v.anc ?? "-")}</td><td>${esc(v.plt ?? "-")}</td><td style="white-space:normal"${x ? "" : ` data-h19="${esc(key19(v))}"`}>${x ? `<s>${esc(rx)}</s><br><span class="w">${esc(why)}</span>` : ord19(v)}</td><td>${x || !given(v) ? "" : `<button class="b s" data-vx="${esc(vid20(v))}">ยกเลิก</button>${v.imp ? ` <button class="b s" data-ev22="${esc(vid20(v))}">แก้ไข</button>` : ""}${v.ed && v.ed.length ? `<div class="m">แก้ไข ${v.ed.length} ครั้ง ล่าสุด ${esc(v.ed[v.ed.length - 1].by || "-")}</div>` : ""}`}</td></tr>`;
       })
       .join("") || '<tr><td colspan="8" class="m">ไม่มีประวัติ</td></tr>'
   );
@@ -4620,8 +4620,8 @@ function plan22(sheets, name) {
   if (!V) return null;
   const fd = /(20\d\d)(\d\d)(\d\d)/.exec(name || ""), f0 = fd ? chkD(+fd[1], +fd[2], +fd[3]) : null,
     cut = f0 && f0 < todayIso() ? f0 : todayIso(),
-    P = new Map(), out = { name, cut, P, rows: 0, no: 0, nogive: {}, dup: 0, inDb: 0, fut: 0, anc: 0, bad: [], note: [] },
-    at = (hn) => { if (!P.has(hn)) P.set(hn, { hn, nm: "", dx: "", pc: "", dob: "", age: null, aged: "", V: [], fut: "", wn: [], last: "" }); return P.get(hn); };
+    P = new Map(), out = { name, cut, P, rows: 0, no: 0, nogive: {}, dup: 0, inDb: 0, fut: 0, anc: 0, bad: [], flag: [] },
+    at = (hn) => { if (!P.has(hn)) P.set(hn, { hn, nm: "", dx: "", pc: "", dob: "", age: null, aged: "", V: [], fut: "", wn: [], pk: [], last: "" }); return P.get(hn); };
   sheets.forEach((r) => {
     if (r === V.r) return;
     const q = head22(r, PX22, ["hn", "nm"]);
@@ -4643,7 +4643,7 @@ function plan22(sheets, name) {
     const g = (k) => (M[k] == null ? "" : x[M[k]]), row = V.q.h + 2 + i, hn = hn22(g("hn")), date = d22(g("date"));
     if (!hn || !date) return out.bad.push(`แถว ${row}: ${!hn ? "ไม่มี HN" : "อ่านวันที่ไม่ได้"}`);
     const p = at(hn), nm = v22(g("nm")), st = v22(g("st")) || "ได้ยา";
-    if (nm && p.nm && nm22(nm) !== nm22(p.nm) && !p.wn.some((w) => /^ชื่อในไฟล์/.test(w))) p.wn.push(`ชื่อในไฟล์ไม่ตรงกัน: ${p.nm} / ${nm}`);
+    if (nm && p.nm && nm22(nm) !== nm22(p.nm) && !p.wn.some((w) => /^ชื่อในไฟล์/.test(w))) p.wn.push(`ชื่อในไฟล์ไม่ตรงกัน: ${p.nm} / ${nm}`), p.pk.push(p.wn[p.wn.length - 1]);
     if (nm && (!p.nm || /^\d+$/.test(nm22(p.nm)))) p.nm = nm;
     const pc = pc22(v22(g("pc")));
     if (date <= cut && date >= p.last) {
@@ -4653,34 +4653,46 @@ function plan22(sheets, name) {
     if (st !== "ได้ยา" && !/^นัด/.test(st)) { out.no++; out.nogive[st] = (out.nogive[st] || 0) + 1; return; }
     if (date > cut || /^นัด/.test(st)) { out.fut++; if (!p.fut || date < p.fut) p.fut = date; return; }
     const bs = n22(g("bsa")), wt = n22(g("wt")), c = cy22(g("cy")), D = ord22(g("dose"), pc, bs, wt), ty = v22(g("ty")).toUpperCase();
-    if (!D.o.length) p.wn.push(`${fmtBE(date)}: ไม่มีขนาดยาในไฟล์`);
-    if (D.bad.length) p.wn.push(`${fmtBE(date)}: อ่านขนาดยาไม่ได้ (${D.bad.join(", ")})`);
+    const chk = [], W = (t) => (chk.push(t), p.wn.push(`${fmtBE(date)}: ${t}`));
+    if (!D.o.length) W("ไม่มีขนาดยาในไฟล์");
+    if (D.bad.length) W(`อ่านขนาดยาไม่ได้ (${D.bad.join(", ")})`);
     /* ANC ที่ไม่เกิน 100 คือ % neutrophil ไม่ใช่ค่าสัมบูรณ์ */
-    let anc = n22(g("anc")); if (anc != null && anc <= 100) (anc = null), out.anc++;
+    let anc = n22(g("anc")); if (anc != null && anc <= 100) chk.push(`ANC ในไฟล์ ${anc} น่าจะเป็น % neutrophil เว้นว่างไว้`), (anc = null), out.anc++;
     const v = { hn, pc, date, cy: c.cy, wt, ht: null, bsa: bs, crcl: null, sc: n22(g("sc")), hb: n22(g("hb")), hct: null, wbc: n22(g("wbc")), anc, plt: n22(g("plt")), ast: null, alt: null, tb: null, orders: D.o, ty: ty || (PROT[pc] || {}).g || "", st: "ได้ยา", nx: "", rx: [], sm: "none", imp: 1 };
     if (c.cyt) v.cyt = c.cyt;
     if (c.cd && v.ty === "OPD") v.cd = c.cd;
-    if (!c.cy) p.wn.push(`${fmtBE(date)}: ไม่ทราบ Cycle`);
-    if (S.vis.some((y) => y.hn === hn && y.date === date && y.st !== VOID20)) return void out.inDb++;
+    if (!c.cy) W("ไม่ทราบ Cycle");
+    v.chk = chk;
+    /* visit ที่นำเข้าแล้วถูกยกเลิก ไม่นำกลับมาอีก */
+    const was = S.vis.filter((y) => y.hn === hn && y.date === date && (y.st !== VOID20 || y.imp));
+    if (was.length) {
+      out.inDb++;
+      /* นำเข้าไว้ก่อนมีรายการรอตรวจ: อ่านต่อเพื่อเติมรายการ ไม่เพิ่ม visit */
+      const y = was.length === 1 && was[0].imp && was[0].st !== VOID20 && !was[0].chk && !was[0].ed ? was[0] : null;
+      if (!y) return;
+      v.old = vid20(y);
+    }
     const j = p.V.findIndex((y) => y.date === date);
     if (j < 0) return void p.V.push(v);
-    out.dup++;
+    if (!v.old) out.dup++;
     const a = sig22(p.V[j]), b = sig22(v);
     if (a.every((s) => b.includes(s))) p.V[j] = v; /* เหมือนกัน หรือแถวใหม่มียาครบกว่า */
     else if (!b.every((s) => a.includes(s))) {
-      p.wn.push(`${fmtBE(date)}: มี 2 แถวขนาดต่างกัน (${tx22(p.V[j])} กับ ${tx22(v)}) ใช้แถวหลัง ตรวจกับใบสั่งเดิม`); p.V[j] = v;
+      W(`มี 2 แถวขนาดต่างกัน (${tx22(p.V[j])} กับ ${tx22(v)}) ใช้แถวหลัง ตรวจกับใบสั่งเดิม`); p.V[j] = v;
     }
   });
   P.forEach((p) => {
     p.V.sort((a, b) => (a.date < b.date ? -1 : 1));
     p.ex = S.pts.find((x) => x.hn === p.hn);
     if (!p.nm) p.wn.push("ไม่มีชื่อ จะไม่นำเข้า");
-    else if (/^\d+$/.test(nm22(p.nm))) p.wn.push("ช่องชื่อเป็นตัวเลข แก้ชื่อหลังนำเข้า");
+    else if (/^\d+$/.test(nm22(p.nm))) p.wn.push("ช่องชื่อเป็นตัวเลข แก้ชื่อหลังนำเข้า"), p.pk.push("ช่องชื่อเป็นตัวเลข");
     if (p.ex && p.nm && nm22(p.ex.nm) !== nm22(p.nm)) p.wn.push(`ชื่อไม่ตรงกับ HN นี้ในโปรแกรม (${p.ex.nm}) จะไม่นำเข้า`), (p.skip = 1);
     if (!p.nm) p.skip = 1;
+    p.V.forEach((v) => v.old && v.chk.length && out.flag.push({ id: v.old, chk: v.chk }));
+    p.V = p.V.filter((v) => !v.old);
     /* ไฟล์ไม่มีผู้ป่วยรายนี้ครั้งก่อน จึงผูกวันนัดกับ visit ล่าสุดได้เท่านั้น */
     if (p.fut && p.V.length && !S.vis.some((y) => y.hn === p.hn && y.date >= p.V[p.V.length - 1].date)) p.V[p.V.length - 1].nx = p.fut;
-    else if (p.fut && !S.vis.some((y) => y.hn === p.hn && y.nx === p.fut)) p.wn.push(`มีนัด ${fmtBE(p.fut)} แต่ผูกกับ visit ก่อนหน้าไม่ได้ ลงนัดเอง`);
+    else if (p.fut && !S.vis.some((y) => y.hn === p.hn && y.nx === p.fut)) p.wn.push(`มีนัด ${fmtBE(p.fut)} แต่ผูกกับ visit ก่อนหน้าไม่ได้ ลงนัดเอง`), p.pk.push(p.wn[p.wn.length - 1]);
   });
   return out;
 }
@@ -4691,6 +4703,7 @@ function card22() {
     `อ่านได้ ${R.rows} แถว เป็นผู้ป่วย ${L.length} ราย (รวม HN ซ้ำเหลือ 1 HN ต่อ 1 ราย)`,
     R.dup && `ตัด visit ซ้ำในไฟล์ (HN และวันที่เดียวกัน) ${R.dup} แถว`,
     R.inDb && `ข้าม visit ที่มีในโปรแกรมแล้ว ${R.inDb} แถว`,
+    R.flag.length && `เติมรายการรอตรวจให้ visit ที่นำเข้าไว้แล้ว ${R.flag.length} visit`,
     R.no && `ไม่นำเข้าแถวที่ไม่ได้ให้ยา ${R.no} แถว: ${Object.entries(R.nogive).map(([k, n]) => `${k} ${n}`).join(" · ")}`,
     R.fut && `วันที่หลัง ${fmtBE(R.cut)} จำนวน ${R.fut} แถว เก็บเป็นวันนัด ไม่นับเป็นยาที่ให้แล้ว`,
     R.anc && `ANC ไม่เกิน 100 จำนวน ${R.anc} ค่า น่าจะเป็น % neutrophil จึงเว้นว่างไว้`,
@@ -4701,7 +4714,7 @@ function card22() {
   const last = (p) => { const v = p.V[p.V.length - 1]; return v ? `${fmtBE(v.date)} C${v.cyt ? v.cyt.replace(/^c/i, "") : v.cy || "?"}: ${tx22(v)}` : "-"; };
   return `<div class="card" id="impc" style="border:2px solid var(--pr2)"><h2>นำเข้าประวัติการให้ยา: ${esc(R.name)}</h2><ul style="margin:0 0 10px 18px">${li.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
 <p><b class="o">พร้อมนำเข้า ${ok.length} ราย ${nv} visit</b> (ใหม่ ${nw} ราย · มีในโปรแกรมแล้ว ${ok.length - nw} ราย เติมเฉพาะช่องที่ว่าง)</p>
-${W.length ? `<details open style="margin-bottom:10px"><summary><b class="w">ต้องตรวจ ${W.length} ราย</b></summary><ul style="margin:6px 0 0 18px">${W.map((p) => `<li><b>${esc(p.hn)}</b> ${esc(p.nm)}: ${p.wn.map(esc).join(" · ")}</li>`).join("")}</ul></details>` : ""}
+${W.length ? `<details open style="margin-bottom:10px"><summary><b class="w">ต้องตรวจ ${W.length} ราย</b> <span class="m">นำเข้าก่อนได้ รายการนี้จะอยู่ในหน้าผู้ป่วยจนกดตรวจแล้ว</span></summary><ul style="margin:6px 0 0 18px">${W.map((p) => `<li><b>${esc(p.hn)}</b> ${esc(p.nm)}: ${p.wn.map(esc).join(" · ")}</li>`).join("")}</ul></details>` : ""}
 <div class="tw" style="max-height:340px;overflow:auto"><table><thead><tr><th>HN</th><th>ชื่อ-สกุล</th><th>Protocol</th><th>Visit</th><th>ครั้งล่าสุด</th><th>สถานะ</th></tr></thead><tbody>${L.map((p) => `<tr><td>${esc(p.hn)}</td><td>${esc(p.nm)}</td><td>${esc(p.pc)}</td><td>${p.V.length}</td><td style="white-space:normal">${esc(last(p))}</td><td>${p.skip ? '<span class="e">ไม่นำเข้า</span>' : p.ex ? '<span class="w">มีแล้ว</span>' : '<span class="o">ใหม่</span>'}</td></tr>`).join("")}</tbody></table></div>
 <div class="r"><button class="b" id="hgo22" ${ok.length ? "" : "disabled"}>นำเข้า ${ok.length} ราย ${nv} visit</button><button class="b s" id="hx22">ยกเลิก</button><span class="m" id="hm22"></span></div></div>`;
 }
@@ -4715,17 +4728,22 @@ async function save22() {
     const add = { nm: p.nm, sx: sxOf("", p.nm), dob: p.dob, dx: p.dx, pc: p.pc };
     Object.entries(add).forEach(([f, v]) => { if (v && !o[f]) o[f] = v; });
     if (!o.dob && o.age == null && p.age) (o.age = p.age), (o.aged = p.aged);
+    if (p.pk.length && !o.chk && (!cur || S.vis.some((v) => v.hn === p.hn && v.imp))) o.chk = p.pk;
     pts.push(o); n++;
     /* ตรวจซ้ำอีกครั้งตอนบันทึก เผื่อเครื่องอื่นเพิ่ม visit ระหว่างดูตัวอย่าง */
-    p.V.forEach((v) => { if (!S.vis.some((y) => y.hn === v.hn && y.date === v.date && y.st !== VOID20)) vis.push({ ...v, at: at + k++, ...by }); });
+    p.V.forEach((v) => { if (!S.vis.some((y) => y.hn === v.hn && y.date === v.date && (y.st !== VOID20 || y.imp))) vis.push({ ...v, at: at + k++, ...by }); });
   });
+  /* ตรวจอีกครั้งตอนบันทึก: ไม่ทับรายการที่ตรวจหรือแก้ไปแล้ว */
+  const fl = X22.r.flag.map((f) => ({ v: S.vis.find((y) => vid20(y) === f.id), chk: f.chk })).filter((f) => f.v && !f.v.chk && !f.v.ed && f.v.st !== VOID20);
   if (S.db) {
+    for (const f of fl) await updVis20(f.v, { chk: f.chk });
     for (const p of pts) await savePt(p);
     for (const v of vis) await S.db.collection("visits").add(v);
   } else {
     const H = new Set(pts.map((p) => p.hn));
     S.pts = S.pts.filter((x) => !H.has(x.hn)).concat(pts);
     S.vis = S.vis.concat(vis);
+    fl.forEach((f) => (f.v.chk = f.chk));
     lsSave();
   }
   return { n, v: vis.length };
@@ -4758,6 +4776,87 @@ async function save22() {
       } catch (e) { $("#hm22").innerHTML = `<span class="e">บันทึกไม่สำเร็จ: ${esc(e.message)}</span>`; $("#hgo22").disabled = false; }
     };
     scrollTo(0, 0);
+  };
+}
+
+/* ---------- รอตรวจหลังนำเข้า และแก้ไข visit ที่นำเข้าจาก Excel ----------
+   v.chk / p.chk = ข้อความที่ต้องตรวจ เก็บไว้จนกดตรวจแล้ว · v.ed = ประวัติการแก้ไข (ค่าเดิม ใคร เมื่อไร) */
+const chk22 = (x) => (x && Array.isArray(x.chk) ? x.chk : []);
+function todo22() {
+  const L = [];
+  S.pts.forEach((p) => chk22(p).length && L.push({ p, t: chk22(p) }));
+  S.vis.forEach((v) => { if (v.st === VOID20 || !chk22(v).length) return; const p = S.pts.find((x) => x.hn === v.hn); if (p) L.push({ p, v, t: chk22(v) }); });
+  return L.sort((a, b) => (a.p.hn < b.p.hn ? -1 : a.p.hn > b.p.hn ? 1 : ((a.v || {}).date || "") < ((b.v || {}).date || "") ? -1 : 1));
+}
+function todoCard22() {
+  const L = todo22();
+  return L.length ? `<div class="card" id="td22"><h2>รอตรวจหลังนำเข้าจาก Excel (${L.length})</h2><div class="tw" style="max-height:360px;overflow:auto"><table><thead><tr><th>HN</th><th>ชื่อ-สกุล</th><th>Visit</th><th>ต้องตรวจ</th><th></th></tr></thead><tbody>${L.map(({ p, v, t }) => `<tr><td>${esc(p.hn)}</td><td>${esc(p.nm)}</td><td>${v ? `${fmtBE(v.date)} C${esc(v.cy || "?")}` : "-"}</td><td style="white-space:normal">${t.map(esc).join("<br>")}</td><td><button class="b s" ${v ? `data-ev22="${esc(vid20(v))}"` : `data-ep22="${esc(p.hn)}"`}>แก้ไข</button> <button class="b s" ${v ? `data-ov22="${esc(vid20(v))}"` : `data-op22="${esc(p.hn)}"`}>ตรวจแล้ว</button></td></tr>`).join("")}</tbody></table></div></div>` : "";
+}
+const F22 = [["cy", "Cycle"], ["wt", "น้ำหนัก (kg)"], ["bsa", "BSA (m²)"], ["sc", "SCr"], ["hb", "Hb"], ["wbc", "WBC"], ["anc", "ANC"], ["plt", "Plt"]];
+function edit22(id) {
+  const v = S.vis.find((x) => vid20(x) === id);
+  if (!v || !v.imp || v.st === VOID20) return;
+  const m = $("#vsModal"), p = S.pts.find((x) => x.hn === v.hn) || {}, was = JSON.stringify(v),
+    opt = `<option value="">– เลือกยา –</option>` + DRUGS.map((d, i) => `<option value="${i}">${esc(d[0])} ${d[1] || ""}</option>`).join("");
+  $("#vsModalBody").innerHTML = `<h2 style="margin:0 0 6px">แก้ไข visit ${esc(fmtBE(v.date))}</h2><p style="margin:0 0 8px"><b>${esc(v.hn)}</b> ${esc(p.nm || "")} · ${esc(v.pc || "-")}</p>${chk22(v).length ? `<p class="w" style="margin:0 0 8px">${chk22(v).map(esc).join("<br>")}</p>` : ""}
+<div class="g">${F22.map(([k, t]) => `<div><label>${t}</label><input data-f22="${k}" ${k === "cy" ? "" : 'type="number" min="0" step="any"'} value="${esc(v[k] ?? "")}"></div>`).join("")}</div>
+<h3 style="margin:12px 0 4px">ขนาดยาที่ให้</h3><p class="m" style="margin:0 0 6px">ยาที่ให้หลายวันกรอกขนาดต่อวัน · ลบตัวเลขออก = ไม่ได้ให้ยานี้</p>
+${(v.orders || []).map((o, i) => `<div style="margin-bottom:6px"><label>${esc(DRUGS[o.di] ? DRUGS[o.di][0] : o.n)}${+o.nd > 1 ? ` × ${+o.nd} วัน` : ""}${o.gv ? " (แก้ที่ปุ่มรายวัน)" : ""}</label>${o.dose == null && o.txt ? `<input data-x22="${i}" value="${esc(o.txt)}">` : `<input data-d22="${i}" type="number" min="0" step="any" value="${esc(o.dose ?? "")}" ${o.gv ? "disabled" : ""}>`}</div>`).join("")}
+<div class="g"><div><label>เพิ่มยา</label><select id="nd22">${opt}</select></div><div><label>ขนาด (mg หรือ units)</label><input id="nm22" type="number" min="0" step="any"></div></div>
+<div class="r"><button class="b" id="es22">บันทึกและตรวจแล้ว</button><button class="b s" id="ec22">ปิด</button><span class="e" id="ee22"></span></div>`;
+  m.classList.add("open");
+  $("#ec22").onclick = () => m.classList.remove("open");
+  $("#es22").onclick = async () => {
+    const b = $("#es22"), E = (t) => { $("#ee22").textContent = t; b.disabled = false; },
+      q = (s) => [...$("#vsModalBody").querySelectorAll(s)];
+    if (b.disabled) return;
+    b.disabled = true;
+    const o = {}, no = (s) => (s.trim() === "" ? null : +s);
+    for (const x of q("[data-f22]")) { const k = x.dataset.f22; if (x.validity.badInput) return E("มีช่องที่ไม่ใช่ตัวเลข"); o[k] = k === "cy" ? x.value.trim() : no(x.value); if (o[k] < 0) return E("ค่าต้องไม่ติดลบ"); }
+    const L = (v.orders || []).map((y) => ({ ...y }));
+    for (const x of q("[data-d22]")) { if (x.disabled) continue; if (x.validity.badInput || +x.value < 0) return E("ขนาดยาไม่ถูกต้อง"); L[+x.dataset.d22].dose = no(x.value); }
+    q("[data-x22]").forEach((x) => (L[+x.dataset.x22].txt = x.value.trim()));
+    const di = $("#nd22").value, mg = +$("#nm22").value;
+    if ((di !== "") !== mg > 0) return E("เพิ่มยา: ต้องเลือกยาและกรอกขนาด");
+    o.orders = L.filter((y) => y.gv || y.dose > 0 || (y.dose == null && y.txt));
+    if (di !== "") {
+      const R = ((PROT[v.pc] || {}).rows || []).filter((r) => r.d === +di), k = R.length === 1 ? R[0].k || "" : "";
+      o.orders.push({ di: +di, n: (DRUGS[di][0] + " " + (DRUGS[di][1] || "")).trim(), red: 0, dose: mg, vol: null, vials: null, nd: 1, k, dy: "", dl: "", rt: "" });
+    }
+    if (o.cy !== v.cy) o.cyt = "";
+    const cur = S.vis.find((x) => vid20(x) === id);
+    if (!cur || JSON.stringify(cur) !== was) return E("visit นี้ถูกแก้จากเครื่องอื่น ปิดแล้วเปิดใหม่");
+    const old = {};
+    Object.keys(o).forEach((k) => { if (JSON.stringify(o[k] ?? null) !== JSON.stringify(v[k] ?? null)) old[k] = v[k] ?? null; });
+    if (Object.keys(old).length) o.ed = [...(v.ed || []), { at: Date.now(), by: V.user ? V.user.name : "", old }];
+    o.chk = [];
+    try { await updVis20(cur, o); m.classList.remove("open"); redraw22(); } catch (e) { E("บันทึกไม่สำเร็จ: " + (e.message || e)); }
+  };
+}
+/* หน้าคำนวณใช้ soft20 เพื่อไม่ล้างค่าที่กรอกค้างไว้ */
+const redraw22 = () => (S.tab === "calc" ? soft20() : render());
+document.addEventListener("click", async (e) => {
+  const t = e.target.closest && e.target.closest("[data-ev22],[data-ep22],[data-ov22],[data-op22]");
+  if (!t) return;
+  const d = t.dataset;
+  if (d.ev22 != null) return edit22(d.ev22);
+  if (d.ep22 != null) { S.ed15 = d.ep22; S.tab = "pt"; return render(); }
+  t.disabled = true;
+  try {
+    if (d.ov22 != null) { const v = S.vis.find((x) => vid20(x) === d.ov22); if (v) await updVis20(v, { chk: [] }); }
+    else { const p = { ...S.pts.find((x) => x.hn === d.op22), chk: [] }; delete p.id; await savePt(p); }
+    redraw22();
+  } catch (x) { t.disabled = false; t.insertAdjacentHTML("afterend", `<div class="e">บันทึกไม่สำเร็จ: ${esc(x.message || x)}</div>`); }
+});
+{
+  const _v = vPt;
+  vPt = function () { return todoCard22() + _v.apply(this, arguments); };
+  /* ขนาดของ cycle ก่อนที่ยังไม่ตรวจ ต้องเห็นตอนเทียบ */
+  const _p = prevw;
+  prevw = function () {
+    const o = _p.apply(this, arguments);
+    S.vis.filter((v) => v.hn === S.hn && v.st !== VOID20 && chk22(v).length).forEach((v) => o.push(sp14("w", esc(`visit ${fmtBE(v.date)} นำเข้าจาก Excel ยังไม่ได้ตรวจ: ${chk22(v).join(" · ")}`))));
+    return o;
   };
 }
 
