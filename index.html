@@ -545,9 +545,9 @@ async function unzip(buf){const u=new Uint8Array(buf),dv=new DataView(buf);let e
  for(let i=0;i<n;i++){const meth=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true),name=new TextDecoder().decode(u.subarray(p+46,p+46+nl));
   const st=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true),data=u.subarray(st,st+cs);
   o[name]=async()=>meth===0?data:new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());p+=46+nl+xl+cl}return o}
-async function readXlsx(buf){const z=await unzip(buf),T=async n=>z[n]?new TextDecoder().decode(await z[n]()):null,X=s=>new DOMParser().parseFromString(s,"application/xml"),tg=(el,n)=>[...el.getElementsByTagName(n)];
+async function readXlsx(buf,si=0){const z=await unzip(buf),T=async n=>z[n]?new TextDecoder().decode(await z[n]()):null,X=s=>new DOMParser().parseFromString(s,"application/xml"),tg=(el,n)=>[...el.getElementsByTagName(n)];
  const ss=[],sx=await T("xl/sharedStrings.xml");if(sx)tg(X(sx),"si").forEach(si=>ss.push(tg(si,"t").filter(t=>!t.closest("rPh")).map(t=>t.textContent).join("")));
- let sp="xl/worksheets/sheet1.xml";try{const wb=X(await T("xl/workbook.xml")),rid=tg(wb,"sheet")[0].getAttribute("r:id"),r=tg(X(await T("xl/_rels/workbook.xml.rels")),"Relationship").find(x=>x.getAttribute("Id")===rid);if(r){const t=r.getAttribute("Target");sp=t.startsWith("/")?t.slice(1):"xl/"+t.replace(/^\.\//,"")}}catch(e){}
+ let sp="xl/worksheets/sheet1.xml";try{const wb=X(await T("xl/workbook.xml")),shs=tg(wb,"sheet");if(si>=shs.length)return null;const rid=shs[si].getAttribute("r:id"),r=tg(X(await T("xl/_rels/workbook.xml.rels")),"Relationship").find(x=>x.getAttribute("Id")===rid);if(r){const t=r.getAttribute("Target");sp=t.startsWith("/")?t.slice(1):"xl/"+t.replace(/^\.\//,"")}}catch(e){}
  const ds=new Set();try{const st=X(await T("xl/styles.xml")),cf=new Map(tg(st,"numFmt").map(f=>[f.getAttribute("numFmtId"),f.getAttribute("formatCode")]));tg(tg(st,"cellXfs")[0],"xf").forEach((x,i)=>{const id=+x.getAttribute("numFmtId"),c=(cf.get(String(id))||"").replace(/\[[^\]]*\]|"[^"]*"/g,"");if((id>=14&&id<=22)||(id>=27&&id<=36)||(id>=50&&id<=58)||(id>=71&&id<=81)||(id>=163&&/[dy]/i.test(c)))ds.add(i)})}catch(e){}
  const sh=await T(sp);if(!sh)throw Error("ไม่พบแผ่นงานในไฟล์");const rows=[];
  tg(X(sh),"row").forEach((r,k)=>{const ri=r.getAttribute("r")?+r.getAttribute("r")-1:k,a=[];let ci=0;tg(r,"c").forEach(c=>{const ref=c.getAttribute("r");if(ref)ci=ref.replace(/\d+/g,"").split("").reduce((s,ch)=>s*26+ch.charCodeAt(0)-64,0)-1;
@@ -2912,7 +2912,7 @@ function hist20() {
         const x = v.st === VOID20,
           why = x && v.void ? `ยกเลิกโดย ${v.void.by || "-"}: ${v.void.why}` : "",
           rx = (v.orders || []).map((o) => o.n + " " + (o.txt || o.dose + " " + UNI([o.n]))).join(", ");
-        return `<tr${x ? ' style="opacity:.6"' : ""}><td>${fmtBE(v.date)}${v.ty ? " · " + esc(v.ty) : ""}${v.rx && v.rx.length ? " 📎" : ""}</td><td>${esc(v.pc)}${v.st && v.st !== "ได้ยา" ? ' <span class="w">' + esc(v.st) + "</span>" : ""}</td><td>${esc(v.cy)}${v.cd ? " D" + esc(v.cd) : ""}</td><td>${v.bsa ? (+v.bsa).toFixed(2) : "-"}</td><td>${esc(v.anc ?? "-")}</td><td>${esc(v.plt ?? "-")}</td><td style="white-space:normal"${x ? "" : ` data-h19="${esc(key19(v))}"`}>${x ? `<s>${esc(rx)}</s><br><span class="w">${esc(why)}</span>` : ord19(v)}</td><td>${x || !given(v) ? "" : `<button class="b s" data-vx="${esc(vid20(v))}">ยกเลิก</button>`}</td></tr>`;
+        return `<tr${x ? ' style="opacity:.6"' : ""}><td>${fmtBE(v.date)}${v.ty ? " · " + esc(v.ty) : ""}${v.rx && v.rx.length ? " 📎" : ""}${v.imp ? ' <span class="m">Excel</span>' : ""}</td><td>${esc(v.pc)}${v.st && v.st !== "ได้ยา" ? ' <span class="w">' + esc(v.st) + "</span>" : ""}</td><td>${v.cyt ? esc(v.cyt) : esc(v.cy) + (v.cd ? " D" + esc(v.cd) : "")}</td><td>${v.bsa ? (+v.bsa).toFixed(2) : "-"}</td><td>${esc(v.anc ?? "-")}</td><td>${esc(v.plt ?? "-")}</td><td style="white-space:normal"${x ? "" : ` data-h19="${esc(key19(v))}"`}>${x ? `<s>${esc(rx)}</s><br><span class="w">${esc(why)}</span>` : ord19(v)}</td><td>${x || !given(v) ? "" : `<button class="b s" data-vx="${esc(vid20(v))}">ยกเลิก</button>`}</td></tr>`;
       })
       .join("") || '<tr><td colspan="8" class="m">ไม่มีประวัติ</td></tr>'
   );
@@ -4540,6 +4540,226 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
    const o=S.hn&&S.vis.find(v=>v.hn===S.hn&&pend19(v).length&&v.date<=$("#dt").value);if(o&&typ19()==="IPD"&&sv.dataset.iv!==key19(o)){sv.dataset.iv=key19(o);S.iv19=key19(o);pan19();$("#sm").innerHTML=`<span class="w">มี visit IPD (${esc(o.pc)} C${esc(o.cy||"-")}) ที่ยังบันทึกไม่ครบ ให้บันทึกวันถัดไปที่ "บันทึกยารายวัน" ด้านบน ถ้าต้องการเปิด visit ใหม่กดบันทึกอีกครั้ง</span>`;return}return go.apply(this,arguments)};
   if(!S.ev19)S.ev19=1,$("#app").addEventListener("click",e=>{const b=e.target.closest("[data-o19]");if(b&&S.tab==="calc"){S.iv19=b.dataset.o19;S.id19=null;pan19();$("#iv19").scrollIntoView({behavior:"smooth",block:"center"})}});
   pan19();back19()}}
+
+/* ===== v22 (2026-12-23): นำเข้าประวัติการให้ยาจาก Excel (1 แถวต่อครั้ง มีขนาดยาจริง) =====
+   รู้จักไฟล์จากหัวตาราง: HN + วันที่ + "Dose ยา" หรือ "ยาที่ได้" · อ่านทุกแผ่นงาน แผ่นรายชื่อใช้เติมชื่อ วันเกิด และผู้ป่วยที่ยังไม่มี visit
+   1 HN = 1 ราย · visit ซ้ำ (HN + วันที่) ไม่นำเข้าซ้ำ ทั้งในไฟล์และกับที่มีในโปรแกรม · แถวที่ไม่ได้ยาไม่นำเข้า
+   วันที่หลังวันส่งออกไฟล์ = นัดล่วงหน้า เก็บเป็นวันนัด ไม่นับเป็นยาที่ให้แล้ว · ไม่ตัดสต็อก */
+const HX22 = { hn: /^hn$/i, nm: /^ชื่อ/, date: /^วันที่$/, st: /^สถานะ/, pc: /^(protocol|สูตร)/i, ty: /^ประเภท/, cy: /^(cycle|รอบที่)$/i, age: /^อายุ/, wt: /^น้ำหนัก/, bsa: /^bsa/i, dx: /^diagnosis/i, hb: /^hb/i, wbc: /^wbc/i, anc: /^anc/i, plt: /^plt/i, sc: /^(cr|scr)$/i, dose: /^(dose|ยาที่ได้)/i },
+  PX22 = { hn: /^hn$/i, nm: /^ชื่อ/, ln: /^นามสกุล/, dob: /^วันเกิด/, dx: /^diagnosis/i, pc: /^protocol/i };
+const v22 = (x) => { const s = String(x && x.d != null ? "" : (x ?? "")).replace(/\s+/g, " ").trim(); return s === "-" ? "" : s; };
+const n22 = (x) => { const s = v22(x).replace(/,/g, ""); return s !== "" && isFinite(s) ? +s : null; };
+/* วันที่ให้ยา/วันนัด: เหมือน be2iso แต่รับวันในอนาคตได้ · อ่านไม่ได้ → "" */
+function d22(x) {
+  let y, m, d;
+  if (x && x.d != null) { const t = new Date(Date.UTC(1899, 11, 30) + Math.floor(x.d) * 864e5); [y, m, d] = [t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()]; }
+  else {
+    const s = v22(x), a = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s), b = /^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/.exec(s);
+    if (a) [y, m, d] = [+a[1], +a[2], +a[3]]; else if (b) [y, m, d] = [+b[3], +b[2], +b[1]]; else return "";
+  }
+  if (y > 2400) y -= 543;
+  const t = new Date(y, m - 1, d);
+  return y > 1990 && y < 2100 && t.getMonth() === m - 1 && t.getDate() === d ? `${y}-${pad2(m)}-${pad2(d)}` : "";
+}
+const hn22 = (x) => v22(x).replace(/\.0$/, "");
+const nm22 = (s) => v22(s).replace(/^(นางสาว|นาง|นาย|น\.\s*ส\.|ด\.\s*[ชญ]\.|เด็กชาย|เด็กหญิง)/, "").replace(/\s/g, "").toLowerCase();
+function cols22(row, X) {
+  const H = (row || []).map(v22), M = {};
+  Object.entries(X).forEach(([k, re]) => { const i = H.findIndex((h) => re.test(h)); if (i >= 0) M[k] = i; });
+  return M;
+}
+/* หาแถวหัวตาราง: คืน {h, M} หรือ null */
+function head22(rows, X, need) {
+  for (let h = 0; h < Math.min(10, rows.length); h++) { const M = cols22(rows[h], X); if (need.every((k) => M[k] != null)) return { h, M }; }
+  return null;
+}
+const pcKey22 = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+/* ชื่อสูตรในไฟล์ → protocol ในโปรแกรม เฉพาะเมื่อชื่อตรงกัน (ไม่สนช่องว่างและเครื่องหมาย) */
+function pc22(s) {
+  if (!s || PROT[s]) return s;
+  const L = Object.keys(PROT).filter((k) => pcKey22(k) === pcKey22(s));
+  return L.length === 1 ? L[0] : s;
+}
+/* "8" → C8 · "C2D8" → C2 วันที่ 8 · "C6W2" → C6 (เก็บข้อความเดิมไว้แสดง) */
+function cy22(s) {
+  const m = /^c?\s*(\d+)\s*(?:([dw])\s*(\d+))?$/i.exec(v22(s));
+  return m ? { cy: m[1], cd: /d/i.test(m[2] || "") ? +m[3] : null, cyt: m[2] ? v22(s) : "" } : { cy: "", cd: null, cyt: v22(s) };
+}
+/* ข้อความขนาดยา → orders · รับ "Oxaliplatin: 137mg" และ "Oxaliplatin 137 mg" · 0 mg = ไม่ได้ให้ */
+function ord22(txt, pc, bs, wt) {
+  const o = [], bad = [];
+  v22(txt).split(/,\s*/).filter(Boolean).forEach((t) => {
+    const m = /^(.*?)\s*:\s*(.+)$/.exec(t) || /^(.*?)\s+(\d[\d.]*\s*mg|\d+(?:\.\d+)?-\d.*)$/i.exec(t);
+    if (!m) return bad.push(t);
+    const raw = m[1].trim(), d = /^([\d.]+)\s*mg$/i.exec(m[2].trim()), mg = d ? Math.round(+d[1]) : null;
+    if (d && !+d[1]) return;
+    const fu = /^5-?FU/i.test(raw), bol = fu && /bolus/i.test(raw),
+      g = fu ? "5fu" : ({ irrinotecan: "irinotecan" }[gk(raw)] || gk(raw)),
+      oral = /\bpo\b/i.test(m[2]),
+      fit = (i) => DRUGS[i] && gk(DRUGS[i][0]) === g && (!oral || isOral14(DRUGS[i]));
+    let R = ((PROT[pc] || {}).rows || []).filter((r) => fit(r.d) && (!fu || (r.k === "5FU-b") === bol));
+    /* trastuzumab: แยก loading/maintenance จาก mg/kg จริง */
+    if (R.length > 1 && mg && wt) R = R.filter((r) => r.m === "kg" && Math.abs(mg / wt - r.v) <= r.v * 0.1);
+    const r = R.length === 1 ? R[0] : null, di = r ? r.d : DRUGS.findIndex((_, i) => fit(i));
+    const x = { n: di >= 0 ? (DRUGS[di][0] + " " + DRUGS[di][1]).trim() : raw, red: 0, vol: null, vials: null, nd: 1, k: (r && r.k) || (bol ? "5FU-b" : fu ? "5FU-ci" : ""), dy: "", dl: "", rt: "" };
+    if (di >= 0) x.di = di;
+    if (mg != null) x.dose = mg; else x.txt = m[2].trim();
+    /* ขนาดในไฟล์เป็นต่อวัน: ยาหลายวันของ protocol นับครบวันเมื่อขนาดตรงกับค่าต่อวัน */
+    if (r && +r.nd > 1 && mg && r.m === "bsa" && bs && Math.abs(mg / bs - r.v) <= r.v * 0.25) x.nd = +r.nd;
+    o.push(x);
+  });
+  return { o, bad };
+}
+const sig22 = (v) => (v.orders || []).map((o) => o.n + "|" + o.k + "|" + (o.dose ?? o.txt)).sort();
+/* ข้อความรายการยาในหน้าตรวจ (ไม่ใส่ความแรงขวด กันสับสนกับขนาดยา) */
+const tx22 = (v) => v.orders.map((o) => `${DRUGS[o.di] ? DRUGS[o.di][0] : o.n} ${o.txt || o.dose + " " + UNI([o.n])}`).join(", ");
+const X22 = { r: null };
+/* สร้างแผนการนำเข้าจากทุกแผ่นงาน โดยยังไม่บันทึกอะไร */
+function plan22(sheets, name) {
+  const V = sheets.map((r) => ({ r, q: head22(r, HX22, ["hn", "date", "dose"]) })).find((x) => x.q);
+  if (!V) return null;
+  const fd = /(20\d\d)(\d\d)(\d\d)/.exec(name || ""), f0 = fd ? chkD(+fd[1], +fd[2], +fd[3]) : null,
+    cut = f0 && f0 < todayIso() ? f0 : todayIso(),
+    P = new Map(), out = { name, cut, P, rows: 0, no: 0, nogive: {}, dup: 0, inDb: 0, fut: 0, anc: 0, bad: [], note: [] },
+    at = (hn) => { if (!P.has(hn)) P.set(hn, { hn, nm: "", dx: "", pc: "", dob: "", age: null, aged: "", V: [], fut: "", wn: [], last: "" }); return P.get(hn); };
+  sheets.forEach((r) => {
+    if (r === V.r) return;
+    const q = head22(r, PX22, ["hn", "nm"]);
+    if (!q) return;
+    r.slice(q.h + 1).forEach((x) => {
+      const g = (k) => (q.M[k] == null ? "" : x[q.M[k]]), hn = hn22(g("hn"));
+      if (!hn) return;
+      const p = at(hn);
+      p.nm = p.nm || v22(v22(g("nm")) + " " + v22(g("ln")));
+      p.dx = p.dx || v22(g("dx")); p.pc = p.pc || pc22(v22(g("pc")));
+      const d = g("dob"), i = d && d.d != null ? be2iso(d) : v22(d) ? be2iso(v22(d)) : "";
+      if (i) p.dob = i;
+    });
+  });
+  const M = V.q.M;
+  V.r.slice(V.q.h + 1).forEach((x, i) => {
+    if (!x.some((c) => v22(c) || (c && c.d != null))) return;
+    out.rows++;
+    const g = (k) => (M[k] == null ? "" : x[M[k]]), row = V.q.h + 2 + i, hn = hn22(g("hn")), date = d22(g("date"));
+    if (!hn || !date) return out.bad.push(`แถว ${row}: ${!hn ? "ไม่มี HN" : "อ่านวันที่ไม่ได้"}`);
+    const p = at(hn), nm = v22(g("nm")), st = v22(g("st")) || "ได้ยา";
+    if (nm && p.nm && nm22(nm) !== nm22(p.nm) && !p.wn.some((w) => /^ชื่อในไฟล์/.test(w))) p.wn.push(`ชื่อในไฟล์ไม่ตรงกัน: ${p.nm} / ${nm}`);
+    if (nm && (!p.nm || /^\d+$/.test(nm22(p.nm)))) p.nm = nm;
+    const pc = pc22(v22(g("pc")));
+    if (date <= cut && date >= p.last) {
+      p.last = date; p.dx = v22(g("dx")) || p.dx; p.pc = pc || p.pc;
+      const a = n22(g("age")); if (a > 0 && a < 120) (p.age = a), (p.aged = date);
+    }
+    if (st !== "ได้ยา" && !/^นัด/.test(st)) { out.no++; out.nogive[st] = (out.nogive[st] || 0) + 1; return; }
+    if (date > cut || /^นัด/.test(st)) { out.fut++; if (!p.fut || date < p.fut) p.fut = date; return; }
+    const bs = n22(g("bsa")), wt = n22(g("wt")), c = cy22(g("cy")), D = ord22(g("dose"), pc, bs, wt), ty = v22(g("ty")).toUpperCase();
+    if (!D.o.length) p.wn.push(`${fmtBE(date)}: ไม่มีขนาดยาในไฟล์`);
+    if (D.bad.length) p.wn.push(`${fmtBE(date)}: อ่านขนาดยาไม่ได้ (${D.bad.join(", ")})`);
+    /* ANC ที่ไม่เกิน 100 คือ % neutrophil ไม่ใช่ค่าสัมบูรณ์ */
+    let anc = n22(g("anc")); if (anc != null && anc <= 100) (anc = null), out.anc++;
+    const v = { hn, pc, date, cy: c.cy, wt, ht: null, bsa: bs, crcl: null, sc: n22(g("sc")), hb: n22(g("hb")), hct: null, wbc: n22(g("wbc")), anc, plt: n22(g("plt")), ast: null, alt: null, tb: null, orders: D.o, ty: ty || (PROT[pc] || {}).g || "", st: "ได้ยา", nx: "", rx: [], sm: "none", imp: 1 };
+    if (c.cyt) v.cyt = c.cyt;
+    if (c.cd && v.ty === "OPD") v.cd = c.cd;
+    if (!c.cy) p.wn.push(`${fmtBE(date)}: ไม่ทราบ Cycle`);
+    if (S.vis.some((y) => y.hn === hn && y.date === date && y.st !== VOID20)) return void out.inDb++;
+    const j = p.V.findIndex((y) => y.date === date);
+    if (j < 0) return void p.V.push(v);
+    out.dup++;
+    const a = sig22(p.V[j]), b = sig22(v);
+    if (a.every((s) => b.includes(s))) p.V[j] = v; /* เหมือนกัน หรือแถวใหม่มียาครบกว่า */
+    else if (!b.every((s) => a.includes(s))) {
+      p.wn.push(`${fmtBE(date)}: มี 2 แถวขนาดต่างกัน (${tx22(p.V[j])} กับ ${tx22(v)}) ใช้แถวหลัง ตรวจกับใบสั่งเดิม`); p.V[j] = v;
+    }
+  });
+  P.forEach((p) => {
+    p.V.sort((a, b) => (a.date < b.date ? -1 : 1));
+    p.ex = S.pts.find((x) => x.hn === p.hn);
+    if (!p.nm) p.wn.push("ไม่มีชื่อ จะไม่นำเข้า");
+    else if (/^\d+$/.test(nm22(p.nm))) p.wn.push("ช่องชื่อเป็นตัวเลข แก้ชื่อหลังนำเข้า");
+    if (p.ex && p.nm && nm22(p.ex.nm) !== nm22(p.nm)) p.wn.push(`ชื่อไม่ตรงกับ HN นี้ในโปรแกรม (${p.ex.nm}) จะไม่นำเข้า`), (p.skip = 1);
+    if (!p.nm) p.skip = 1;
+    /* ไฟล์ไม่มีผู้ป่วยรายนี้ครั้งก่อน จึงผูกวันนัดกับ visit ล่าสุดได้เท่านั้น */
+    if (p.fut && p.V.length && !S.vis.some((y) => y.hn === p.hn && y.date >= p.V[p.V.length - 1].date)) p.V[p.V.length - 1].nx = p.fut;
+    else if (p.fut && !S.vis.some((y) => y.hn === p.hn && y.nx === p.fut)) p.wn.push(`มีนัด ${fmtBE(p.fut)} แต่ผูกกับ visit ก่อนหน้าไม่ได้ ลงนัดเอง`);
+  });
+  return out;
+}
+function card22() {
+  const R = X22.r, L = [...R.P.values()], ok = L.filter((p) => !p.skip), nv = ok.reduce((a, p) => a + p.V.length, 0), nw = ok.filter((p) => !p.ex).length, W = L.filter((p) => p.wn.length);
+  const un = [...new Set(ok.flatMap((p) => p.V.map((v) => v.pc)).filter((k) => k && !PROT[k]))];
+  const li = [
+    `อ่านได้ ${R.rows} แถว เป็นผู้ป่วย ${L.length} ราย (รวม HN ซ้ำเหลือ 1 HN ต่อ 1 ราย)`,
+    R.dup && `ตัด visit ซ้ำในไฟล์ (HN และวันที่เดียวกัน) ${R.dup} แถว`,
+    R.inDb && `ข้าม visit ที่มีในโปรแกรมแล้ว ${R.inDb} แถว`,
+    R.no && `ไม่นำเข้าแถวที่ไม่ได้ให้ยา ${R.no} แถว: ${Object.entries(R.nogive).map(([k, n]) => `${k} ${n}`).join(" · ")}`,
+    R.fut && `วันที่หลัง ${fmtBE(R.cut)} จำนวน ${R.fut} แถว เก็บเป็นวันนัด ไม่นับเป็นยาที่ให้แล้ว`,
+    R.anc && `ANC ไม่เกิน 100 จำนวน ${R.anc} ค่า น่าจะเป็น % neutrophil จึงเว้นว่างไว้`,
+    un.length && `สูตรที่ไม่ตรงกับ protocol ในโปรแกรม เก็บชื่อตามไฟล์: ${un.join(", ")}`,
+    R.bad.length && `อ่านไม่ได้ ${R.bad.length} แถว: ${R.bad.slice(0, 10).join(" · ")}`,
+    "ไฟล์ไม่มีส่วนสูงและค่าตับ และขนาดยาที่มีหลายวันถือว่าให้ครบทุกวัน · ไม่ตัดสต็อก",
+  ].filter(Boolean);
+  const last = (p) => { const v = p.V[p.V.length - 1]; return v ? `${fmtBE(v.date)} C${v.cyt ? v.cyt.replace(/^c/i, "") : v.cy || "?"}: ${tx22(v)}` : "-"; };
+  return `<div class="card" id="impc" style="border:2px solid var(--pr2)"><h2>นำเข้าประวัติการให้ยา: ${esc(R.name)}</h2><ul style="margin:0 0 10px 18px">${li.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
+<p><b class="o">พร้อมนำเข้า ${ok.length} ราย ${nv} visit</b> (ใหม่ ${nw} ราย · มีในโปรแกรมแล้ว ${ok.length - nw} ราย เติมเฉพาะช่องที่ว่าง)</p>
+${W.length ? `<details open style="margin-bottom:10px"><summary><b class="w">ต้องตรวจ ${W.length} ราย</b></summary><ul style="margin:6px 0 0 18px">${W.map((p) => `<li><b>${esc(p.hn)}</b> ${esc(p.nm)}: ${p.wn.map(esc).join(" · ")}</li>`).join("")}</ul></details>` : ""}
+<div class="tw" style="max-height:340px;overflow:auto"><table><thead><tr><th>HN</th><th>ชื่อ-สกุล</th><th>Protocol</th><th>Visit</th><th>ครั้งล่าสุด</th><th>สถานะ</th></tr></thead><tbody>${L.map((p) => `<tr><td>${esc(p.hn)}</td><td>${esc(p.nm)}</td><td>${esc(p.pc)}</td><td>${p.V.length}</td><td style="white-space:normal">${esc(last(p))}</td><td>${p.skip ? '<span class="e">ไม่นำเข้า</span>' : p.ex ? '<span class="w">มีแล้ว</span>' : '<span class="o">ใหม่</span>'}</td></tr>`).join("")}</tbody></table></div>
+<div class="r"><button class="b" id="hgo22" ${ok.length ? "" : "disabled"}>นำเข้า ${ok.length} ราย ${nv} visit</button><button class="b s" id="hx22">ยกเลิก</button><span class="m" id="hm22"></span></div></div>`;
+}
+async function save22() {
+  const L = [...X22.r.P.values()].filter((p) => !p.skip), at = Date.now(), by = V.user ? { by: V.user.name } : {};
+  let n = 0, k = 0;
+  const pts = [], vis = [];
+  L.forEach((p) => {
+    const cur = S.pts.find((x) => x.hn === p.hn), o = { ...(cur || { hn: p.hn, nm: "", sx: "", dob: "", dx: "", pc: "" }) };
+    delete o.id;
+    const add = { nm: p.nm, sx: sxOf("", p.nm), dob: p.dob, dx: p.dx, pc: p.pc };
+    Object.entries(add).forEach(([f, v]) => { if (v && !o[f]) o[f] = v; });
+    if (!o.dob && o.age == null && p.age) (o.age = p.age), (o.aged = p.aged);
+    pts.push(o); n++;
+    /* ตรวจซ้ำอีกครั้งตอนบันทึก เผื่อเครื่องอื่นเพิ่ม visit ระหว่างดูตัวอย่าง */
+    p.V.forEach((v) => { if (!S.vis.some((y) => y.hn === v.hn && y.date === v.date && y.st !== VOID20)) vis.push({ ...v, at: at + k++, ...by }); });
+  });
+  if (S.db) {
+    for (const p of pts) await savePt(p);
+    for (const v of vis) await S.db.collection("visits").add(v);
+  } else {
+    const H = new Set(pts.map((p) => p.hn));
+    S.pts = S.pts.filter((x) => !H.has(x.hn)).concat(pts);
+    S.vis = S.vis.concat(vis);
+    lsSave();
+  }
+  return { n, v: vis.length };
+}
+{
+  const _i = impFile;
+  impFile = async function (f) {
+    let R = null, wide = false;
+    try {
+      const b = await f.arrayBuffer(), z = new Uint8Array(b.slice(0, 2)).join() === "80,75", sheets = [];
+      if (z) for (let i = 0; i < 20; i++) { const r = await readXlsx(b, i); if (!r) break; sheets.push(r); }
+      else sheets.push(await readTable(f));
+      R = plan22(sheets, f.name);
+      wide = !R && sheets.some((r) => r.slice(0, 5).some((x) => x.filter((c) => /^รอบที่\s*\d+\s*วันที่/.test(v22(c))).length > 1));
+    } catch (e) {}
+    if (!R && !wide) return _i(f);
+    if (S.tab !== "pt") { S.tab = "pt"; render(); }
+    const old = $("#impc"); if (old) old.remove();
+    IM.rows = null;
+    if (wide) { $("#pm").innerHTML = '<span class="e">ไฟล์แบบรายคนนี้มีแต่วันที่กับชื่อสูตร ไม่มีขนาดยา ให้ใช้ไฟล์ที่มีประวัติทุก Visit (chemo_all_patients) แทน</span>'; return; }
+    X22.r = R;
+    $("#app").insertAdjacentHTML("afterbegin", card22());
+    $("#hx22").onclick = () => $("#impc").remove();
+    $("#hgo22").onclick = async () => {
+      $("#hgo22").disabled = true;
+      try {
+        const r = await save22();
+        X22.r = null; render();
+        $("#pm").innerHTML = `<span class="o">นำเข้าแล้ว ${r.n} ราย ${r.v} visit</span>`;
+      } catch (e) { $("#hm22").innerHTML = `<span class="e">บันทึกไม่สำเร็จ: ${esc(e.message)}</span>`; $("#hgo22").disabled = false; }
+    };
+    scrollTo(0, 0);
+  };
+}
 
 /* ===== v17 (2026-12-22): เว็บอนิเมชัน + หน้าจอแยกตาม PC / iPad / มือถือ =====
    ครอบฟังก์ชันเดิมเท่านั้น ไม่แตะสูตรคำนวณ DRUGS หรือ PROT
