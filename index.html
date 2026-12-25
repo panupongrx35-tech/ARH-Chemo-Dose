@@ -337,7 +337,7 @@ const PROT={
 /* protocol จาก V8.0 (ปี 2009) ตัดออกแล้วตามที่เภสัชกรสั่ง 22 ธ.ค. 2569 เหลือเฉพาะแบบฟอร์ม OPD/IPD ของ รพ. */
 const PV8={};
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const S={pts:[],vis:[],tab:"pt",hn:"",rows:[{d:1,m:"bsa",v:"",r:0}],bsaf:"mosteller",db:null,pcn:"",pcr:[],st:[6,14,3,35,12,10,37,5,15,27,6,19,13,16,6,2,0],mn:Array(17).fill(0),al:{wbc:3000,anc:1500,plt:75000,hb:8,ast:150,tb:3,cr:2,dev:15,uast:40,ualt:40,ualp:120,rtx:400}};
+const S={pts:[],vis:[],tab:"pt",hn:"",rows:[{d:1,m:"bsa",v:"",r:0}],bsaf:"mosteller",db:null,pcn:"",pcr:[],lt:{},st:[6,14,3,35,12,10,37,5,15,27,6,19,13,16,6,2,0],mn:Array(17).fill(0),al:{wbc:3000,anc:1500,plt:75000,hb:8,ast:150,tb:3,cr:2,dev:15,uast:40,ualt:40,ualp:120,rtx:400}};
 function padSt(){while(S.st.length<DRUGS.length)S.st.push(0);while(S.mn.length<DRUGS.length)S.mn.push(0)}
 const TABS={pt:"ผู้ป่วย",calc:"Lab และคำนวณขนาดยา",drug:"บัญชียา",st:"คลังยา",pc:"บริบาลเภสัชกรรม",rp:"รายงาน",conn:"ฐานข้อมูลและการเชื่อมต่อ"};
 const LK="chemorx_trial_v1";
@@ -347,11 +347,11 @@ function seedDemo(){if(LS.getItem(LK)!=null)return;const t=new Date(),d=new Date
  S.vis=[{hn:"DEMO-001",pc:"AC",date:f(d),cy:"1",wt:60,ht:160,bsa:B,crcl:null,sc:0.8,hb:12,wbc:6000,anc:3500,plt:250000,ast:25,alt:20,tb:0.5,orders:[o(4,60,Math.round(60*B),+(60*B/2).toFixed(1),2,"NSS 100 ml","IV free flow (vesicant)"),o(3,600,Math.round(600*B),+(600*B/20).toFixed(1),2,"NSS 100 ml","IV 30 นาที")],ty:"OPD",st:"ได้ยา",at:d.getTime()}];lsSave()}
 function lsLoad(){try{const o=JSON.parse(LS.getItem(LK)||"{}");S.pts=o.p||[];S.vis=o.v||[]}catch(e){}}
 function lsSave(){try{LS.setItem(LK,JSON.stringify({p:S.pts,v:S.vis}))}catch(e){}}
-async function init(){seedDemo();lsLoad();try{Object.assign(S.al,JSON.parse(LS.getItem("chemorx_trial_al")||"{}"))}catch(e){}try{const o=JSON.parse(LS.getItem("chemorx_trial_st")||"{}");if(o.st)S.st=o.st;if(o.mn)S.mn=o.mn}catch(e){}try{S.pcr=JSON.parse(LS.getItem("chemorx_trial_pc")||"[]")}catch(e){}try{S.dov=JSON.parse(LS.getItem("chemorx_trial_drug")||"{}");applyDrugOv(S.dov)}catch(e){}padSt();render();let db=null;
+async function init(){seedDemo();lsLoad();try{Object.assign(S.al,JSON.parse(LS.getItem("chemorx_trial_al")||"{}"))}catch(e){}try{const o=JSON.parse(LS.getItem("chemorx_trial_st")||"{}");stIn24(o)}catch(e){}try{S.pcr=JSON.parse(LS.getItem("chemorx_trial_pc")||"[]")}catch(e){}try{S.dov=JSON.parse(LS.getItem("chemorx_trial_drug")||"{}");applyDrugOv(S.dov)}catch(e){}padSt();render();let db=null;
  S.db=db;$("#st").textContent="○ เก็บข้อมูลในเครื่องนี้";
  if(db){db.collection("patients").onSnapshot(s=>{S.pts=s.docs.map(d=>({id:d.id,...d.data()}));snap20()},()=>{});
   db.collection("settings").doc("alerts").onSnapshot(s=>{const d=s.data();if(d){Object.assign(S.al,d);uw()}},()=>{});
-  db.collection("settings").doc("stock").onSnapshot(s=>{const o=s.data();if(o){if(o.st)S.st=o.st;if(o.mn)S.mn=o.mn;padSt();if(S.tab==="st")render()}},()=>{});
+  db.collection("settings").doc("stock").onSnapshot(s=>{const o=s.data();if(o){stIn24(o);padSt();if(S.tab==="st")render()}},()=>{});
    db.collection("settings").doc("drugs").onSnapshot(s=>{const o=s.data();if(o&&o.ov){S.dov=o.ov;applyDrugOv(o.ov);if(S.tab==="drug"||S.tab==="calc")snap20()}},()=>{});
   db.collection("pcare").onSnapshot(s=>{S.pcr=s.docs.map(d=>({id:d.id,...d.data()}));if(S.tab==="pc")render()},()=>{});
   db.collection("visits").onSnapshot(s=>{S.vis=s.docs.map(d=>({id:d.id,...d.data()}));snap20()},()=>{})}}
@@ -498,7 +498,7 @@ function bRp(){const go=()=>{const{V,D,P,I,RS,AE}=rpd(),ent=Object.entries,tb=(h
  go();$("#rf").oninput=$("#rt").oninput=go;
  $("#re1").onclick=()=>{const{D}=rpd();dl("drug-usage.csv",[["ยา","ครั้งที่เตรียม (นับทุกวัน)","รวม","หน่วย","รวม vial"],...Object.entries(D).map(([n,d])=>[n,d.c,d.mg,UNI([n]),d.vi])])};
  $("#re2").onclick=()=>{const f=$("#rf").value,t=$("#rt").value;dl("intervention.csv",[["HN","วันที่","DTP","แจ้งแก่","รายละเอียด","การตอบรับ"],...S.pcr.filter(x=>x.ty==="dtp"&&x.date>=f&&x.date<=t).map(x=>[x.hn,x.date,((x.f||{})["หมวดปัญหา (DTP)"]||(x.f||{})["DTP (TblDTPCat)"]),(x.f||{})["Intervention"]+" → "+(x.f||{})["แจ้งแก่ (Intervention to)"],(x.f||{})["รายละเอียดปัญหา/intervention"],(x.f||{})["การตอบรับ (Response)"]])])}}
-async function saveSt(){const o={st:S.st,mn:S.mn};try{LS.setItem("chemorx_trial_st",JSON.stringify(o))}catch(e){}if(S.db)try{await S.db.collection("settings").doc("stock").set(o)}catch(e){}}
+async function saveSt(){sync24();const o={st:S.st,mn:S.mn,lt:S.lt};try{LS.setItem("chemorx_trial_st",JSON.stringify(o))}catch(e){}if(S.db)try{await S.db.collection("settings").doc("stock").set(o)}catch(e){}}
 function vSt(){const lo=i=>S.mn[i]>0&&S.st[i]<=S.mn[i],low=DRUGS.map((d,i)=>lo(i)?i:-1).filter(i=>i>=0);
 return`<div class="card"><h2>คลังยาห้องผลิต</h2>${low.length?`<p class="e">ถึงจุดเบิก/สั่งซื้อ: ${low.map(i=>esc(DRUGS[i][0]+" "+DRUGS[i][1])).join(", ")}</p>`:""}<div class="tw"><table><thead><tr><th>ยา</th><th>คงเหลือ (vial/เม็ด)</th><th>จุดเตือน (min)</th><th>สถานะ</th></tr></thead><tbody>${DRUGS.map((d,i)=>`<tr><td>${esc(d[0])} ${d[1]?d[1]+" mg":""}</td><td><input style="width:80px" type="number" data-k="st" data-i="${i}" value="${esc(S.st[i])}"></td><td><input style="width:80px" type="number" data-k="mn" data-i="${i}" value="${esc(S.mn[i])}"></td><td>${lo(i)?'<span class="e">ต่ำ</span>':'<span class="o">ปกติ</span>'}</td></tr>`).join("")}</tbody></table></div><div class="r"><button class="b" id="ss">บันทึกคลัง</button></div><p class="m">ยอดเริ่มต้นจากรายการคงเหลือของห้องผลิตยา ปรับให้ตรงของจริงก่อนใช้ · ระบบตัดสต็อกอัตโนมัติเมื่อบันทึก Visit (ปัดขึ้นเป็น vial)</p></div>`}
 function bSt(){$("#ss").onclick=async()=>{document.querySelectorAll("[data-k]").forEach(e=>{const v=parseFloat(e.value);S[e.dataset.k][e.dataset.i]=isNaN(v)?0:v});await saveSt();render()}}
@@ -3644,8 +3644,7 @@ function clOnPt(cs, fc) {
 const KV_APPLY = {
   chemorx_trial_st: (s) => {
     const o = JSON.parse(s || "{}");
-    if (o.st) S.st = o.st;
-    if (o.mn) S.mn = o.mn;
+    stIn24(o);
     padSt();
   },
   chemorx_trial_pc: (s) => (S.pcr = JSON.parse(s || "[]")),
@@ -4273,6 +4272,76 @@ async function putVu24(k,L,t){const u={...S.vu,[k]:L};setVu24({u});await v13Set(
  const _b=bDrug;bDrug=function(){_b.apply(this,arguments);const b=$("#vus24");if(!b)return;
   b.onclick=async()=>{if(b.disabled)return;const i=$("#vud24").value,d=DRUGS[i],e=$("#vuf24"),f=e.value;if(!i)return void($("#vum24").innerHTML='<span class="e">เลือกยาและขนาดก่อน</span>');if(e.validity&&e.validity.badInput)return void($("#vum24").innerHTML='<span class="e">วันที่ไม่ครบ</span>');b.disabled=true;const k=gk(d[0]);await putVu24(k,[...(S.vu[k]||[]).filter(x=>x.f!==f),{f,mg:+d[1]}],`${d[0]} ${d[1]} mg ${f?"ตั้งแต่ "+fmtBE(f):"ตั้งแต่เริ่มบันทึก"}`)};
   document.querySelectorAll("#vu24 [data-vx24]").forEach(x=>x.onclick=async()=>{const[k,f]=x.dataset.vx24.split("|");await putVu24(k,(S.vu[k]||[]).filter(y=>y.f!==f),"ลบแล้ว")})}}
+
+/* ===== v24 (2026-12-25): Lot และวันหมดอายุในคลังยา · นำเข้าจากตารางเช็กสต๊อก · ตัดจาก Lot ที่หมดอายุก่อน =====
+   S.lt[ลำดับยา] = [{l:Lot, e:วันหมดอายุ ค.ศ. (ISO), q:จำนวน, b:ชื่อการค้า}] เก็บรวมกับยอดคลัง (chemorx_trial_st)
+   ยอดคลัง S.st ยังเป็นยอดหลัก ทุกครั้งที่บันทึก sync24 จะปรับผลรวมของ Lot ให้เท่ายอดคลัง */
+const LQ24=n=>+(+n||0).toFixed(4),LX24=x=>!!x.e&&x.e<todayIso(),LD24=x=>x.e?dDiff(x.e,todayIso()):null;
+/* ลำดับหยิบ: หมดอายุก่อนใช้ก่อน · ไม่ระบุวันหมดอายุไว้หลัง · ที่หมดอายุแล้วไว้ท้ายสุด */
+const LO24=L=>[...L].sort((a,b)=>LX24(a)-LX24(b)||(a.e||"9999").localeCompare(b.e||"9999"));
+function sync24(){const h=S.lh24,man=S.lm24;S.lh24=S.lm24=null;const T={};Object.entries(S.lt||{}).forEach(([i,L0])=>{if(!Array.isArray(L0)||!L0.length)return;let L=L0.map(x=>({...x,q:LQ24(x.q)}));const d=LQ24((+S.st[i]||0)-L.reduce((n,x)=>n+x.q,0));let last=L[0];
+  if(d<0){let k=-d;const O=LO24(L),p=h&&h.di===+i?O.findIndex(x=>x.l===h.l&&x.q>0):-1;if(p>0)O.unshift(...O.splice(p,1));for(const x of O){const t=Math.min(x.q,k);if(t>0){x.q=LQ24(x.q-t);k=LQ24(k-t);last=x}if(k<=0)break}}
+  else if(d>0){let y=L.length===1&&!man?L[0]:L.find(x=>!x.l&&!x.e);if(!y)L.push(y={l:"",e:"",q:0,b:""});y.q=LQ24(y.q+d)}
+  /* Lot ที่หมดแล้วตัดออก แต่เก็บ Lot สุดท้ายไว้เผื่อคืนยาเข้าสต็อก */
+  const Z=L.filter(x=>x.q>0);T[i]=Z.length?Z:[last]});S.lt=T}
+function stIn24(o){if(o.st)S.st=o.st;if(o.mn)S.mn=o.mn;if(o.lt)S.lt=o.lt;S.lh24=S.lm24=null;sync24()}
+const lots24=i=>LO24((S.lt[i]||[]).filter(x=>x.q>0)),MY24=e=>e?`${e.slice(5,7)}/${e.slice(0,4)}`:"";
+function tag24(x){const d=LD24(x);return d==null?'<span class="w">ไม่มีวันหมดอายุ</span>':d<0?'<span class="e">หมดอายุแล้ว แยกออกจากชั้นยา</span>':d<=90?`<span class="w">เหลือ ${d} วัน</span>`:d<=180?`<span class="m">เหลือ ${d} วัน</span>`:""}
+/* ช่องที่บันทึกไปแล้วด้วยทางอื่น: ไม่ให้ค่าที่พิมพ์ค้างไว้ (v26) กลับมาทับ */
+const fg24=e=>{if(e&&typeof key26==="function"&&VW26)VW26.tch.delete(key26(e))},stq24=i=>$(`#app [data-k="st"][data-i="${i}"]`);
+const nm24=i=>`${DRUGS[i][0]} ${DRUGS[i][1]||""}`.trim();
+
+/* ---------- หน้าคลังยา ---------- */
+{const _v=vSt;vSt=function(){const A=[];DRUGS.forEach((d,i)=>lots24(i).forEach(x=>{const k=LD24(x);if(k!=null&&k<=90)A.push({i,x,k})}));A.sort((a,b)=>a.k-b.k);const f=(L,c,t)=>L.length?`<p class="${c}">${t}: ${L.map(({i,x,k})=>`${esc(nm24(i))} ${UNI(DRUGS[i])} Lot ${esc(x.l||"-")} จำนวน ${x.q} ${k<0?"":`เหลือ ${k} วัน `}(${MY24(x.e)})`).join(" · ")}</p>`:"";
+  return prev24()+_v().replace("</h2>",`</h2><div class="r"><label class="b s" for="lf24">นำเข้ายอดและ Lot จากตารางเช็กสต๊อก<input id="lf24" type="file" accept=".xlsx,.csv" hidden></label><span class="m" id="lm24">${S.l24m||"ดาวน์โหลดตารางเป็น .xlsx แล้วเลือกไฟล์ จะมีตารางให้ตรวจก่อนบันทึก"}</span></div>${f(A.filter(a=>a.k<0),"e","หมดอายุแล้ว")}${f(A.filter(a=>a.k>=0),"w","ใกล้หมดอายุ")}`).replace("<th>สถานะ</th>","<th>Lot · วันหมดอายุ (ค.ศ.)</th><th>สถานะ</th>")};
+ const _b=bSt;bSt=function(){S.l24m="";_b.apply(this,arguments);
+  document.querySelectorAll('#app [data-k="st"]').forEach(q=>{const i=+q.dataset.i,td=document.createElement("td");td.className="lt24";td.innerHTML=lots24(i).map(x=>`<div>${x.l?`Lot <b>${esc(x.l)}</b>`:'<span class="w">ไม่ระบุ Lot</span>'}${x.e?` · ${MY24(x.e)}`:""} · ${x.q} ${x.l||x.e?tag24(x):""}</div>`).join("")+`<button class="b s" type="button" data-le24="${i}">${lots24(i).length?"แก้ Lot":"+ Lot"}</button>`;const tr=q.closest("tr");tr.insertBefore(td,tr.lastElementChild)});
+  const ss=$("#ss"),o=ss.onclick;ss.onclick=function(){S.lm24=1;return o.apply(this,arguments)};
+  $("#app").onclick=e=>{const i=e.target.dataset&&e.target.dataset.le24;if(i!=null)edit24(+i)};
+  $("#lf24").onchange=e=>{const f=e.target.files[0];if(f)read24(f)};bPrev24()}}
+function edit24(i){const m=$("#vsModal"),b=$("#vsModalBody"),R=lots24(i).map(x=>({...x}));if(!R.length)R.push({l:"",e:"",q:+S.st[i]||0,b:""});
+ const sum=()=>{$("#lt24").textContent=LQ24(R.reduce((n,x)=>n+(+x.q||0),0))},
+ draw=()=>{b.innerHTML=`<h2 style="margin:0 0 6px">Lot ของ ${esc(nm24(i))} ${UNI(DRUGS[i])}</h2><p class="m" style="margin:0 0 8px">วันหมดอายุเป็นปี ค.ศ. ตามกล่อง ถ้ากล่องบอกแค่เดือน ให้ใส่วันสุดท้ายของเดือน</p>${R.map((x,k)=>`<div class="lr24" data-r24="${k}"><div><label>Lot</label><input data-f="l" value="${esc(x.l)}"></div><div><label>วันหมดอายุ</label><input data-f="e" type="date" value="${esc(x.e)}"></div><div><label>จำนวน</label><input data-f="q" type="number" min="0" step="1" value="${esc(x.q)}"></div><button class="b s" type="button" data-d24="${k}" aria-label="ลบ Lot นี้">✕</button></div>`).join("")}<p>รวม <b id="lt24"></b> ${isOral14(DRUGS[i])?"เม็ด":"vial"} · ยอดในคลังจะเป็นเลขนี้</p><div class="r"><button class="b" id="ls24">บันทึก</button><button class="b s" type="button" id="la24">+ เพิ่ม Lot</button><button class="b s" type="button" id="lc24">ปิด</button><span class="e" id="le24"></span></div>`;sum();
+  b.querySelectorAll("[data-r24]").forEach(r=>r.oninput=e=>{const f=e.target.dataset.f;R[r.dataset.r24][f]=f==="q"?e.target.value:e.target.value.trim();sum()});
+  b.querySelectorAll("[data-d24]").forEach(t=>t.onclick=()=>{R.splice(+t.dataset.d24,1);draw()});
+  $("#la24").onclick=()=>{R.push({l:"",e:"",q:"",b:""});draw()};$("#lc24").onclick=()=>m.classList.remove("open");
+  $("#ls24").onclick=async()=>{const L=R.filter(x=>x.l||x.e||+x.q>0),E=t=>$("#le24").textContent=t;if(L.some(x=>!(+x.q>=0)||x.q===""))return E("กรอกจำนวนของทุก Lot");if(L.some(x=>x.l&&!x.e))return E("กรอกวันหมดอายุของทุก Lot");if(new Set(L.map(x=>x.l)).size<L.length)return E("มี Lot ซ้ำ");
+   S.lt={...S.lt,[i]:L.map(x=>({...x,q:LQ24(x.q)}))};if(!L.length)delete S.lt[i];S.st[i]=LQ24(L.reduce((n,x)=>n+ +x.q,0));fg24(stq24(i));await saveSt();m.classList.remove("open");render()}};
+ draw();m.classList.add("open")}
+
+/* ---------- นำเข้าจากตารางเช็กสต๊อก (แผ่น "นับยา") ---------- */
+const LT24={R:null,name:"",ok:false,cnt:"",nc:[]};
+const LH24=[["n",/รายการยา|ชื่อยา|^ยา$/],["q",/คงเหลือ|จำนวน/],["l",/^lot|ล็อต/i],["e",/หมดอายุ|^exp/i],["b",/ชื่อการค้า|ยี่ห้อ/],["c",/วันที่นับ/]];
+/* วันหมดอายุ: ช่องวันที่ของ Excel, วว/ดด/ปปปป (พ.ศ. หรือ ค.ศ.), ปปปป-ดด-วว หรือ ดด/ปปปป (ใช้วันสุดท้ายของเดือน) · ว่าง = "" · อ่านไม่ได้ = null */
+function exp24(v){if(v==null||v==="")return"";if(v.d==null&&/^\d{5}(\.\d+)?$/.test(String(v).trim()))v={d:+v};if(v.d!=null)return v.d>20000&&v.d<100000?new Date(Math.round((v.d-25569)*864e5)).toISOString().slice(0,10):null;const t=String(v).trim();let m,y,o,d;if(!t)return"";
+ if((m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(t)))[y,o,d]=[+m[1],+m[2],+m[3]];else if((m=/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/.exec(t)))[y,o,d]=[+m[3],+m[2],+m[1]];else if((m=/^(\d{1,2})[\/.-](\d{4})$/.exec(t)))[y,o,d]=[+m[2],+m[1],0];else return null;
+ if(y>2400)y-=543;if(o<1||o>12||y<2000||y>2100)return null;const end=new Date(Date.UTC(y,o,0)).getUTCDate();if(d===0)d=end;return d<1||d>end?null:`${y}-${pad2(o)}-${pad2(d)}`}
+const lot24=v=>{const t=String(v).trim().replace(/\.0$/,"");return/^\d\.\d+E\d{1,2}$/i.test(t)?String(+t):t};
+const key24=s=>String(s||"").toLowerCase().replace(/\s*(mg|units?|iu)\s*$/,"").replace(/\s+/g," ").trim();
+async function read24(f){const E=t=>{LT24.R=null;S.l24m=`<span class="e">${esc(t)}</span>`;render()};try{const T=await readTable(f);let C=null,h=T.slice(0,12).findIndex(r=>{const H=(r||[]).map(x=>String(x&&x.d!=null?"":x??"").trim()),c={};LH24.forEach(([k,re])=>{const i=H.findIndex(t=>t.length<40&&re.test(t));if(i>=0)c[k]=i});if(c.n==null||c.q==null||c.l==null||c.e==null)return false;C=c;return true});
+  if(h<0)return E("ไม่พบหัวตาราง ต้องมี รายการยา จำนวนคงเหลือ Lot และวันหมดอายุ (ใช้แผ่น นับยา)");
+  const M=new Map(DRUGS.map((d,i)=>[key24(nm24(i)),i])),nc=[],cs=[];
+  const R=T.slice(h+1).map(r=>{const g=k=>C[k]==null?"":r[C[k]]??"",n=String(g("n")).trim();if(!n)return null;const q0=String(g("q")).replace(/,/g,"").trim();if(q0===""){nc.push(n);return null}
+   const q=+q0,e0=g("e"),e=exp24(e0),c=exp24(g("c")),x={n,i:M.has(key24(n))?M.get(key24(n)):-1,q,l:lot24(g("l")),e:e||"",b:String(g("b")).trim(),bad:""};if(c)cs.push(c);
+   x.bad=x.i<0?"ไม่พบในบัญชียา":!(q>=0&&Number.isInteger(q))?"จำนวนไม่ถูกต้อง":e===null?"วันหมดอายุอ่านไม่ได้":q>0&&LX24(x)?"หมดอายุแล้ว":"";return x}).filter(Boolean);
+  if(!R.length)return E("ไม่มีแถวที่กรอกจำนวน");S.l24m="";fg24($("#lk24"));Object.assign(LT24,{R,name:f.name,ok:false,cnt:cs.sort()[0]||"",nc});render();const el=$("#lp24");if(el)el.scrollIntoView({block:"start"})}catch(e){E(e.message||"อ่านไฟล์ไม่ได้")}}
+/* รวมแถวที่ใช้ได้ต่อยา · ยาที่มีแถวอ่านไม่ได้ (จำนวนหรือวันผิด) ไม่นำเข้าทั้งยา กันยอดขาด */
+function plan24(){const G=new Map();LT24.R.forEach(x=>{if(x.i<0)return;const g=G.get(x.i)||{i:x.i,L:[],q:0,err:false};if(x.bad&&x.bad!=="หมดอายุแล้ว")g.err=true;else if(!x.bad&&x.q>0){const y=g.L.find(z=>z.l===x.l&&z.e===x.e);if(y)y.q+=x.q;else g.L.push({l:x.l,e:x.e,q:x.q,b:x.b});g.q+=x.q}G.set(x.i,g)});return G}
+function prev24(){const R=LT24.R;if(!R)return"";const G=plan24(),ok=[...G.values()].filter(g=>!g.err),af=LT24.cnt?S.vis.filter(v=>v.date>LT24.cnt&&given(v)&&(v.orders||[]).some(o=>o.di!=null&&(o.dose||o.vials))).length:0,seen=new Set();
+ return`<div class="card" id="lp24" style="border:2px solid var(--pr2);scroll-margin-top:84px"><h2>ตรวจก่อนนำเข้า: ${esc(LT24.name)}</h2><p>${LT24.cnt?`นับเมื่อ ${fmtBE(LT24.cnt)} · `:""}ยอดของ ${ok.length} รายการจะแทนยอดในแอป เทียบ Lot และวันหมดอายุกับกล่องจริงทีละแถว</p>
+ ${af?`<p class="w">หลังวันที่นับ แอปบันทึกการให้ยาแล้ว ${af} ครั้ง ยอดในไฟล์ยังไม่ได้หักยาส่วนนี้ ควรแก้ยอดในตารางก่อนนำเข้า</p>`:""}
+ <div class="tw"><table><thead><tr><th>ยา</th><th>ยอดในแอป</th><th>Lot</th><th>หมดอายุ (ค.ศ.)</th><th>จำนวน</th><th>ชื่อการค้า</th><th>สถานะ</th></tr></thead><tbody>${R.map(x=>{const g=G.get(x.i),f=g&&!seen.has(x.i);if(g)seen.add(x.i);return`<tr${x.bad?' style="opacity:.75"':""}><td>${f||!g?`<b>${esc(x.n)}</b>`:`<span class="m">${esc(x.n)}</span>`}</td><td>${f?(g.err?"ไม่เปลี่ยน":(+S.st[x.i]||0)===g.q?`${g.q} เท่าเดิม`:`${+S.st[x.i]||0} → <b>${g.q}</b>`):""}</td><td>${esc(x.l||"-")}</td><td>${x.e?MY24(x.e):"-"}</td><td>${esc(x.q)}</td><td>${esc(x.b)}</td><td>${x.bad?`<span class="e">${x.bad} ไม่นำเข้า</span>`:x.q>0?(x.l?tag24(x):'<span class="w">ไม่มี Lot</span>'):""}</td></tr>`}).join("")}</tbody></table></div>
+ ${LT24.nc.length?`<p class="m">ยังไม่ได้นับ ใช้ยอดเดิมในแอป: ${esc(LT24.nc.join(", "))}</p>`:""}
+ <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="lk24" style="width:auto" ${LT24.ok?"checked":""}>เทียบจำนวน Lot และวันหมดอายุกับของจริงแล้ว</label><div class="r"><button class="b" id="lg24" ${LT24.ok&&ok.length?"":"disabled"}>นำเข้า ${ok.length} รายการ</button><button class="b s" id="lx24">ยกเลิก</button></div></div>`}
+function bPrev24(){if(!LT24.R)return;$("#lk24").onchange=e=>{LT24.ok=e.target.checked;$("#lg24").disabled=!LT24.ok};$("#lx24").onclick=()=>{LT24.R=null;render()};
+ $("#lg24").onclick=async()=>{const b=$("#lg24");if(b.disabled)return;b.disabled=true;let n=0;const T={...S.lt};plan24().forEach(g=>{if(g.err)return;S.st[g.i]=g.q;fg24(stq24(g.i));if(g.L.length)T[g.i]=g.L;else delete T[g.i];n++});S.lt=T;LT24.R=null;await saveSt();S.l24m=`<span class="o">นำเข้าแล้ว ${n} รายการ ✓</span>`;render()}}
+
+/* ---------- Vial Sharing: เติม Lot ที่หมดอายุก่อนให้ และตัดจาก Lot ที่เลือก ---------- */
+{const _b=bVshare;bVshare=function(){_b.apply(this,arguments);const s=$("#vsDrug"),l=$("#vsLot"),x=$("#vsExp"),o=$("#vsOpenBtn");if(!s||!l||!x||!o)return;const dl=document.createElement("datalist"),d0=x.value;dl.id="vl24";l.setAttribute("list","vl24");l.after(dl);
+  const ok=()=>lots24(+s.value).filter(z=>z.l&&!LX24(z)),fill=()=>{const L=ok();dl.innerHTML=L.map(z=>`<option value="${esc(z.l)}">${MY24(z.e)} · ${z.q}</option>`).join("");l.value=L[0]?L[0].l:"";x.value=L[0]&&L[0].e?L[0].e:d0};
+  s.addEventListener("change",fill);l.addEventListener("change",()=>{const z=ok().find(z=>z.l===l.value.trim());if(z&&z.e)x.value=z.e});fill();
+  const c=o.onclick;o.onclick=function(){S.lh24={di:+s.value,l:l.value.trim()};return c.apply(this,arguments)}}}
+{const e=document.createElement("style");e.textContent=`.lt24{white-space:normal;min-width:250px;font-size:14px}.lt24 .b{margin-top:4px;padding:4px 12px;font-size:13px}.lr24{display:grid;grid-template-columns:1fr 1fr 90px auto;gap:8px;align-items:end;margin-bottom:8px}@media(max-width:560px){.lr24{grid-template-columns:1fr 1fr;border-bottom:1px solid var(--bd);padding-bottom:8px}}`;document.head.appendChild(e)}
 
 /* ---------- อ่านข้อความจาก Word (.docx) และ PDF โดยไม่ใช้ไลบรารีภายนอก ---------- */
 async function docx18(buf){const z=await unzip(buf);if(!z["word/document.xml"])throw Error("ไฟล์นี้ไม่ใช่ Word .docx");
