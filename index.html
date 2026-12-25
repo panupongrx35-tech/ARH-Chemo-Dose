@@ -504,11 +504,11 @@ function bPc(){const pt=()=>$("#pct").value;
  $("#app").onclick=async e=>{const id=e.target.dataset.c;if(id==null)return;if(S.db)await S.db.collection("pcare").doc(id).update({act:false});else{const x=S.pcr.find(y=>y.id===id);if(x)x.act=false;lsPc();render()}}}
 function vRp(){const t=todayIso();return`<div class="card"><h2>รายงานการใช้ยาตามช่วงเวลา</h2><div class="g" style="max-width:420px"><div><label>ตั้งแต่</label><input id="rf" type="date" value="${t.slice(0,8)}01"></div><div><label>ถึง</label><input id="rt" type="date" value="${t}"></div></div><div class="r"><button class="b s" id="re1">ส่งออกสรุปยา CSV</button><button class="b s" id="re2">ส่งออก Intervention CSV</button><span class="m" id="cm"></span></div><p class="m">ไฟล์ Intervention มี HN ผู้ป่วย ควรเก็บในที่ที่ รพ. อนุญาต</p></div><div id="rpo"></div>`}
 function rpd(){const f=$("#rf").value,t=$("#rt").value,V=S.vis.filter(v=>v.date>=f&&v.date<=t&&(!v.st||v.st==="ได้ยา")),D={},P={},I={},RS={};
- V.forEach(v=>{P[v.pc||"-"]=(P[v.pc||"-"]||0)+1;(v.orders||[]).forEach(o=>{const d=D[o.n]=D[o.n]||{c:0,mg:0,vi:0};d.c+=oct19(o);d.mg=r19(d.mg+omg19(o));d.vi+=ovi19(o)})});
+ V.forEach(v=>{P[v.pc||"-"]=(P[v.pc||"-"]||0)+1;(v.orders||[]).forEach(o=>{const x=ord34(v,o),d=D[x.n]=D[x.n]||{c:0,mg:0,vi:0};d.c+=oct19(o);d.mg=r19(d.mg+omg19(o));d.vi+=x.oral?ovi19(o):x.vi})});
  S.pcr.filter(x=>x.ty==="dtp"&&x.date>=f&&x.date<=t).forEach(x=>{const m=/^(\d\.\d)/.exec(((x.f||{})["หมวดปัญหา (DTP)"]||(x.f||{})["DTP (TblDTPCat)"])||""),k=m?(DSUB[m[1]]?m[1]+" "+DSUB[m[1]].replace(/^\d\.\d\s*/,""):m[1]):"-",r=(x.f||{})["การตอบรับ (Response)"]||"-";I[k]=(I[k]||0)+1;RS[r]=(RS[r]||0)+1});
  const AE={};S.pcr.filter(x=>x.ty==="se"&&x.date>=f&&x.date<=t).forEach(x=>{const k=((x.f||{})["ผลข้างเคียง"]||"-")+" "+((x.f||{})["เกรด"]||"");AE[k]=(AE[k]||0)+1});return{V,D,P,I,RS,AE}}
 function bRp(){const go=()=>{const{V,D,P,I,RS,AE}=rpd(),ent=Object.entries,tb=(h,o)=>`<div class="tw"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${o||'<tr><td class="m">ไม่มีข้อมูล</td></tr>'}</tbody></table></div>`,r2=([k,n])=>`<tr><td>${esc(k)}</td><td>${n}</td></tr>`;
-  $("#rpo").innerHTML=`<div class="card"><h2>สรุป</h2><div class="r"><div class="k">Visit<b>${V.length}</b></div><div class="k">ผู้ป่วย (คน)<b>${new Set(V.map(v=>v.hn)).size}</b></div></div></div><div class="card"><h2>การใช้ยาแยกรายการ</h2>${tb(["ยา","ครั้งที่เตรียม (นับทุกวัน)","รวม","รวม vial"],ent(D).sort().map(([n,d])=>`<tr><td>${esc(n)}</td><td>${d.c}</td><td>${d.mg} ${UNI([n])}</td><td>${d.vi}</td></tr>`).join(""))}</div><div class="card"><h2>แยกตาม Protocol</h2>${tb(["Protocol","Visit"],ent(P).map(r2).join(""))}</div><div class="card"><h2>Intervention / DTP</h2>${tb(["ปัญหา","จำนวน"],ent(I).map(r2).join(""))}${tb(["การตอบรับ","จำนวน"],ent(RS).map(r2).join(""))}</div><div class="card"><h2>ผลข้างเคียงที่บันทึก</h2>${tb(["ผลข้างเคียง / เกรด","จำนวน"],ent(AE).map(r2).join(""))}</div>`};
+  $("#rpo").innerHTML=`<div class="card"><h2>สรุป</h2><div class="r"><div class="k">Visit<b>${V.length}</b></div><div class="k">ผู้ป่วย (คน)<b>${new Set(V.map(v=>v.hn)).size}</b></div></div></div><div class="card"><h2>การใช้ยาแยกรายการ</h2>${tb(["ยา","ครั้งที่เตรียม (นับทุกวัน)","รวม","รวม vial"],ent(D).sort().map(([n,d])=>`<tr><td>${esc(n)}</td><td>${d.c}</td><td>${d.mg} ${UNI([n])}</td><td>${d.vi}</td></tr>`).join(""))}${V.some(v=>vis34(v).est||vis34(v).miss.length)?`<p class="m">vial ของ visit ที่นำเข้าเป็นค่าประมาณ (ขนาดต่อวัน ÷ ขนาดขวด ปัดขึ้น × จำนวนวัน)${(n=>n?` · คิดไม่ได้หรือไม่ครบ ${n} visit ดูรายการในหน้าภาพรวม`:"")(V.filter(v=>vis34(v).miss.length).length)}</p>`:""}</div><div class="card"><h2>แยกตาม Protocol</h2>${tb(["Protocol","Visit"],ent(P).map(r2).join(""))}</div><div class="card"><h2>Intervention / DTP</h2>${tb(["ปัญหา","จำนวน"],ent(I).map(r2).join(""))}${tb(["การตอบรับ","จำนวน"],ent(RS).map(r2).join(""))}</div><div class="card"><h2>ผลข้างเคียงที่บันทึก</h2>${tb(["ผลข้างเคียง / เกรด","จำนวน"],ent(AE).map(r2).join(""))}</div>`};
  go();$("#rf").oninput=$("#rt").oninput=go;
  $("#re1").onclick=()=>{const{D}=rpd();dl("drug-usage.csv",[["ยา","ครั้งที่เตรียม (นับทุกวัน)","รวม","หน่วย","รวม vial"],...Object.entries(D).map(([n,d])=>[n,d.c,d.mg,UNI([n]),d.vi])])};
  $("#re2").onclick=()=>{const f=$("#rf").value,t=$("#rt").value;dl("intervention.csv",[["HN","วันที่","DTP","แจ้งแก่","รายละเอียด","การตอบรับ"],...S.pcr.filter(x=>x.ty==="dtp"&&x.date>=f&&x.date<=t).map(x=>[x.hn,x.date,((x.f||{})["หมวดปัญหา (DTP)"]||(x.f||{})["DTP (TblDTPCat)"]),(x.f||{})["Intervention"]+" → "+(x.f||{})["แจ้งแก่ (Intervention to)"],(x.f||{})["รายละเอียดปัญหา/intervention"],(x.f||{})["การตอบรับ (Response)"]])])}}
@@ -3267,6 +3267,8 @@ function clApi() {
       return b.commit();
     },
     listen: (c, cb, er) => db.collection(c).onSnapshot((s) => cb(ch(s), s.metadata.fromCache), er),
+    /* แจ้งว่าข้อมูลในเครื่องตรงกับคลาวด์หรือยัง (คำค้นเดียวกับ listen จึงไม่อ่านเพิ่ม) */
+    synced: (c, cb) => db.collection(c).onSnapshot({ includeMetadataChanges: true }, (s) => cb(!s.metadata.fromCache), () => cb(false)),
     listenDoc: (p, cb, er) => ref(p).onSnapshot((s) => cb(s.exists ? s.data() : null), er),
     flushed: () => db.waitForPendingWrites(),
   };
@@ -5475,7 +5477,7 @@ addEventListener("scroll",hideTip17,{passive:true});
 const SC17=`<svg class="scene" viewBox="0 0 420 260" aria-hidden="true"><defs><linearGradient id="gL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f472b6"/><stop offset="1" stop-color="#db2777"/></linearGradient><linearGradient id="gC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/></linearGradient><clipPath id="cI"><rect x="38" y="48" width="344" height="170"/></clipPath><clipPath id="cG"><rect x="38" y="48" width="344" height="86"/></clipPath><clipPath id="cS"><rect x="211" y="161" width="78" height="26" rx="3"/></clipPath></defs><ellipse cx="210" cy="250" rx="196" ry="7" fill="#000" opacity=".18"/><rect x="28" y="8" width="364" height="238" rx="18" fill="#2f1640" opacity=".55"/><rect x="38" y="48" width="344" height="170" fill="url(#gC)"/><g clip-path="url(#cI)"><g class="air" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="16 22" opacity=".45"><path d="M64 40v180M104 40v180M144 40v180M276 40v180M316 40v180M356 40v180"/></g><g class="ph"><path d="M136 226c0-62 10-98 48-106h52c38 8 48 44 48 106z" fill="#cbb4e3"/><path d="M194 112h32v12q-16 12-32 0z" fill="#e9bfa3"/><path d="M190 121q20 18 40 0" fill="none" stroke="#a88bc7" stroke-width="4" stroke-linecap="round"/><path d="M180 78h60v14c0 20-13 32-30 32s-30-12-30-32z" fill="#f3cdb4"/><path d="M181 97q29-11 58 0c-1 18-13 28-29 28s-28-10-29-28z" fill="#fff"/><path d="M189 106q21-6 42 0M192 114q18-5 36 0" fill="none" stroke="#d6c6e6" stroke-width="2" stroke-linecap="round"/><path d="M174 80c-5-30 12-46 36-46s41 16 36 46q-36-11-72 0z" fill="#e6d6f5"/><path d="M174 80q36-12 72 0" fill="none" stroke="#a88bc7" stroke-width="4" stroke-linecap="round"/><rect x="182" y="80" width="56" height="17" rx="8" fill="#fff" opacity=".75"/><rect x="182" y="80" width="56" height="17" rx="8" fill="none" stroke="#7e22ce" stroke-width="2.5"/><g class="eye" fill="#3b1d4a"><circle cx="198" cy="89" r="3.400"/><circle cx="222" cy="89" r="3.400"/></g></g><g clip-path="url(#cG)"><path d="M70 134l56-86h34l-56 86zM296 134l56-86h14l-56 86z" fill="#fff" opacity=".14"/></g></g><rect x="38" y="130" width="344" height="5" rx="2.5" fill="#fff" opacity=".8"/><path d="M28 48V26A18 18 0 0 1 46 8h328a18 18 0 0 1 18 18v22z" fill="#fff"/><rect x="120" y="38" width="180" height="6" rx="3" fill="#f9a8d4" class="lamp"/><path d="M50 21h52M50 29h52M50 37h52" stroke="#cbb4e3" stroke-width="4" stroke-linecap="round"/><circle cx="366" cy="26" r="6" fill="#22c55e" class="eye2"/><rect x="318" y="19" width="34" height="14" rx="4" fill="#633974"/><path d="M323 26h5l3-4 4 8 3-4h9" fill="none" stroke="#f9a8d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 214h364v14a18 18 0 0 1-18 18H46a18 18 0 0 1-18-18z" fill="#fff"/><path d="M60 228h300" stroke="#cbb4e3" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 12"/><g><rect x="54" y="180" width="26" height="34" rx="5" fill="#fff"/><rect x="54" y="190" width="26" height="14" fill="#7e22ce"/><rect x="59" y="170" width="16" height="11" rx="3" fill="#db2777"/><rect x="86" y="188" width="22" height="26" rx="5" fill="#fff"/><rect x="86" y="196" width="22" height="10" fill="#f472b6"/><rect x="90" y="179" width="14" height="10" rx="3" fill="#a78bfa"/></g><g><path d="M334 176h40l-4 38h-32z" fill="#facc15"/><rect x="330" y="169" width="48" height="9" rx="4" fill="#7e22ce"/><path d="M354 184l10 18h-20z" fill="#3b1d4a"/><path d="M354 190v5M354 198.500v.5" stroke="#facc15" stroke-width="2.5" stroke-linecap="round"/></g><g transform="translate(192 172) rotate(8) scale(.88) translate(-210 -174)"><path d="M166 152L128 186" stroke="#dccbf0" stroke-width="32" stroke-linecap="round"/><path d="M100 176c0-20 14-30 32-30h16v56h-16c-20 0-32-8-32-26z" fill="#6d28d9"/><rect x="116" y="150" width="50" height="48" rx="8" fill="#fff"/><rect x="120" y="154" width="42" height="40" rx="5" fill="#ecdff7"/><rect class="vl" x="120" y="154" width="42" height="40" rx="5" fill="url(#gL)"/><rect x="166" y="160" width="7" height="28" fill="#fff"/><rect x="172" y="156" width="11" height="36" rx="3" fill="#a78bfa"/><g fill="#7c3aed" stroke="#4c1d95" stroke-width="1.5"><rect x="112" y="142" width="13" height="32" rx="6.5"/><rect x="126" y="140" width="13" height="34" rx="6.5"/><rect x="140" y="142" width="13" height="31" rx="6.5"/><rect x="120" y="184" width="34" height="15" rx="7.5"/></g><path d="M183 174h20" stroke="#fff" stroke-width="3"/><path d="M202 168h9v12h-9z" fill="#db2777"/><g class="pull"><path d="M262 150L318 184" stroke="#dccbf0" stroke-width="32" stroke-linecap="round"/><path d="M296 176c0-18 12-28 28-28s28 10 28 28-12 28-28 28-28-10-28-28z" fill="#6d28d9"/></g><rect x="208" y="158" width="84" height="32" rx="5" fill="#fff" stroke="#4a2659" stroke-width="2"/><g clip-path="url(#cS)"><rect x="211" y="161" width="78" height="26" fill="#ecdff7"/><g class="pull"><rect x="131" y="161" width="98" height="26" fill="url(#gL)"/><rect x="229" y="161" width="9" height="26" rx="2" fill="#3b1d4a"/></g></g><path d="M222 159v9M234 159v6M246 159v9M258 159v6M270 159v9M282 159v6" stroke="#4a2659" stroke-width="2"/><rect x="290" y="148" width="7" height="52" rx="3.5" fill="#fff" stroke="#4a2659" stroke-width="2"/><g class="pull"><rect x="237" y="170" width="69" height="8" fill="#fff" stroke="#4a2659" stroke-width="1.5"/><rect x="304" y="156" width="7" height="36" rx="3.5" fill="#fff" stroke="#4a2659" stroke-width="2"/><g fill="#7c3aed" stroke="#4c1d95" stroke-width="1.5"><rect x="298" y="150" width="31" height="13" rx="6.5"/><rect x="309" y="164" width="28" height="13" rx="6.5"/><rect x="298" y="184" width="33" height="14" rx="7"/></g></g></g><rect x="28" y="8" width="364" height="238" rx="18" fill="none" stroke="#fff" stroke-width="4"/></svg>`;
 const VN17={};S.wm=S.wm||"n";
 const nz=(id,v,u="")=>`<b class="n17" data-n="${id}" data-v="${v}">${v.toLocaleString("en-US")}${u}</b>`;
-const pcN=v=>String(v.pc||"ไม่ระบุ").replace(/_$/,""),vialsOf=v=>(v.orders||[]).reduce((a,o)=>a+ovi19(o),0);
+const pcN=v=>String(v.pc||"ไม่ระบุ").replace(/_$/,""),vialsOf=v=>vis34(v).n;
 const rows17=(o,u,c)=>{const L=Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,8),mx=Math.max(1,...L.map(x=>x[1]));return L.length?L.map(([k,n])=>`<div class="br17" data-tip="${esc(k)}|${n.toLocaleString("en-US")} ${u}"><div><span>${esc(k)}</span><b>${n.toLocaleString("en-US")}</b></div><u><i style="width:${Math.max(2,n/mx*100)}%;background:${c}"></i></u></div>`).join(""):'<p class="m">ไม่มีข้อมูลในช่วงนี้</p>'};
 function wk17(){const t=todayIso(),f=S.wm==="v"?vialsOf:()=>1,sum=d=>S.vis.filter(v=>v.date===d&&given(v)).reduce((a,v)=>a+f(v),0),D=Array.from({length:7},(_,i)=>addD(t,i-6)),V=D.map(sum),mx=Math.max(1,...V),u=S.wm==="v"?"vial":"ครั้ง";
  return D.map((d,i)=>{const p=sum(addD(d,-7)),x=V[i]-p;return`<div class="${i===6?"td":""}" data-tip="${esc(fmtFull(d))}|${V[i]} ${u}|${x?`${x>0?"มากกว่า":"น้อยกว่า"}สัปดาห์ก่อน ${Math.abs(x)} ${u}`:"เท่ากับสัปดาห์ก่อน"}"><b>${V[i]}</b><i class="${i===6?"st17":""}" style="height:${V[i]/mx*76}%"></i>${i===6?"วันนี้":WDT[wdOf(d)]}</div>`}).join("")}
@@ -5493,15 +5495,15 @@ const vDash0=vDash,bDash0=bDash;
 vDash=function(){const t=todayIso(),tp=document.createElement("template");tp.innerHTML=vDash0();const cards=[...tp.content.children],filt=cards[0].querySelector(".dp"),appt=cards[2];
  filt.className="sg17 pd18";
  const seg=appt.querySelector(".r");
- const [f,to]=dRange(),inR=S.vis.filter(v=>v.date&&v.date>=f&&v.date<=to),gv=inR.filter(given),hs=new Set(gv.map(v=>v.hn)),nv=gv.reduce((a,v)=>a+vialsOf(v),0);
+ const [f,to]=dRange(),inR=S.vis.filter(v=>v.date&&v.date>=f&&v.date<=to),gv=inR.filter(given),hs=new Set(gv.map(v=>v.hn)),nv=Math.round(gv.reduce((a,v)=>a+vialsOf(v),0));
  filt.innerHTML=DP18.map(([k,l])=>`<button type="button" data-dp="${k}" class="${S.dp===k?"on":""}">${l}</button>`).join("")+(S.dp==="c"?`<span class="dc18"><input id="dpf" type="date" aria-label="ตั้งแต่วันที่" value="${S.dpf||""}"> ถึง <input id="dpt" type="date" aria-label="ถึงวันที่" value="${S.dpt||""}"></span>`:"");
  let dl="";const pv=prev18(),pn=DP18.find(x=>x[0]===S.dp)[1],per=S.dp==="c"?`${fmtBE(f)} – ${fmtBE(to)}`:pn;if(pv){const p=S.vis.filter(v=>v.date&&v.date>=pv[0]&&v.date<=pv[1]&&given(v)).length,x=gv.length-p;dl=`<span class="dl17 ${x>0?"up":""}">${x>0?"▲ +":x<0?"▼ −":""}${x?Math.abs(x)+" ครั้ง":"เท่าเดิม"}</span> <small>${pv[2]}</small>`}else dl=`<small>ผู้ป่วยในทะเบียน ${S.pts.length} ราย</small>`;
  const g=v=>v.ty||(PROT[v.pc]||{}).g||"",nO=gv.filter(v=>g(v)==="OPD").length,nI=gv.filter(v=>g(v)==="IPD").length,oi=nO+nI;
  const done=new Set(S.vis.filter(v=>v.date===t&&given(v)).map(v=>v.hn)),due=dueList().filter(a=>a.dd===0&&!done.has(a.p.hn)).length,all=done.size+due,DL=dueList(),nUp=DL.filter(a=>a.dd>=0&&a.dd<=S.dh).length,nOd=DL.filter(a=>a.dd<0&&a.dd>=-30).length,kp=(ic,id,v,t)=>`<div class="card kp17 s3 lift">${ic17(ic)}<div>${nz(id,v)}<span class="m">${t}</span></div></div>`;
- const pc={},dr={};gv.forEach(v=>{pc[pcN(v)]=(pc[pcN(v)]||0)+1;(v.orders||[]).forEach(o=>{if(o.vials){const n=String(o.n||"").trim();dr[n]=(dr[n]||0)+ovi19(o)}})});
+ const pc={},dr={};gv.forEach(v=>{pc[pcN(v)]=(pc[pcN(v)]||0)+1;vis34(v).L.forEach(x=>{if(x.vi)dr[x.n]=(dr[x.n]||0)+x.vi})});
  return`<div class="he17"><div class="sw17"></div><div><h2>ภาพรวมงานเคมีบำบัด</h2><span>${fmtFull(t)}</span>${nz("gv",gv.length)}<span>ครั้งที่เตรียมยา · ${esc(per)}${inR.length>gv.length?` · ไม่ได้ยา/เลื่อน ${inR.length-gv.length}`:""}</span><div style="margin-top:6px">${dl}</div><div class="r"><button class="b" data-tab="calc">เตรียมยา</button><button class="b s" data-tab="cal">ปฏิทินนัด</button></div></div>${SC17}</div>
 <div style="margin-bottom:16px">${filt.outerHTML}</div>${late19()}
-<div class="bn17">${kp("pt","hs",hs.size,"ผู้ป่วยที่ได้ยา")}${kp("vshare","nv",nv,"vial ที่ใช้")}${kp("cal","nu",nUp,`นัดใน ${S.dh} วัน`)}${kp("dash","no",nOd,"เลยกำหนดนัด")}
+<div class="bn17">${kp("pt","hs",hs.size,"ผู้ป่วยที่ได้ยา")}${kp("vshare","nv",nv,"vial ที่ใช้")}${kp("cal","nu",nUp,`นัดใน ${S.dh} วัน`)}${kp("dash","no",nOd,"เลยกำหนดนัด")}${note34(gv)}
 <div class="card s5 gg17"><div class="t17"><h2>งานวันนี้</h2><span class="m">${all?`${all} ราย`:""}</span></div>${gauge17(done.size,all)}${nz("dn",done.size)}<span class="m">${all?(due?`เตรียมแล้ว · เหลืออีก ${due} ราย`:"เตรียมครบแล้ว"):"ไม่มีนัดวันนี้"}</span></div>
 <div class="card s7"><div class="t17"><h2>7 วันล่าสุด</h2><div class="sg17"><button data-wm="n" class="${S.wm==="n"?"on":""}">ครั้ง</button><button data-wm="v" class="${S.wm==="v"?"on":""}">vial</button></div></div><div class="wk17">${wk17()}</div></div>
 <div class="card s12"><div class="t17"><h2>OPD / IPD</h2><span class="m">${esc(per)}</span></div><div class="sp17" data-tip="OPD ${nO} ครั้ง|IPD ${nI} ครั้ง">${oi?`<i class="st17" style="width:${nO/oi*100}%;background-color:var(--c1)"></i><i class="st17" style="width:${nI/oi*100}%;background-color:var(--c2)"></i>`:""}</div><div class="t17" style="margin:0"><span><i class="x" style="background:var(--c1);vertical-align:-2px"></i> OPD <b>${nO}</b> ครั้ง</span><span><i class="x" style="background:var(--c2);vertical-align:-2px"></i> IPD <b>${nI}</b> ครั้ง</span></div></div></div>
@@ -5820,6 +5822,106 @@ function cyc26(id){const v=S.vis.find(x=>vid20(x)===id);if(!v||v.st===VOID20)ret
    await updVis20(cur,{cy:String(c),ed:[...(cur.ed||[]),{at:Date.now(),by:V.user?V.user.name:"",old:{cy:cur.cy??null}}]});m.classList.remove("open");soft20()}catch(e){b.disabled=false;$("#ce26").textContent="บันทึกไม่สำเร็จ: "+(e.message||e)}}}
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-cy26]");if(t)cyc26(t.dataset.cy26)});
 {const e=document.createElement("style");e.textContent=`#nt26{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;border:1px solid #e0a02c;background:color-mix(in srgb,#ffb020 13%,var(--card));border-radius:14px;padding:8px 12px;margin:10px 0;font-size:15px}#pls26{max-height:min(46vh,460px);overflow:auto}#pls26 thead th{position:sticky;top:0;background:var(--card);z-index:1}#ls26 #q{font-size:17px;max-width:560px}#pf26{scroll-margin-top:92px}`;document.head.appendChild(e)}
+
+/* ===== v34 (2026-12-25): vial ของ visit ที่นำเข้า และยอดรวมรายเดือนให้ ARH Pharmacy Dashboard =====
+   visit ที่นำเข้าจาก Excel หรือใบสั่งเดิมมีขนาดยาแต่ไม่มีจำนวน vial จึงประมาณตอนนับ: ขนาดต่อวัน ÷ ขนาดขวด ปัดขึ้น × จำนวนวัน (ถือว่าได้ยาครบทุกวัน)
+   ไม่เขียนค่าประมาณลง visit และไม่ตัดสต็อก · ขนาดขวดมาจาก useDi24 ตามวันที่ของ visit แก้ขนาดขวดหรือขนาดยาแล้วยอดเปลี่ยนตามเอง
+   visit ที่คำนวณในแอปใช้จำนวนที่บันทึกไว้เสมอ · ยาเม็ดไม่นับเป็น vial · ไม่คิดการแบ่งขวดระหว่างผู้ป่วย */
+function ord34(v, o) {
+  const n = String(o.n || "").trim(),
+    d = DRUGS[o.di];
+  if (d ? isOral14(d) : /\((tab|cap)\)|\bpo\b/i.test(`${n} ${o.txt || ""}`)) return { n, vi: 0, oral: 1 };
+  if (o.vials != null) return { n, vi: ovi19(o) };
+  const di = d && v.imp && typeof useDi24 === "function" ? useDi24(o.di, v.date) : o.di,
+    x = DRUGS[di],
+    sz = x ? +x[1] : 0,
+    nm = x ? `${x[0]} ${x[1] || ""}`.trim() : n;
+  if (!(sz > 0)) return { n: nm, vi: 0, miss: `${n || "ยา"} ไม่ทราบขนาดขวด` };
+  const one = (mg) => (+mg > 0 ? Math.ceil(+mg / sz - 1e-9) : NaN),
+    vi = o.gv ? o.gv.filter(prep19).reduce((a, e) => a + (+e.v > 0 ? +e.v : one(e.mg)), 0) : one(o.dose) * nd19(o);
+  return isFinite(vi) ? { n: nm, vi, est: 1 } : { n: nm, vi: 0, miss: `${x[0]} ไม่มีขนาดยา` };
+}
+/* ทั้ง visit: n = vial รวม · est = ส่วนที่เป็นค่าประมาณ · miss = เหตุผลที่คิดไม่ได้หรือได้ไม่ครบ */
+function vis34(v) {
+  const L = (v.orders || []).map((o) => ord34(v, o)),
+    sum = (f) => L.reduce((a, x) => a + (f(x) ? x.vi : 0), 0);
+  return { L, n: sum(() => 1), est: sum((x) => x.est), miss: L.length ? [...L.map((x) => x.miss).filter(Boolean), ...chk22(v).filter((t) => /^อ่านขนาดยาไม่ได้/.test(t))] : ["ไม่มีรายการยา"] };
+}
+/* ใต้ตัวเลขในหน้าภาพรวม: ส่วนที่เป็นค่าประมาณ และ visit ที่คิดไม่ได้ (แทนการนับเป็น 0 เงียบ ๆ) */
+function note34(gv) {
+  const A = gv.map((v) => ({ v, r: vis34(v) })),
+    est = Math.round(A.reduce((a, x) => a + x.r.est, 0)),
+    M = A.filter((x) => x.r.miss.length).sort((a, b) => (a.v.date < b.v.date ? 1 : -1));
+  if (!est && !M.length) return "";
+  return `<div class="card s12" id="vm34">${est ? `<p style="margin:0"><b>${est.toLocaleString("en-US")} vial เป็นค่าประมาณ</b> <span class="m">จาก visit ที่นำเข้า: ขนาดต่อวัน ÷ ขนาดขวด ปัดขึ้น × จำนวนวัน ไม่คิดการแบ่งขวด และไม่ตัดสต็อก ให้เภสัชกรตรวจซ้ำก่อนใช้อ้างอิง</span></p>` : ""}${
+    M.length
+      ? `<details${est ? ' style="margin-top:8px"' : ""}><summary><b class="w">คิด vial ไม่ได้หรือไม่ครบ ${M.length} visit</b> <span class="m">ยอด vial ต่ำกว่าจริง</span></summary>${M.slice(0, 50)
+          .map(({ v, r }) => `<div class="ar"><b>${esc(fmtBE(v.date))}</b> HN ${esc(v.hn)} <span class="pc">${esc(v.pc || "-")}</span> <span class="w">${r.miss.map(esc).join(" · ")}</span>${v.imp ? ` <button class="b s" type="button" data-ev22="${esc(vid20(v))}">แก้ไข</button>` : ""}</div>`)
+          .join("")}${M.length > 50 ? `<p class="m">แสดง 50 visit ล่าสุด</p>` : ""}</details>`
+      : ""
+  }</div>`;
+}
+/* ยอดรวมรายเดือนที่ Dashboard อ่านจาก localStorage ของเว็บเดียวกัน: มีเฉพาะจำนวน ห้ามใส่ HN ชื่อ หรือข้อมูลรายคน
+   {"v":1,"at":เวลา ms,"last":"วันที่ visit ล่าสุดที่นับ","m":{"2026-12":{"visit":55,"vial":198,"miss":0}}} · miss = visit ที่คิด vial ไม่ได้หรือไม่ครบ */
+const SUM34 = "arh-chemo-summary",
+  SY34 = { pt: false, kv: false };
+function sum34() {
+  const t = todayIso(),
+    m = {};
+  let last = "";
+  S.vis.forEach((v) => {
+    if (!given(v) || !/^\d{4}-\d\d-\d\d$/.test(v.date || "") || v.date > t) return;
+    const r = vis34(v),
+      x = (m[v.date.slice(0, 7)] = m[v.date.slice(0, 7)] || { visit: 0, vial: 0, miss: 0 });
+    x.visit++;
+    x.vial += r.n;
+    if (r.miss.length) x.miss++;
+    if (v.date > last) last = v.date;
+  });
+  Object.values(m).forEach((x) => (x.vial = Math.round(x.vial)));
+  return { v: 1, at: Date.now(), last, m };
+}
+/* เขียนเฉพาะเมื่อข้อมูลในเครื่องตรงกับคลาวด์ ไม่อย่างนั้นยอดอาจขาด · ใช้ localStorage ตรง ๆ เพราะ LS เข้ารหัส */
+function put34() {
+  if (!CL.on || !CL.ready || V.dead || !SY34.pt || !SY34.kv) return;
+  try {
+    const o = sum34();
+    if (o.last) localStorage.setItem(SUM34, JSON.stringify(o));
+    else localStorage.removeItem(SUM34);
+  } catch (e) {}
+}
+function q34() {
+  clearTimeout(SY34.t);
+  SY34.t = setTimeout(put34, 800);
+}
+{
+  const _s = clStart;
+  clStart = async function () {
+    const r = await _s.apply(this, arguments);
+    ["pt", "kv"].forEach((k) =>
+      CL.api.synced(k, (ok) => {
+        SY34[k] = ok;
+        if (ok) q34();
+      }),
+    );
+    return r;
+  };
+  const _p = clOnPt;
+  clOnPt = function () {
+    _p.apply(this, arguments);
+    q34();
+  };
+  const _k = clOnKv;
+  clOnKv = function () {
+    _k.apply(this, arguments);
+    q34();
+  };
+  const _l = LS.setItem;
+  LS.setItem = function () {
+    _l.apply(LS, arguments);
+    q34();
+  };
+}
 
 gate().then(init);
 </script><script>/* PWA: offline + install */
