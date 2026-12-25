@@ -3195,6 +3195,7 @@ function clApi() {
     login: (e, p) => auth.signInWithEmailAndPassword(e, p).then((c) => c.user.uid),
     signup: (e, p) => auth.createUserWithEmailAndPassword(e, p).then((c) => c.user.uid),
     logout: () => auth.signOut(),
+    token: () => auth.currentUser.getIdToken(),
     /* สร้างบัญชีให้คนอื่นผ่านแอปสำรอง ผู้ดูแลจึงไม่หลุดจากระบบ */
     createOther: async (e, p) => {
       const a2 = firebase.apps.find((a) => a.name === "adm") || firebase.initializeApp(FB_CFG, "adm"),
@@ -3886,7 +3887,7 @@ function clVUsers() {
   })();
   const sel = (u) => `<select data-cr="${esc(u.uid)}" ${u.uid === CL.owner || u.uid === me ? "disabled" : ""}><option value="user"${u.role !== "admin" ? " selected" : ""}>ผู้ใช้</option><option value="admin"${u.role === "admin" ? " selected" : ""}>ผู้ดูแลระบบ</option></select>`;
   return `<div class="card"><h2>ผู้ใช้งานและสิทธิ์ (ฐานข้อมูลคลาวด์)</h2><p class="m">เข้าสู่ระบบในชื่อ <b>${esc(V.user.name)}</b> (${esc(V.user.u)}) · ${ad ? "ผู้ดูแลระบบ" : "ผู้ใช้"} · ทุกเครื่องที่เข้าสู่ระบบใช้ข้อมูลชุดเดียวกัน · ล็อกหน้าจออัตโนมัติเมื่อไม่ใช้งาน ${V.IDLE} นาที</p>
-<p class="m"><b>ผู้ดูแลระบบ</b>: ออกบัญชีและกำหนดสิทธิ์ · เกณฑ์เตือน บัญชียา protocol สูตรคำนวณ BUD โลโก้ · ลบผู้ป่วยหรือ visit · สำรองและกู้คืนข้อมูล<br><b>ผู้ใช้</b>: ผู้ป่วย visit ใบสั่งยา บริบาลเภสัชกรรม ยอดคลังยา ขวดเปิด วันหยุด</p>
+<p class="m"><b>ผู้ดูแลระบบ</b>: ออกบัญชีและกำหนดสิทธิ์ · เกณฑ์เตือน บัญชียา protocol สูตรคำนวณ BUD โลโก้ · ลบผู้ป่วยหรือ visit · สำรองและกู้คืนข้อมูล<br><b>ผู้ใช้</b>: ผู้ป่วย visit ใบสั่งยา แบบฟอร์มกำกับยา บริบาลเภสัชกรรม ยอดคลังยา ขวดเปิด วันหยุด</p>
 ${
   ad
     ? `<div class="tw"><table><thead><tr><th>ชื่อ</th><th>ชื่อผู้ใช้</th><th>สิทธิ์</th><th>สถานะ</th><th>สร้างเมื่อ</th></tr></thead><tbody>${
@@ -4422,7 +4423,7 @@ const NAV18=[["home","ภาพรวม","dash",["dash","cal"]],["pt","ผู�
 const NM18={dash:"ภาพรวม",cal:"ปฏิทินนัด",drug:"บัญชียาและความคงตัว",st:"คลังยา",vshare:"Vial Sharing",guide:"คำแนะนำผู้ป่วย",pc:"บันทึกบริบาล",rp:"รายงาน"};
 const grp18=t=>NAV18.find(g=>g[3].includes(t))||NAV18[0];
 {const _r=render;render=function(){if(S.tab!=="guide"){S.gp18=S.gr18=null;if(document.body.dataset.p==="gd"){document.body.dataset.p="po";setPg()}}
- if(S.tab==="guide"){$("#app").onclick=null;$("#app").innerHTML=vGuide();bGuide()}else _r.apply(this,arguments);
+ if(S.tab==="guide"){$("#app").onclick=null;$("#app").innerHTML=vGuide();bGuide()}else if(S.tab==="naf"){$("#app").onclick=null;$("#app").innerHTML=vNf();bNf()}else _r.apply(this,arguments);
  const g=grp18(S.tab);if(g[3].length>1)$("#app").insertAdjacentHTML("afterbegin",`<div id="sub18" class="noprint"><div class="sg17">${g[3].map(k=>`<button type="button" data-s18="${k}" class="${k===S.tab?"on":""}">${NM18[k]}</button>`).join("")}</div></div>`)}
  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-s18]");if(b){S.tab=b.dataset.s18;render()}})}
 
@@ -4540,6 +4541,515 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
    const o=S.hn&&S.vis.find(v=>v.hn===S.hn&&pend19(v).length&&v.date<=$("#dt").value);if(o&&typ19()==="IPD"&&sv.dataset.iv!==key19(o)){sv.dataset.iv=key19(o);S.iv19=key19(o);pan19();$("#sm").innerHTML=`<span class="w">มี visit IPD (${esc(o.pc)} C${esc(o.cy||"-")}) ที่ยังบันทึกไม่ครบ ให้บันทึกวันถัดไปที่ "บันทึกยารายวัน" ด้านบน ถ้าต้องการเปิด visit ใหม่กดบันทึกอีกครั้ง</span>`;return}return go.apply(this,arguments)};
   if(!S.ev19)S.ev19=1,$("#app").addEventListener("click",e=>{const b=e.target.closest("[data-o19]");if(b&&S.tab==="calc"){S.iv19=b.dataset.o19;S.id19=null;pan19();$("#iv19").scrollIntoView({behavior:"smooth",block:"center"})}});
   pan19();back19()}}
+
+/* ===== แบบฟอร์มกำกับการใช้ยา บัญชี R2 หรือ จ(2) เดิม (2026-12-25) =====
+   ข้อมูลของใบ (ยา ชนิด วันที่ ผลอนุมัติ) อยู่ใน p.naf ของผู้ป่วย จึงขึ้นทุกเครื่องพร้อมข้อมูลผู้ป่วย และไม่เพิ่มจำนวนอ่านตอนเปิดแอป
+   p.naf = [{ id, drug, k: "1" ครั้งแรก | "2" ต่อเนื่อง, d: วันเริ่มให้ยา | วันที่ประเมิน, due: วันครบกำหนด, st: "ok" | "wait" | "no", apd, note, off: หยุดยาแล้ว, f: [รหัสหน้า], loc: "c" คลาวด์ | "l" เครื่องที่แนบ, at, by, uid }]
+   ตัวไฟล์มีเลขบัตรประชาชน: 1 หน้า = รูป JPEG 1 รูป ไม่บันทึกเลขบัตรเป็นข้อความ
+   NF.cloud = true → คลาวด์ pf/{รหัสหน้า} เรียกผ่าน REST เพื่อไม่ให้ SDK เก็บสำเนาไว้ในเครื่องที่เปิดดู · false หรือไม่ใช้คลาวด์ → เก็บในเครื่องนี้แบบเข้ารหัส ที่เดียวกับใบสั่งแพทย์ */
+const NF = { cloud: true, J: null, k: 0, busy: "", err: "", ok: "", q: "", f: "now", del: null, url: new Map() };
+/* ยามะเร็งที่มีแบบฟอร์มในหน้าแนวทางบัญชี R2 ของ อย. (ndp.fda.moph.go.th/drug/guidelines ดูเมื่อ 25 ธ.ค. 2569) ใช้เป็นตัวช่วยพิมพ์ พิมพ์ชื่ออื่นได้ */
+const NF_DRUG = ["Bendamustine", "Bevacizumab", "Bortezomib", "Dasatinib", "Erlotinib", "Imatinib", "Lenalidomide", "Nilotinib", "Rituximab", "Thalidomide", "Thyrotropin alfa", "Trastuzumab"];
+/* จำนวนวันจนครบกำหนด เฉพาะยาที่เห็นข้อความบนแบบฟอร์มจริง ยาอื่นให้เภสัชกรกรอกวันเอง
+   Erlotinib NSCLC แบบฟอร์ม R2 ฉบับปี 2563: ครั้งแรกไม่เกิน 90 วัน (นับวันเริ่มเป็นวันที่ 1) · ต่อเนื่องประเมินทุก 8–12 สัปดาห์ */
+const NF_RULE = { erlotinib: { 1: 89, 2: 84, t1: "ครั้งแรกไม่เกิน 90 วัน", t2: "ประเมินทุก 8–12 สัปดาห์" } };
+const NF_LEAD = 28; /* เตือนล่วงหน้า (วัน) · 12 สัปดาห์ลบ 28 วัน = เริ่มเตือนที่สัปดาห์ที่ 8 */
+const NF_K = { 1: "ครั้งแรก", 2: "ต่อเนื่อง" };
+const nfDay = { 1: "วันเริ่มให้ยา", 2: "วันที่ประเมินผล" };
+const nfRule = (x) => NF_RULE[String(x.drug || "").trim().toLowerCase()];
+const nfAuto = (x) => { const r = nfRule(x); return r && x.d && x.k ? addD(x.d, r[x.k]) : ""; };
+const nfOnCloud = () => NF.cloud && CL.on;
+const nfCan = (x) => !V.on || V.user.role === "admin" || (CL.on ? x.uid === CL.uid : x.by === V.user.name);
+const nfPt = (hn) => (hk23(hn) ? S.pts.find((p) => p.hn === hn) || S.pts.find((p) => hk23(p.hn) === hk23(hn)) : S.pts.find((p) => p.hn === hn));
+
+/* ---------- สถานะและรายการ ---------- */
+function nfStat(x, last) {
+  if (!last) return { c: "m", t: "มีใบใหม่กว่า", o: 9 };
+  if (x.off) return { c: "m", t: "หยุดยาแล้ว ไม่เตือน", o: 8 };
+  const n = x.due ? dDiff(x.due, todayIso()) : null,
+    w = x.st === "wait" ? "รออนุมัติ · " : "";
+  if (x.st === "no") return { c: "e", t: "ไม่อนุมัติ", o: 0, todo: 1 };
+  if (n != null && n < 0) return { c: "e", t: `${w}เลยกำหนด ${-n} วัน`, o: 1, todo: 1 };
+  if (n != null && n <= NF_LEAD) return { c: "w", t: w + (n ? `อีก ${n} วันครบกำหนด` : "ครบกำหนดวันนี้"), o: 2, todo: 1 };
+  if (x.st === "wait") return { c: "w", t: "รออนุมัติ", o: 3, todo: 1 };
+  if (n == null) return { c: "w", t: "ยังไม่ได้ใส่วันครบกำหนด", o: 4, todo: 1 };
+  return { c: "o", t: "ยังไม่ถึงกำหนด", o: 5 };
+}
+function nfList() {
+  const L = S.pts.flatMap((p) => (Array.isArray(p.naf) ? p.naf : []).map((x) => ({ p, x }))),
+    m = new Map();
+  L.forEach((r) => {
+    const k = r.p.hn + "|" + String(r.x.drug).toLowerCase(),
+      c = m.get(k);
+    if (!c || r.x.d > c.x.d || (r.x.d === c.x.d && r.x.at > c.x.at)) m.set(k, r);
+  });
+  const N = new Set(m.values());
+  L.forEach((r) => ((r.last = N.has(r)), (r.s = nfStat(r.x, r.last))));
+  return L.sort((a, b) => a.s.o - b.s.o || ((a.x.due || "9") < (b.x.due || "9") ? -1 : 1));
+}
+
+/* ---------- เก็บ อ่าน ลบไฟล์ ---------- */
+async function nfRest(method, id, fields) {
+  if (navigator.onLine === false) throw new Error("ต้องต่ออินเทอร์เน็ตเพื่อเปิดหรือเก็บไฟล์แบบฟอร์ม");
+  const tk = await CL.api.token();
+  let r;
+  try {
+    r = await fetch(`https://firestore.googleapis.com/v1/projects/${FB_CFG.projectId}/databases/(default)/documents/pf/${encodeURIComponent(id)}${method === "PATCH" ? "?currentDocument.exists=false" : ""}`, {
+      method,
+      cache: "no-store",
+      headers: { Authorization: "Bearer " + tk, ...(fields ? { "Content-Type": "application/json" } : {}) },
+      body: fields ? JSON.stringify({ fields }) : undefined,
+      signal: AbortSignal.timeout(60000),
+    });
+  } catch (e) {
+    throw new Error("ต่อคลาวด์ไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่");
+  }
+  clQ(method === "GET" ? "r" : "w", 1);
+  if (r.ok) return r.json();
+  if (r.status === 403) throw new Error(method === "PATCH" ? "คลาวด์ยังไม่ให้เก็บไฟล์แบบฟอร์ม ผู้ดูแลระบบต้องวางกฎ firestore.rules ชุดล่าสุดใน Firebase ก่อน (README ข้อ F5)" : "ไม่มีสิทธิ์เปิดหรือลบไฟล์นี้");
+  if (r.status === 404) throw new Error("ไม่พบไฟล์นี้บนคลาวด์");
+  if (r.status === 429) throw new Error("ใช้โควตาฟรีของวันนี้หมดแล้ว รอรีเซ็ตพรุ่งนี้");
+  throw new Error("คลาวด์ตอบกลับผิดพลาด (" + r.status + ")");
+}
+async function nfPut(id, hn, bl) {
+  const buf = await bl.arrayBuffer();
+  if (nfOnCloud()) return nfRest("PATCH", id, { hn: { stringValue: hn }, b: { bytesValue: b64(buf) }, by: { stringValue: CL.uid }, at: { integerValue: String(Date.now()) } });
+  /* fhn ไม่ใช่ hn เพื่อไม่ให้ขึ้นปนกับใบสั่งแพทย์ แต่ยังรวมอยู่ในไฟล์สำรอง */
+  const rec = { nf: 1, fhn: hn, name: id + ".jpg", type: "image/jpeg", size: bl.size, at: Date.now() },
+    o = V.on ? { id, em: await aesE(V.key, TE.encode(JSON.stringify(rec))), ev: await aesE(V.key, buf) } : { ...rec, id, blob: bl };
+  return idbDo("readwrite", (s) => s.put(o));
+}
+async function nfGet(x, id) {
+  if (NF.url.has(id)) return NF.url.get(id);
+  let buf;
+  if (x.loc === "c") {
+    if (!CL.on) throw new Error("ไฟล์นี้อยู่บนคลาวด์ ต้องเข้าสู่ระบบคลาวด์ก่อน");
+    buf = ub64((await nfRest("GET", id)).fields.b.bytesValue);
+  } else {
+    const r = await idbDo("readonly", (s) => s.get(id));
+    if (!r) throw new Error(`ไฟล์นี้เก็บไว้ในเครื่องที่แนบ${x.by ? " (แนบโดย " + x.by + ")" : ""} เปิดจากเครื่องนี้ไม่ได้`);
+    buf = r.ev ? await aesD(V.key, r.ev) : r.blob;
+  }
+  const u = URL.createObjectURL(new Blob([buf], { type: "image/jpeg" }));
+  NF.url.set(id, u);
+  return u;
+}
+const nfDrop = (x, id) => (x.loc === "c" ? nfRest("DELETE", id) : idbDo("readwrite", (s) => s.delete(id)));
+
+/* ---------- แปลงไฟล์เป็นรูปทีละหน้า และอ่านค่าที่พิมพ์บนแบบฟอร์ม (อ่านในเบราว์เซอร์นี้เท่านั้น) ---------- */
+async function nfJpg(cv) {
+  for (const [long, q] of [[1800, 0.8], [1800, 0.65], [1600, 0.55], [1400, 0.5]]) {
+    const c = Math.max(cv.width, cv.height) > long ? fit23(cv, cv.width, cv.height, long) : cv,
+      b = await new Promise((r) => c.toBlob(r, "image/jpeg", q));
+    if (b && b.size < 700000) return b;
+  }
+  throw new Error("รูปใหญ่เกินไป ถ่ายหรือสแกนใหม่ให้เล็กลง");
+}
+/* L = บรรทัดจาก ocr23 · ตัวอ่านแยกอักษรไทยเป็นตัวๆ จึงเทียบหลังตัดช่องว่าง */
+function nfParse(L) {
+  const o = {};
+  L.forEach(({ t }, i) => {
+    const s = t.replace(/\s/g, "").replace(/ํา/g, "ำ");
+    let m;
+    if (/แบบฟอร์มก|กำกับการใช้/.test(s) && i < 12) o.head = 1;
+    if (!o.drug && i < 14) o.drug = NF_DRUG.find((d) => new RegExp(d.split(" ")[0], "i").test(s)) || ((m = /กำกับการใช้ยา([A-Z][a-z]{4,})/.exec(s)) ? m[1] : "");
+    if (!o.hn && !/ประชา|จำตัว/.test(s) && (m = /(?:^|\D)(\d{7,10})(?!\d)/.exec(t))) o.hn = m[1];
+    if (!o.k && (/ต่อเนื่อง|ต่อเนื|ที่ประเมิน/.test(s) || /ครั้งแรก|ที่ขออนุ|เริ่?มต้นให้/.test(s))) o.k = /ต่อเนื|ที่ประเมิน/.test(s) ? "2" : "1";
+    if (/เกิด/.test(s)) return;
+    const D = [...s.matchAll(/(\d{1,2})[.…]*\/+[.…]*(\d{1,2})[.…]*\/+[.…]*(25\d\d)(?!\d)/g)].filter((q) => +q[3] >= 2560).map((q) => d22(`${q[1]}/${q[2]}/${q[3]}`)).filter(Boolean);
+    if (!D.length) return;
+    if (/มต้นให้|ตั้งแต่/.test(s)) (o.d = D[0]), (o.end = D[1] || "");
+    else if (!o.d) o.d = D[0];
+  });
+  return o;
+}
+async function nfRead(cv) {
+  const a = nfParse(await ocr23(cv, "b", "3"));
+  if (a.hn && a.drug && a.k && a.d) return a;
+  const b = nfParse(await ocr23(fit23(cv, cv.width, cv.height, 1700), "b", "6"));
+  ["head", "hn", "drug", "k", "d", "end"].forEach((k) => (a[k] = a[k] || b[k]));
+  return a;
+}
+function nfDraft(pg, r) {
+  const p = r.hn && nfPt(r.hn),
+    j = { pg: [pg], r, hn: p ? p.hn : r.hn || "", nm: "", drug: r.drug || "", k: r.k || "", d: r.d || "", due: r.end || "", st: "", apd: "", note: "", ck: false, man: !!r.end };
+  if (!j.man) j.due = nfAuto(j);
+  return j;
+}
+async function nfAdd(files) {
+  if (NF.busy) return;
+  NF.J = NF.J || [];
+  NF.err = NF.ok = "";
+  const at = NF.J.length,
+    bad = [];
+  let n = 0;
+  for (const f of files) {
+    n++;
+    const say = (t) => ((NF.busy = `${files.length > 1 ? `ไฟล์ ${n}/${files.length} ` : ""}${t}`), nfPanel());
+    say("กำลังเปิดไฟล์…");
+    try {
+      const P = await pages23(f, 0);
+      if (P[0].all > P.length) throw new Error(`มี ${P[0].all} หน้า แยกเป็นไฟล์ละไม่เกิน ${P.length} หน้า`);
+      for (const p of P) {
+        if (p.load) await p.load();
+        const b = await nfJpg(p.cv),
+          pg = { b, u: URL.createObjectURL(b) };
+        say(`กำลังอ่านแบบฟอร์ม${P.length > 1 ? ` หน้า ${p.no}` : ""}… (ครั้งแรกใช้เวลาโหลดตัวอ่านเพิ่ม)`);
+        let r = {};
+        try {
+          r = await nfRead(p.cv);
+        } catch (e) {
+          r.no = e.message || "อ่านไม่ได้";
+        }
+        const q = NF.J[NF.J.length - 1];
+        /* หน้าต่อของใบเดิม: ไม่มีหัวแบบฟอร์มและไม่มี HN */
+        if (q && NF.J.length > at && !r.no && !r.head && !r.hn && !q.r.no) {
+          q.pg.push(pg);
+          if (!q.k && r.k) q.k = r.k;
+          if (r.d) q.d = r.d;
+          if (r.end) (q.due = r.end), (q.man = true);
+          else if (!q.man) q.due = nfAuto(q);
+        } else NF.J.push(nfDraft(pg, r));
+      }
+    } catch (e) {
+      bad.push(`${f.name}: ${e.message || "เปิดไฟล์ไม่ได้"} (รับ JPG, PNG หรือ PDF)`);
+    }
+  }
+  idle23();
+  NF.busy = "";
+  NF.err = bad.join(" · ");
+  if (NF.J.length > at) NF.k = at;
+  if (!NF.J.length) NF.J = null;
+  nfPanel();
+}
+
+/* ---------- ตรวจและบันทึก ---------- */
+function nfCheck(j) {
+  const p = nfPt(j.hn),
+    r = nfRule(j),
+    E = [],
+    W = [];
+  if (!j.hn) E.push("ใส่ HN");
+  else if (!p && !j.nm.trim()) E.push("ใส่ชื่อผู้ป่วยใหม่");
+  if (!j.drug.trim()) E.push("ใส่ชื่อยา");
+  if (!j.k) E.push("เลือกชนิดแบบฟอร์ม");
+  if (!j.d) E.push(`ใส่${nfDay[j.k] || "วันที่"}ให้ถูกต้อง`);
+  else if (j.k === "2" && j.d > todayIso()) E.push("วันที่ประเมินผลอยู่ในอนาคต");
+  if (j.due === null) E.push("วันครบกำหนดไม่ถูกต้อง");
+  else if (j.due && j.d && j.due < j.d) E.push(`วันครบกำหนดอยู่ก่อน${nfDay[j.k]}`);
+  if (j.apd === null) E.push("วันที่อนุมัติไม่ถูกต้อง");
+  if (!j.st) E.push("เลือกผลอนุมัติ");
+  if (j.r && j.r.hn && j.hn && hk23(j.r.hn) !== hk23(j.hn)) W.push(["e", `HN บนแบบฟอร์มอ่านได้ ${j.r.hn} ไม่ตรงกับ HN ที่ใส่`]);
+  if (r && j.k && j.d && j.due && j.due > nfAuto(j)) W.push(["e", `เกินที่แบบฟอร์มกำหนด (${r["t" + j.k]} คือไม่เกิน ${fmtBE(nfAuto(j))})`]);
+  if (p && (p.naf || []).some((x) => x.id !== j.id && x.drug.toLowerCase() === j.drug.trim().toLowerCase() && x.k === j.k && x.d === j.d)) W.push(["w", "มีใบของผู้ป่วย ยา และวันที่เดียวกันเก็บไว้แล้ว"]);
+  return { p, E, W };
+}
+async function nfSave() {
+  const j = NF.J && NF.J[NF.k];
+  if (!j || j.sv) return;
+  const { p, E } = nfCheck(j);
+  if (E.length || (!j.id && !j.ck)) return;
+  j.sv = 1;
+  j.er = "";
+  nfPanel();
+  const hn = p ? p.hn : j.hn.trim(),
+    ids = [],
+    loc = nfOnCloud() ? "c" : "l",
+    who = V.user ? { by: V.user.name, ...(CL.on ? { uid: CL.uid } : {}) } : {};
+  try {
+    if (!j.id)
+      for (const g of j.pg) {
+        const id = "f" + Date.now().toString(36) + [...crypto.getRandomValues(new Uint8Array(8))].map((v) => v.toString(36)).join("");
+        /* จดรหัสก่อนส่ง: ถ้าหมดเวลาแต่คลาวด์รับไฟล์ไปแล้ว จะได้ลบทิ้ง ไม่มีไฟล์ค้างโดยไม่มีรายการ */
+        ids.push(id);
+        await nfPut(id, hn, g.b);
+      }
+    /* ใช้ข้อมูลผู้ป่วยล่าสุด เพราะเครื่องอื่นอาจแก้ระหว่างที่กำลังส่งไฟล์ */
+    const cur = S.pts.find((x) => x.hn === hn),
+      o = { ...(cur || { hn, nm: j.nm.trim(), sx: "", dob: "", dx: "", pc: "" }) },
+      v = { drug: j.drug.trim(), k: j.k, d: j.d, due: j.due || "", st: j.st, apd: j.apd || "", note: j.note.trim() };
+    delete o.id;
+    if (j.id) {
+      if (!(o.naf || []).some((x) => x.id === j.id)) throw new Error("ใบนี้ถูกลบจากเครื่องอื่นแล้ว");
+      o.naf = o.naf.map((x) => (x.id === j.id ? { ...x, ...v, ed: { at: Date.now(), by: who.by || "" } } : x));
+    } else o.naf = [...(o.naf || []), { id: "n" + ids[0], ...v, f: ids, loc, at: Date.now(), ...who }];
+    await savePt(o);
+  } catch (e) {
+    ids.forEach((id) => nfDrop({ loc }, id).catch(() => {}));
+    j.sv = 0;
+    j.er = e.message || String(e);
+    return nfPanel();
+  }
+  nfOut(j);
+  NF.ok = `บันทึกแบบฟอร์ม ${j.drug} ของ HN ${hn} แล้ว`;
+  render();
+}
+/* เอาใบออกจากแผงตรวจ */
+function nfOut(j) {
+  j.pg.forEach((g) => g.u && URL.revokeObjectURL(g.u));
+  NF.J = NF.J.filter((x) => x !== j);
+  if (!NF.J.length) NF.J = null;
+  NF.k = Math.max(0, Math.min(NF.k, (NF.J || []).length - 1));
+}
+async function nfPatch(hn, id, f) {
+  const cur = S.pts.find((x) => x.hn === hn);
+  if (!cur) return;
+  const o = { ...cur, naf: f(cur.naf || []) };
+  delete o.id;
+  await savePt(o);
+  render();
+}
+async function nfRemove(hn, id) {
+  const x = ((S.pts.find((p) => p.hn === hn) || {}).naf || []).find((y) => y.id === id);
+  if (!x || !nfCan(x)) return;
+  NF.del = null;
+  NF.err = NF.ok = "";
+  try {
+    /* ลบไฟล์ก่อน ถ้าลบไม่สำเร็จให้รายการยังอยู่ จะได้ไม่มีไฟล์ค้างบนคลาวด์โดยไม่มีใครเห็น */
+    for (const f of x.f || []) await nfDrop(x, f);
+    await nfPatch(hn, id, (L) => L.filter((y) => y.id !== id));
+    NF.ok = "ลบแบบฟอร์มและไฟล์แล้ว";
+  } catch (e) {
+    NF.err = "ลบไม่สำเร็จ: " + (e.message || e);
+  }
+  nfPanel();
+}
+
+/* ---------- แผงตรวจก่อนบันทึก ---------- */
+const nfMsg = (j) => {
+  const { p, E, W } = nfCheck(j);
+  return `${W.map(([c, t]) => `<p class="${c}">${esc(t)}</p>`).join("")}${j.er ? `<p class="e">บันทึกไม่สำเร็จ: ${esc(j.er)}</p>` : ""}${j.id ? "" : `<label class="ck18"><input type="checkbox" id="nfck" ${j.ck ? "checked" : ""}> ตรวจ HN ยา และวันที่ตรงกับภาพแล้ว</label>`}
+<div class="r"><button class="b" type="button" id="nfsv" ${E.length || (!j.id && !j.ck) || j.sv ? "disabled" : ""}>${j.sv ? "กำลังบันทึก…" : j.id ? "บันทึกการแก้ไข" : p || !j.hn ? "บันทึกแบบฟอร์ม" : "เพิ่มผู้ป่วยและบันทึก"}</button><button class="b s" type="button" id="nfx" ${j.sv ? "disabled" : ""}>${j.id ? "ยกเลิก" : "ไม่เก็บใบนี้"}</button>${E.length ? `<span class="m">ยังขาด: ${esc(E.join(" · "))}</span>` : ""}</div>`;
+};
+const nfWho = (j) => { const p = nfPt(j.hn); return !j.hn ? "" : p ? `<span class="o">${esc(p.nm)}</span>` : `<span class="w">ไม่มี HN นี้ในทะเบียน ใส่ชื่อเพื่อเพิ่มผู้ป่วยใหม่</span><input data-nf="nm" placeholder="ชื่อ-สกุล" aria-label="ชื่อ-สกุลผู้ป่วยใหม่" value="${esc(j.nm)}">`; };
+const nfDueNote = (j) => { const r = nfRule(j); return j.due === null ? '<span class="e">รูปแบบไม่ถูกต้อง</span>' : r && j.k ? `${esc(r["t" + j.k])}${j.due ? " · " + fmtBE(j.due) : ""}` : j.due ? fmtBE(j.due) : "กรอกตามแบบฟอร์มของยานี้"; };
+function nfPanel() {
+  const el = $("#nfp");
+  if (!el) return;
+  const J = NF.J,
+    j = J && J[NF.k];
+  let h = NF.busy ? `<div class="im18" role="status"><span class="sp23"></span> ${esc(NF.busy)}</div>` : "";
+  if (NF.err) h += `<p class="e" role="alert">${esc(NF.err)}</p>`;
+  if (NF.ok) h += `<p class="o" role="status">${esc(NF.ok)}</p>`;
+  if (j && !NF.busy) {
+    const seg = (f, o) => `<div class="sg17">${o.map(([v, t]) => `<button type="button" data-nfs="${f}" data-v="${v}" class="${j[f] === v ? "on" : ""}" aria-pressed="${j[f] === v}">${t}</button>`).join("")}</div>`,
+      dt = (f, t, n) => `<div><label for="nf_${f}">${t}</label><input id="nf_${f}" data-nf="${f}" data-dt="1" inputmode="numeric" maxlength="10" placeholder="วว/ดด/ปปปป พ.ศ." value="${esc(j["_" + f] ?? iso2be(j[f]))}"><div class="m" id="nfn_${f}">${n}</div></div>`;
+    h += `<div class="im18">${J.length > 1 ? `<div class="sg17 tb23">${J.map((q, i) => `<button type="button" data-nfj="${i}" class="${i === NF.k ? "on" : ""}">ใบที่ ${i + 1}${q.pg.length > 1 ? ` (${q.pg.length} หน้า)` : ""}</button>`).join("")}</div>` : ""}
+<div class="nfe ${j.pg.length ? "" : "no"}">${j.pg.length ? `<div class="nfi">${j.pg.map((g, i) => `<figure><img src="${g.u}" alt="แบบฟอร์มหน้า ${i + 1}" data-nfz="1">${i ? `<button class="b s" type="button" data-nfsp="${i}">แยกหน้านี้เป็นอีกใบ</button>` : ""}</figure>`).join("")}</div>` : ""}
+<div class="nff"><h3>${j.id ? "แก้ไขแบบฟอร์ม" : "ตรวจกับภาพก่อนบันทึก"}</h3>${j.r && j.r.no ? `<p class="w">อ่านค่าอัตโนมัติไม่ได้ (${esc(j.r.no)}) กรอกเองได้</p>` : ""}
+<div><label for="nf_hn">HN</label><input id="nf_hn" data-nf="hn" list="nfhn" autocomplete="off" value="${esc(j.hn)}" ${j.id ? "disabled" : ""}><datalist id="nfhn">${S.pts.map((p) => `<option value="${esc(p.hn)}">${esc(p.nm)}</option>`).join("")}</datalist><div class="m" id="nfw">${nfWho(j)}</div></div>
+<div><label for="nf_drug">ยา</label><input id="nf_drug" data-nf="drug" list="nfdr" autocomplete="off" value="${esc(j.drug)}"><datalist id="nfdr">${NF_DRUG.map((d) => `<option value="${d}">`).join("")}</datalist></div>
+<div><label>ชนิดแบบฟอร์ม</label>${seg("k", [["1", "ขอครั้งแรก"], ["2", "ขอต่อเนื่อง"]])}</div>
+<div class="nf2">${dt("d", nfDay[j.k] || "วันที่บนแบบฟอร์ม", j.d ? fmtBE(j.d) : "")}${dt("due", j.k === "1" ? "ใช้ยาได้ถึงวันที่" : "ต้องประเมินซ้ำภายใน", nfDueNote(j))}</div>
+<div><label>ผลอนุมัติ</label>${seg("st", [["ok", "อนุมัติ"], ["wait", "รออนุมัติ"], ["no", "ไม่อนุมัติ"]])}</div>
+<div class="nf2">${dt("apd", "วันที่อนุมัติ (ถ้ามี)", j.apd ? fmtBE(j.apd) : "")}<div><label for="nf_note">หมายเหตุ</label><input id="nf_note" data-nf="note" maxlength="200" value="${esc(j.note)}"></div></div>
+<div id="nfm">${nfMsg(j)}</div>${!j.id && NF.k > 0 && !J[NF.k - 1].id ? '<button class="b s" type="button" id="nfmg">รวมกับใบก่อนหน้า</button>' : ""}</div></div></div>`;
+  }
+  el.innerHTML = h;
+}
+/* เติม / ให้ตอนพิมพ์วันที่ เหมือนช่องวันเกิด */
+function nfMask(e) {
+  const t = e.target;
+  /* 3/9/2569 ที่ใส่ / เองแบบเลขตัวเดียว ไม่จัดใหม่ */
+  if ((e.inputType || "").startsWith("delete") || !/^[\d/]*$/.test(t.value) || /^\d\/|^\d\d\/\d\//.test(t.value)) return;
+  const d = t.value.replace(/\//g, "").slice(0, 8);
+  t.value = d.length > 4 ? d.slice(0, 2) + "/" + d.slice(2, 4) + "/" + d.slice(4) : d.length > 2 ? d.slice(0, 2) + "/" + d.slice(2) : d;
+}
+function nfInput(t) {
+  const j = NF.J && NF.J[NF.k],
+    f = t.dataset.nf;
+  if (!j || !f) return;
+  if (t.dataset.dt) {
+    j["_" + f] = t.value;
+    const v = t.value.trim() ? d22(t.value.trim()) || null : "";
+    j[f] = v;
+    if (f === "due") j.man = !!t.value.trim();
+    if (f !== "due") $("#nfn_" + f).innerHTML = v ? fmtBE(v) : v === null && t.value.length >= 10 ? '<span class="e">รูปแบบไม่ถูกต้อง</span>' : "";
+  } else j[f] = t.value;
+  if (f === "hn") $("#nfw").innerHTML = nfWho(j);
+  if ((f === "d" || f === "drug") && !j.man) {
+    j.due = nfAuto(j);
+    delete j._due;
+    $("#nf_due").value = iso2be(j.due);
+  }
+  if (["d", "drug", "due"].includes(f)) $("#nfn_due").innerHTML = nfDueNote(j);
+  /* แก้ค่าหลังติ๊กแล้ว ต้องตรวจกับภาพใหม่ */
+  if (!["note", "nm"].includes(f)) j.ck = false;
+  $("#nfm").innerHTML = nfMsg(j);
+}
+
+/* ---------- หน้าแบบฟอร์มกำกับยา ---------- */
+function nfRows() {
+  const q = NF.q.trim().toLowerCase(),
+    A = nfList(),
+    L = A.filter((r) => (NF.f === "all" || (NF.f === "todo" ? r.s.todo : r.last)) && (!q || `${r.p.hn} ${r.p.nm} ${r.x.drug}`.toLowerCase().includes(q)));
+  return L.length
+    ? L.map(({ p, x, s }) => {
+        const k = `data-hn="${esc(p.hn)}" data-id="${esc(x.id)}"`;
+        return `<div class="nfr"><div><b>${esc(p.nm)}</b><div class="m">HN ${esc(p.hn)}</div></div><div><b>${esc(x.drug)}</b> ${esc(NF_K[x.k] || "")}<div class="m">${nfDay[x.k] || "วันที่"} ${fmtBE(x.d)}${x.note ? " · " + esc(x.note) : ""}</div></div><div><span class="${s.c}">${esc(s.t)}</span><div class="m">${x.due ? "ครบกำหนด " + fmtBE(x.due) : ""}</div></div>
+<div class="r"><button class="b" type="button" data-nfa="view" ${k}>เปิดดู</button><button class="b s" type="button" data-nfa="edit" ${k}>แก้ไข</button>${s.o === 9 ? "" : `<button class="b s" type="button" data-nfa="off" ${k}>${x.off ? "ใช้ยาต่อ" : "หยุดยา"}</button>`}${nfCan(x) ? `<button class="b s" type="button" data-nfa="del" ${k}>${NF.del === x.id ? "ยืนยันลบ" : "ลบ"}</button>` : ""}</div></div>`;
+      }).join("")
+    : `<p class="m">${A.length ? "ไม่มีรายการตามที่เลือก" : "ยังไม่มีแบบฟอร์ม แนบรูปหรือไฟล์สแกนด้านบนเพื่อเริ่มเก็บ"}</p>`;
+}
+function vNf() {
+  const A = nfList(),
+    n = { now: A.filter((r) => r.last).length, todo: A.filter((r) => r.s.todo).length, all: A.length };
+  return `<div class="card"><h2>แนบแบบฟอร์มกำกับการใช้ยา (บัญชี R2 หรือ จ(2) เดิม)</h2><label class="rxdz" id="nfdz"><b>เลือกหรือลากรูปหรือไฟล์สแกนมาวาง</b><br><span class="m">หลายไฟล์พร้อมกันได้ แอปอ่าน HN ยา และวันที่ให้ แล้วคุณตรวจก่อนบันทึก</span><input id="nff" type="file" accept="image/*,application/pdf" multiple style="display:none"></label><p class="m" style="margin:8px 0 0">${nfOnCloud() ? "ไฟล์เก็บบนคลาวด์ เปิดได้ทุกเครื่องที่เข้าสู่ระบบ" : "ไฟล์เก็บในเครื่องนี้เท่านั้น เครื่องอื่นเห็นเฉพาะยาและวันครบกำหนด"}</p><div id="nfp"></div></div>
+<div class="card"><div class="t17"><h2>แบบฟอร์มที่เก็บไว้</h2><div class="sg17" id="nft">${[["now", "ใบล่าสุด"], ["todo", "ต้องทำ"], ["all", "ทั้งหมด"]].map(([k, t]) => `<button type="button" data-nft="${k}" class="${NF.f === k ? "on" : ""}">${t} ${n[k]}</button>`).join("")}</div></div><input id="nfq" type="search" placeholder="ค้นหา HN ชื่อ หรือยา" aria-label="ค้นหาแบบฟอร์ม" value="${esc(NF.q)}"><div id="nfl">${nfRows()}</div></div>`;
+}
+function bNf() {
+  nfPanel();
+  const z = $("#nfdz"),
+    i = $("#nff"),
+    P = $("#nfp");
+  i.onchange = () => {
+    const F = [...i.files];
+    i.value = "";
+    if (F.length) nfAdd(F);
+  };
+  z.ondragover = (e) => (e.preventDefault(), z.classList.add("dg"));
+  z.ondragleave = () => z.classList.remove("dg");
+  z.ondrop = (e) => (e.preventDefault(), z.classList.remove("dg"), e.dataTransfer.files.length && nfAdd([...e.dataTransfer.files]));
+  $("#nfq").oninput = (e) => ((NF.q = e.target.value), ($("#nfl").innerHTML = nfRows()));
+  $("#nft").onclick = (e) => {
+    const b = e.target.closest("[data-nft]");
+    if (b) (NF.f = b.dataset.nft), render();
+  };
+  P.oninput = (e) => {
+    if (e.target.dataset.dt) nfMask(e);
+    nfInput(e.target);
+  };
+  P.onchange = (e) => {
+    if (e.target.id !== "nfck") return;
+    NF.J[NF.k].ck = e.target.checked;
+    $("#nfm").innerHTML = nfMsg(NF.J[NF.k]);
+  };
+  P.onclick = (e) => {
+    const b = e.target.closest("button,img"),
+      J = NF.J,
+      j = J && J[NF.k];
+    if (!b || !j) return;
+    const d = b.dataset;
+    if (d.nfz) return b.parentNode.classList.toggle("z");
+    if (b.id === "nfsv") return nfSave();
+    if (j.sv) return;
+    if (d.nfj) NF.k = +d.nfj;
+    else if (d.nfs) {
+      j[d.nfs] = d.v;
+      j.ck = false;
+      if (d.nfs === "k" && !j.man) (j.due = nfAuto(j)), delete j._due;
+    } else if (d.nfsp) {
+      const g = j.pg.splice(+d.nfsp, 1)[0];
+      J.splice(NF.k + 1, 0, nfDraft(g, {}));
+      j.ck = false;
+    } else if (b.id === "nfmg") {
+      J[NF.k - 1].pg.push(...j.pg);
+      J[NF.k - 1].ck = false;
+      J.splice(NF.k, 1);
+      NF.k--;
+    } else if (b.id === "nfx") nfOut(j);
+    else return;
+    nfPanel();
+  };
+  $("#nfl").onclick = async (e) => {
+    const b = e.target.closest("[data-nfa]");
+    if (!b) return;
+    const { nfa, hn, id } = b.dataset,
+      x = ((S.pts.find((p) => p.hn === hn) || {}).naf || []).find((y) => y.id === id);
+    if (!x) return render();
+    if (nfa === "view") return nfView(hn, x);
+    if (nfa === "off") return nfPatch(hn, id, (L) => L.map((y) => (y.id === id ? { ...y, off: y.off ? "" : todayIso() } : y)));
+    if (nfa === "edit") {
+      if (NF.busy) return;
+      const J = (NF.J = NF.J || []);
+      let i = J.findIndex((q) => q.id === id);
+      if (i < 0) i = J.push({ id, pg: [], hn, nm: "", drug: x.drug, k: x.k, d: x.d, due: x.due, st: x.st, apd: x.apd || "", note: x.note || "", man: x.due !== nfAuto(x) }) - 1;
+      NF.k = i;
+      NF.ok = NF.err = "";
+      nfPanel();
+      return $("#nfp").scrollIntoView({ block: "center" });
+    }
+    if (NF.del === id) return nfRemove(hn, id);
+    NF.del = id;
+    $("#nfl").innerHTML = nfRows();
+  };
+}
+
+/* ---------- เปิดดูและพิมพ์ · อยู่ใต้หน้าล็อก (#lg z-index 999) เพื่อไม่ให้เห็นเลขบัตรตอนล็อกหน้าจอ ---------- */
+function nfClose() {
+  const v = $("#nfv");
+  if (v) v.remove();
+  NF.url.forEach((u) => URL.revokeObjectURL(u));
+  NF.url.clear();
+}
+async function nfView(hn, x) {
+  nfClose();
+  const p = S.pts.find((y) => y.hn === hn) || {},
+    v = document.createElement("div");
+  v.id = "nfv";
+  v.className = "noprint";
+  v.setAttribute("role", "dialog");
+  v.setAttribute("aria-label", "แบบฟอร์มกำกับการใช้ยา");
+  v.innerHTML = `<div class="nfb"><div><b>${esc(p.nm)}</b> <span class="m">HN ${esc(hn)} · ${esc(x.drug)} ${NF_K[x.k] || ""} · ${nfDay[x.k]} ${fmtBE(x.d)}</span></div><div class="r" style="margin:0"><button class="b" type="button" id="nfpr" disabled>พิมพ์</button><button class="b s" type="button" id="nfcl">ปิด</button></div></div><div class="nfs"><p class="m" role="status"><span class="sp23"></span> กำลังเปิดไฟล์…</p></div>`;
+  document.body.appendChild(v);
+  $("#nfcl").onclick = nfClose;
+  $("#nfcl").focus();
+  const body = v.querySelector(".nfs");
+  try {
+    const U = [];
+    for (const f of x.f || []) U.push(await nfGet(x, f));
+    if (!v.isConnected) return nfClose();
+    body.innerHTML = U.map((u, i) => `<img src="${u}" alt="หน้า ${i + 1}">`).join("");
+    $("#nfpr").disabled = false;
+    $("#nfpr").onclick = () => nfPrint(U);
+  } catch (e) {
+    if (v.isConnected) body.innerHTML = `<p class="e" role="alert">เปิดไฟล์ไม่ได้: ${esc(e.message || e)}</p>`;
+  }
+}
+function nfPrint(U) {
+  const f = document.createElement("iframe");
+  f.style.cssText = "position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0";
+  f.srcdoc = `<!DOCTYPE html><html><head><title>แบบฟอร์มกำกับการใช้ยา</title><style>@page{size:A4 portrait;margin:6mm}body{margin:0}img{display:block;width:100%;height:284mm;object-fit:contain;break-after:page}img:last-child{break-after:auto}</style></head><body>${U.map((u) => `<img src="${u}">`).join("")}</body></html>`;
+  f.onload = () => {
+    f.contentWindow.onafterprint = () => setTimeout(() => f.remove(), 500);
+    f.contentWindow.focus();
+    f.contentWindow.print();
+  };
+  document.body.appendChild(f);
+}
+addEventListener("keydown", (e) => e.key === "Escape" && $("#nfv") && !V.locked && nfClose());
+
+/* ---------- เมนู ภาพรวม และการเข้ารหัสไฟล์ในเครื่อง ---------- */
+TABS.naf = "แบบฟอร์มกำกับยา";
+NM18.pt = "รายชื่อผู้ป่วย";
+NM18.naf = "แบบฟอร์มกำกับยา";
+NAV18.find((g) => g[0] === "pt")[3].push("naf");
+function nfCard() {
+  const L = nfList().filter((r) => r.s.todo);
+  return L.length ? `<div class="card" id="nfd"><div class="t17"><h2>แบบฟอร์มกำกับยาที่ต้องทำ (${L.length})</h2><button class="b s" type="button" data-nfgo="">ดูทั้งหมด</button></div>${L.slice(0, 10).map(({ p, x, s }) => `<div class="ar cl" data-nfgo="${esc(p.hn)}"><b>${esc(p.nm)}</b> <span class="m">(${esc(p.hn)})</span> <span class="pc">${esc(x.drug)}</span> <span class="${s.c}">${esc(s.t)}</span></div>`).join("")}</div>` : "";
+}
+{
+  const _b = bDash;
+  bDash = function () {
+    _b.apply(this, arguments);
+    const h = nfCard(),
+      g = h && $("#app .bn17");
+    if (g) g.insertAdjacentHTML("beforebegin", h);
+  };
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest && e.target.closest("[data-nfgo]");
+    if (!t) return;
+    Object.assign(NF, { f: "todo", q: t.dataset.nfgo });
+    S.tab = "naf";
+    render();
+    scrollTo(0, 0);
+  });
+  const e = document.createElement("style");
+  e.textContent = `.nfe{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;margin-top:10px;align-items:start}.nfe.no{grid-template-columns:minmax(0,640px)}.nfi{max-height:76vh;overflow:auto;border-radius:14px;background:var(--bd)}.nfi figure{margin:0 0 8px;overflow:auto}.nfi img{display:block;width:100%;cursor:zoom-in}.nfi .z img{width:200%;max-width:none;cursor:zoom-out}.nfi .b{margin:6px}.nff{display:grid;gap:12px}.nff h3,.nff p{margin:0}.nff .sg17,.im18 .tb23{background:var(--card)}.nf2{display:grid;grid-template-columns:1fr 1fr;gap:12px}#nfm{display:grid;gap:8px}#nfw input{margin-top:6px}.nfr{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.3fr) minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--bd)}.nfr:last-child{border:0}.nfr .r{margin:0}.nfr .b{padding:8px 13px}#nfq{margin-bottom:4px}
+#nfv{position:fixed;inset:0;z-index:900;background:var(--bg);display:flex;flex-direction:column}.nfb{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;background:var(--card);box-shadow:var(--sh)}.nfs{flex:1;overflow:auto;padding:16px}.nfs img{display:block;width:100%;max-width:900px;margin:0 auto 16px;background:#fff}
+@media(max-width:1000px){.nfr{grid-template-columns:1fr 1fr}.nfr .r{grid-column:1/-1}}@media(max-width:699px){.nfe,.nf2{grid-template-columns:minmax(0,1fr)}.nfi{max-height:52vh}.nfr{grid-template-columns:minmax(0,1fr)}.nfs{padding:8px}}`;
+  document.head.appendChild(e);
+}
 
 /* ===== v22 (2026-12-23): นำเข้าประวัติการให้ยาจาก Excel (1 แถวต่อครั้ง มีขนาดยาจริง) =====
    รู้จักไฟล์จากหัวตาราง: HN + วันที่ + "Dose ยา" หรือ "ยาที่ได้" · อ่านทุกแผ่นงาน แผ่นรายชื่อใช้เติมชื่อ วันเกิด และผู้ป่วยที่ยังไม่มี visit
