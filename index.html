@@ -364,17 +364,17 @@ function age(p){if(p.dob){const a=ageAt(p.dob);if(a!=null)return a}if(p.age==nul
 function render(){$("#nav").innerHTML=Object.entries(TABS).map(([k,v])=>`<button class="${S.tab===k?"on":""}" data-t="${k}">${v}</button>`).join("");
  $("#nav").onclick=e=>{const t=e.target.dataset.t;if(t){S.tab=t;render()}};
  const f={dash:vDash,cal:vCal,pt:vPt,calc:vCalc,drug:vDrug,st:vSt,pc:vPc,rp:vRp,conn:vConn}[S.tab];$("#app").onclick=null;$("#app").innerHTML=f();({dash:bDash,cal:bCal,pt:bPt,calc:bCalc,drug:bDrug,st:bSt,pc:bPc,rp:bRp,conn:bConn}[S.tab]||(()=>{}))()}
-function vPt(){return`${vImp()}<div class="card"><h2>เพิ่ม/แก้ไขผู้ป่วย</h2><div class="g">
+function vPt(){return`${vImp()}<div class="card" id="ls26"><div class="t17"><h2>รายชื่อผู้ป่วย (${S.pts.length})</h2><button class="b s" type="button" id="nw26">+ เพิ่มผู้ป่วยใหม่</button></div><label for="q">ค้นหาผู้ป่วย</label><input id="q" type="search" autocomplete="off" placeholder="พิมพ์ HN ชื่อ นามสกุล สูตรยา หรือ Diagnosis" oninput="fq()" style="margin-bottom:8px"><div class="tw" id="pls26"><table><thead><tr><th>HN</th><th>ชื่อ-สกุล</th><th>อายุ</th><th>Protocol</th><th>Diagnosis</th><th>Visit</th><th></th></tr></thead><tbody id="pl">${plist("")}</tbody></table></div></div><!--td22-->
+<div class="card" id="pf26"><h2>เพิ่ม/แก้ไขผู้ป่วย</h2><div class="g">
 <div><label>HN</label><input id="hn"></div><div><label>ชื่อ-สกุล</label><input id="nm"></div>
 <div><label>เพศ</label><select id="sx"><option value="">ไม่ระบุ</option><option value="F">หญิง</option><option value="M">ชาย</option></select></div>
 <div><label>วันเกิด (วว/ดด/ปปปป พ.ศ.)</label><input id="dob" placeholder="เช่น 15/03/2513" inputmode="numeric" maxlength="10" oninput="dobF(event)"><div class="m" id="dobh"></div></div><div><label>Diagnosis</label><input id="dx"></div><div><label>Protocol</label><input id="pc"></div></div>
-${prior20F()}<div class="r"><button class="b" id="sp">บันทึกผู้ป่วย</button><label class="b s" style="color:var(--pr)">📥 เพิ่มรายชื่อจากไฟล์ Excel/CSV<input id="imf" type="file" accept=".xlsx,.csv,.txt" style="display:none"></label><button class="b s" id="tpl">ดาวน์โหลดแม่แบบ</button><span class="m" id="pm">HN เดิมจะถูกอัปเดต</span></div></div>
-<div class="card"><h2>รายชื่อผู้ป่วย (${S.pts.length})</h2><input id="q" placeholder="ค้นหา HN หรือชื่อ" oninput="fq()" style="margin-bottom:8px"><div class="tw"><table><thead><tr><th>HN</th><th>ชื่อ-สกุล</th><th>อายุ</th><th>Protocol</th><th>Diagnosis</th><th>Visit</th><th></th></tr></thead><tbody id="pl">${plist("")}</tbody></table></div></div>`}
-function plist(q){return S.pts.filter(p=>(p.hn+p.nm).includes(q)).map(p=>`<tr class="cl" data-h="${esc(p.hn)}"><td>${esc(p.hn)}</td><td>${esc(p.nm)}</td><td>${age(p)??"-"}</td><td>${esc(p.pc)}</td><td>${esc(p.dx)}</td><td>${S.vis.filter(v=>v.hn===p.hn).length}</td><td><button class="b s" data-e="${esc(p.hn)}">แก้ไข</button>${p.sx?"":' <span class="w">ไม่ระบุเพศ</span>'}</td></tr>`).join("")||`<tr><td colspan=7 class="m">ยังไม่มีผู้ป่วย</td></tr>`}
+${prior20F()}<div class="r"><button class="b" id="sp">บันทึกผู้ป่วย</button><label class="b s" style="color:var(--pr)">📥 เพิ่มรายชื่อจากไฟล์ Excel/CSV<input id="imf" type="file" accept=".xlsx,.csv,.txt" style="display:none"></label><button class="b s" id="tpl">ดาวน์โหลดแม่แบบ</button><span class="m" id="pm">HN เดิมจะถูกอัปเดต</span></div></div>`}
+function plist(q){const Q=String(q||"").toLowerCase().split(/\s+/).filter(Boolean);return S.pts.filter(p=>{const h=[p.hn,p.nm,p.pc,p.dx].join(" ").toLowerCase();return Q.every(w=>h.includes(w))}).map(p=>`<tr class="cl" data-h="${esc(p.hn)}"><td>${esc(p.hn)}</td><td>${esc(p.nm)}</td><td>${age(p)??"-"}</td><td>${esc(p.pc)}</td><td>${esc(p.dx)}</td><td>${S.vis.filter(v=>v.hn===p.hn).length}</td><td><button class="b s" data-e="${esc(p.hn)}">แก้ไข</button>${p.sx?"":' <span class="w">ไม่ระบุเพศ</span>'}</td></tr>`).join("")||`<tr><td colspan=7 class="m">${Q.length||S.inc15?"ไม่พบผู้ป่วยที่ค้นหา":"ยังไม่มีผู้ป่วย"}</td></tr>`}
 window.fq=()=>{$("#pl").innerHTML=plist($("#q").value)};
 function bPt(){bImp();$("#imf").onchange=e=>{const f=e.target.files[0];if(f)impFile(f);e.target.value=""};$("#tpl").onclick=tplCsv;$("#sp").onclick=async()=>{const hn=$("#hn").value.trim(),nm=$("#nm").value.trim();if(!hn||!nm){$("#pm").textContent="กรุณากรอก HN และชื่อ";return}
  const dob=be2iso($("#dob").value);if(dob===null){$("#pm").innerHTML='<span class="e">วันเกิดไม่ถูกต้อง ใช้ วว/ดด/ปปปป พ.ศ.</span>';return}const old={...(S.pts.find(x=>x.hn===hn)||{})};delete old.id;if(dob){delete old.age;delete old.aged}await savePt({...old,hn,nm,sx:$("#sx").value,dob,dx:$("#dx").value,pc:$("#pc").value,...prior20R()});S.hn=hn;S.tab="calc";render()};
- $("#pl").onclick=e=>{const ed=e.target.dataset.e;if(ed!=null){const p=S.pts.find(x=>x.hn===ed);if(p){$("#hn").value=p.hn;$("#nm").value=p.nm||"";$("#sx").value=p.sx||"";$("#dob").value=iso2be(p.dob);dobH();$("#dx").value=p.dx||"";$("#pc").value=p.pc||"";prior20W(p);$("#pm").textContent="กำลังแก้ไข HN "+p.hn+" (อายุ "+(age(p)??"-")+" ปี)";scrollTo(0,0)}return}const t=e.target.closest("tr");if(t&&t.dataset.h){S.hn=t.dataset.h;S.tab="calc";render()}}}
+ $("#pl").onclick=e=>{const ed=e.target.dataset.e;if(ed!=null){const p=S.pts.find(x=>x.hn===ed);if(p){ptLoad(p);$("#pf26").scrollIntoView({block:"start"})}return}const t=e.target.closest("tr");if(t&&t.dataset.h){S.hn=t.dataset.h;S.tab="calc";render()}}}
 function vCalc(){const p=S.pts.find(x=>x.hn===S.hn);
  const opts=S.pts.map(x=>`<option value="${esc(x.hn)}" ${x.hn===S.hn?"selected":""}>${esc(x.hn)} – ${esc(x.nm)}</option>`).join("");
  const L=[["wt","น้ำหนัก (kg)"],["ht","ส่วนสูง (cm)"],["sc","SCr (mg/dL)"],["hb","Hb (g/dL)"],["hct","Hct (%)"],["wbc","WBC"],["anc","ANC"],["plt","Plt"],["ast","AST"],["alt","ALT"],["alp","ALP"],["tb","T.bili"]];
@@ -520,7 +520,7 @@ function bConn(){bUsers();$("#sa").onclick=async()=>{{const o={...S.al};["wbc","
  $("#xv").onclick=()=>dl("visits.csv",[["HN","วันที่","Cycle","น้ำหนัก","ส่วนสูง","BSA","SCr","Hb","WBC","ANC","Plt","AST","ALT","ALP","T.bili","สถานะ","เหตุผลที่ยกเลิก","รายการยา"],...S.vis.map(v=>[v.hn,v.date,v.cy,v.wt,v.ht,v.bsa&&v.bsa.toFixed(2),v.sc,v.hb,v.wbc,v.anc,v.plt,v.ast,v.alt,v.alp,v.tb,v.st||"ได้ยา",v.void?v.void.why:"",(v.orders||[]).map(o=>o.n+" "+o.dose+" "+UNI([o.n])).join("; ")])]);
  $("#im").onchange=e=>{const f=e.target.files[0];if(f)impFile(f)};
  $("#bk").onclick=bkSave;$("#rs").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)bkLoad(f)};
- $("#clr").onclick=async()=>{if(!confirm("ลบผู้ป่วย visit สต็อก ขวดที่เปิด ใบสั่งแพทย์ที่แนบ protocol/ยาที่เพิ่มเอง และการตั้งค่าทั้งหมดในเครื่องนี้? (กู้คืนไม่ได้ถ้าไม่ได้สำรองไว้)"))return;try{await idbDo("readwrite",s=>s.clear())}catch(e){$("#bkm").innerHTML='<span class="e">ลบใบสั่งแพทย์ที่แนบไม่สำเร็จ ยังไม่ได้ล้างข้อมูล</span>';return}[...BK,...BK2].forEach(k=>LS.removeItem(k));LS.setItem(LK,"{}");LS.flush().then(()=>location.reload())}}
+ $("#clr").onclick=async()=>{if(!confirm("ลบผู้ป่วย visit สต็อก ขวดที่เปิด ใบสั่งแพทย์ที่แนบ protocol/ยาที่เพิ่มเอง และการตั้งค่าทั้งหมดในเครื่องนี้? (กู้คืนไม่ได้ถ้าไม่ได้สำรองไว้)"))return;try{await idbDo("readwrite",s=>s.clear())}catch(e){$("#bkm").innerHTML='<span class="e">ลบใบสั่งแพทย์ที่แนบไม่สำเร็จ ยังไม่ได้ล้างข้อมูล</span>';return}[...BK,...BK2].forEach(k=>LS.removeItem(k));LS.setItem(LK,"{}");LS.flush().then(reload26)}}
 /* ===== v11: วันเกิด พ.ศ. · นำเข้าผู้ป่วยจาก Excel/CSV · แนบใบสั่งแพทย์ · ใบสั่งผลิต A4 · ฉลาก 80x50 ===== */
 const pad2=n=>String(n).padStart(2,"0"),MTH=["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
 function todayIso(){const d=new Date();return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate())}
@@ -639,7 +639,7 @@ const pc$=()=>({p:S.pts.find(x=>x.hn===S.hn),dt:($("#dt")||{}).value||"",cy:($("
 /* ===== v12: เข้าสู่ระบบ + เข้ารหัสข้อมูลในเครื่อง (ใช้เมื่อเปิดไฟล์จากเครื่อง ไม่ผ่าน claude.ai) =====
    ข้อมูลทั้งหมดใน localStorage ถูกเข้ารหัส AES-GCM 256 ด้วยกุญแจข้อมูล (DEK) ตัวเดียว
    DEK ถูกห่อด้วยกุญแจที่ได้จากรหัสผ่านของผู้ใช้แต่ละคน (PBKDF2-SHA256 600,000 รอบ) ไม่มีการเก็บรหัสผ่าน */
-const V={on:false,key:null,raw:null,map:new Map(),VK:LK+"_vault",UK:LK+"_users",FK:LK+"_fail",t:null,user:null,idle:null,IDLE:15};
+const V={on:false,key:null,raw:null,map:new Map(),VK:LK+"_vault",UK:LK+"_users",FK:LK+"_fail",t:null,user:null,idle:null,IDLE:60};
 const LS={getItem(k){if(V.on)return V.map.has(k)?V.map.get(k):null;try{return localStorage.getItem(k)}catch(e){return null}},
  setItem(k,v){if(V.on){V.map.set(k,String(v));clearTimeout(V.t);V.t=setTimeout(vFlush,150)}else try{localStorage.setItem(k,v)}catch(e){}},
  removeItem(k){if(V.on){V.map.delete(k);clearTimeout(V.t);V.t=setTimeout(vFlush,150)}else try{localStorage.removeItem(k)}catch(e){}},
@@ -663,7 +663,7 @@ async function vOpen(raw,user){V.raw=raw;V.key=await crypto.subtle.importKey("ra
  V.on=true;V.user=user;chip();idleArm()}
 function idleArm(){const r=()=>{clearTimeout(V.idle);V.idle=setTimeout(()=>lockNow("ล็อกอัตโนมัติ: ไม่มีการใช้งาน "+V.IDLE+" นาที"),V.IDLE*60000)};["click","keydown","mousemove","touchstart","scroll"].forEach(e=>addEventListener(e,r,{passive:true}));r();
  addEventListener("visibilitychange",()=>{if(document.hidden)vFlush()});addEventListener("pagehide",()=>{vFlush()})}
-async function lockNow(msg){await vFlush();try{sessionStorage.setItem("chemorx_lockmsg",msg||"")}catch(e){}location.reload()}
+async function lockNow(msg){await vFlush();try{sessionStorage.setItem("chemorx_lockmsg",msg||"")}catch(e){}reload26()}
 function chip(){const h=document.querySelector("header");if(!h||!V.user)return;let c=$("#uchip");if(!c){c=document.createElement("div");c.id="uchip";h.appendChild(c)}c.innerHTML=`👤 ${esc(V.user.name)}${V.user.role==="admin"?" (ผู้ดูแล)":""} <button id="ulo">ออกจากระบบ</button>`;$("#ulo").onclick=()=>lockNow("ออกจากระบบแล้ว")}
 const LCSS=`#lg{position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:linear-gradient(135deg,#f4effc,#fbeef7);font:15px/1.5 Sarabun,"Leelawadee UI",Tahoma,sans-serif;color:#1d1530;overflow:auto;padding:20px}
 #lg .lc{background:#fff;width:min(384px,100%);border-radius:16px;box-shadow:0 10px 40px #4b1d8a1f;padding:34px 32px 28px;text-align:center}#lg img{height:90px}#lg h1{margin:8px 0 2px;font-size:22px}#lg .sub{color:#7a7190;font-size:14px;margin-bottom:22px}
@@ -2148,7 +2148,7 @@ function inc15n(){return S.pts.filter(p=>MIS15(p).length).length}
 {const _b=bPt;bPt=function(){_b();const h=document.querySelector("#pl")&&document.querySelector("#q");if(!h)return;
  const n=inc15n();h.insertAdjacentHTML("afterend",`<label class="m" style="display:inline-flex;gap:6px;align-items:center;margin:0 0 8px 10px"><input type="checkbox" id="inc15" style="width:auto" ${S.inc15?"checked":""}> แสดงเฉพาะผู้ป่วยข้อมูลไม่ครบ (${n})</label>`);
  $("#inc15").onchange=e=>{S.inc15=e.target.checked;fq()};if(S.inc15)fq();
- if(S.ed15){const hn=S.ed15;S.ed15=null;const b=[...document.querySelectorAll("#pl [data-e]")].find(x=>x.dataset.e===hn);if(b)b.click();else{const p=S.pts.find(x=>x.hn===hn);if(p){$("#hn").value=p.hn;$("#nm").value=p.nm||"";$("#sx").value=p.sx||"";$("#dob").value=iso2be(p.dob);dobH();$("#dx").value=p.dx||"";$("#pc").value=p.pc||""}}
+ if(S.ed15){const hn=S.ed15;S.ed15=null;const p=S.pts.find(x=>x.hn===hn);if(p){ptLoad(p);$("#pf26").scrollIntoView({block:"start"})}
   const f=[["sx",!$("#sx").value],["dob",!$("#dob").value&&age(S.pts.find(x=>x.hn===hn)||{})==null],["dx",!$("#dx").value],["pc",!$("#pc").value]].find(x=>x[1]);if(f)$("#"+f[0]).focus()}}}
 {const _c=bCalc;bCalc=function(){_c();const p=S.pts.find(x=>x.hn===S.hn);if(!p)return;const ms=MIS15(p);if(!ms.length)return;const g=document.querySelector("#ps");const card=g&&g.closest(".card");if(!card)return;
  const key=ms.filter(m=>KEY15.includes(m));card.insertAdjacentHTML("beforeend",`<div id="mis15" style="margin-top:10px;padding:8px 10px;border-radius:10px;border:1px solid var(--bd);font-size:14px"><span class="w">⚠ ข้อมูลผู้ป่วยไม่ครบ: ${esc(ms.join(", "))}</span>${key.length?`<br><span class="m">ไม่มี${esc(key.join(" และ "))} จึงคำนวณ CrCl (Cockcroft-Gault) และขนาด Carboplatin แบบ AUC ไม่ได้</span>`:""} <button class="b s" id="mis15b" style="margin-left:6px">เติมข้อมูล</button></div>`);
@@ -2335,7 +2335,7 @@ function pass18(go) {
   };
   const _p = printDoc;
   printDoc = function (how) {
-    return (document.body.dataset.p || "po") === "ap" ? _p(how) : pass18(() => _p(how));
+    return ["ap", "gd"].includes(document.body.dataset.p) ? _p(how) : pass18(() => _p(how));
   };
   const _s = saveVis;
   saveVis = function (v) {
@@ -2583,7 +2583,7 @@ async function bkLoad(f) {
     K.forEach((k) => LS.removeItem(k));
     Object.entries(nx).forEach(([k, v]) => LS.setItem(k, v));
     await LS.flush();
-    location.reload();
+    reload26();
   } catch (e) {
     M('<span class="e">กู้คืนไม่สำเร็จ: ' + esc(e.message || "ไฟล์ไม่ถูกต้อง") + "</span>");
   }
@@ -2921,7 +2921,7 @@ function hist20() {
         const x = v.st === VOID20,
           why = x && v.void ? `ยกเลิกโดย ${v.void.by || "-"}: ${v.void.why}` : "",
           rx = (v.orders || []).map((o) => o.n + " " + (o.txt || o.dose + " " + UNI([o.n]))).join(", ");
-        return `<tr${x ? ' style="opacity:.6"' : ""}><td>${fmtBE(v.date)}${v.ty ? " · " + esc(v.ty) : ""}${v.rx && v.rx.length ? " 📎" : ""}${v.imp ? ' <span class="m">Excel</span>' : ""}</td><td>${esc(v.pc)}${v.st && v.st !== "ได้ยา" ? ' <span class="w">' + esc(v.st) + "</span>" : ""}</td><td>${v.cyt ? esc(v.cyt) : esc(v.cy) + (v.cd ? " D" + esc(v.cd) : "")}</td><td>${v.bsa ? (+v.bsa).toFixed(2) : "-"}</td><td>${esc(v.anc ?? "-")}</td><td>${esc(v.plt ?? "-")}</td><td style="white-space:normal"${x ? "" : ` data-h19="${esc(key19(v))}"`}>${x ? `<s>${esc(rx)}</s><br><span class="w">${esc(why)}</span>` : ord19(v)}</td><td>${x || !given(v) ? "" : `<button class="b s" data-vx="${esc(vid20(v))}">ยกเลิก</button>${v.imp ? ` <button class="b s" data-ev22="${esc(vid20(v))}">แก้ไข</button>` : ""}${v.ed && v.ed.length ? `<div class="m">แก้ไข ${v.ed.length} ครั้ง ล่าสุด ${esc(v.ed[v.ed.length - 1].by || "-")}</div>` : ""}`}</td></tr>`;
+        return `<tr${x ? ' style="opacity:.6"' : ""}><td>${fmtBE(v.date)}${v.ty ? " · " + esc(v.ty) : ""}${v.rx && v.rx.length ? " 📎" : ""}${v.imp ? ' <span class="m">Excel</span>' : ""}</td><td>${esc(v.pc)}${v.st && v.st !== "ได้ยา" ? ' <span class="w">' + esc(v.st) + "</span>" : ""}</td><td>${v.cyt ? esc(v.cyt) : esc(v.cy) + (v.cd ? " D" + esc(v.cd) : "") + (!x && given(v) && !String(v.cy ?? "").trim() ? ` <button class="b s" type="button" data-cy26="${esc(vid20(v))}">ใส่ Cycle</button>` : "")}</td><td>${v.bsa ? (+v.bsa).toFixed(2) : "-"}</td><td>${esc(v.anc ?? "-")}</td><td>${esc(v.plt ?? "-")}</td><td style="white-space:normal"${x ? "" : ` data-h19="${esc(key19(v))}"`}>${x ? `<s>${esc(rx)}</s><br><span class="w">${esc(why)}</span>` : ord19(v)}</td><td>${x || !given(v) ? "" : `<button class="b s" data-vx="${esc(vid20(v))}">ยกเลิก</button>${v.imp ? ` <button class="b s" data-ev22="${esc(vid20(v))}">แก้ไข</button>` : ""}${v.ed && v.ed.length ? `<div class="m">แก้ไข ${v.ed.length} ครั้ง ล่าสุด ${esc(v.ed[v.ed.length - 1].by || "-")}</div>` : ""}`}</td></tr>`;
       })
       .join("") || '<tr><td colspan="8" class="m">ไม่มีประวัติ</td></tr>'
   );
@@ -3425,7 +3425,7 @@ function clUnlockForm(u, msg, onOk) {
       await CL.api.logout();
     } catch (x) {}
     clMarkOk(null);
-    location.reload();
+    reload26();
   };
   f.onsubmit = async (e) => {
     e.preventDefault();
@@ -3460,7 +3460,7 @@ function clUnlockForm(u, msg, onOk) {
         localStorage.removeItem(LV_KEY);
         sessionStorage.setItem("chemorx_lockmsg", "ใส่รหัสผิด 5 ครั้ง กรุณาเข้าสู่ระบบใหม่");
       } catch (x) {}
-      location.reload();
+      reload26();
     }
     B.disabled = false;
     B.textContent = "เข้าใช้งาน";
@@ -3498,7 +3498,7 @@ function clLoginErr(m) {
   try {
     sessionStorage.setItem("chemorx_lockmsg", m);
   } catch (e) {}
-  location.reload();
+  reload26();
 }
 async function clStart() {
   /* กุญแจเข้ารหัสไฟล์ใบสั่งยาที่แนบ (ไฟล์แนบยังเก็บในเครื่องนั้น) */
@@ -4057,7 +4057,7 @@ async function clMigrate() {
       localStorage.setItem("arh_cloud_migrated", todayIso());
     } catch (e) {}
     M(`<span class="o">ย้ายแล้ว ✓ ผู้ป่วย ${lo.p.length} ราย visit ${lo.v.length} ครั้ง${CL.pend ? ` (กำลังส่งอีก ${CL.pend} รายการ)` : ""}</span>`);
-    setTimeout(() => location.reload(), 1500);
+    setTimeout(reload26, 1500);
   } catch (e) {
     M('<span class="e">ย้ายไม่สำเร็จ: ' + esc(clErr(e)) + "</span>");
   }
@@ -4574,10 +4574,10 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
 
 {const _v=vCalc,_b=bCalc;vCalc=function(){return _v().replace('<div id="pim18"></div>','<div id="pim18"></div><div id="dy19"></div>').replace('<div class="card"><h2>คำนวณขนาดยา</h2>','<div id="iv19"></div><div id="bk19"></div><div class="card"><h2>คำนวณขนาดยา</h2>')};
  bCalc=function(){if(S.hn!==S.hn19){S.hn19=S.hn;S.bi19=0;S.id19=null;if(!S.vis.some(v=>v.hn===S.hn&&key19(v)===S.iv19))S.iv19=null}S.cd19=null;S.t19=[1];_b.apply(this,arguments);
-  const re=()=>{bar19();drows();back19()},pr=$("#pr"),oc=pr.onchange;pr.onchange=function(e){S.cd19=null;S.t19=[1];oc.apply(this,arguments);const U=ipd19();if(U)S.t19=[U[0]];setDay19(guess19());bar19();if(S.cd19!=null)drows()};
-  const again=()=>{if(opd19()){setDay19(guess19());re()}back19()};["dt","cy"].forEach(k=>$("#"+k).addEventListener("change",again));
+  const re=()=>{bar19();drows();back19()},pr=$("#pr"),oc=pr.onchange;pr.onchange=function(e){S.cd19=null;S.pk19=0;S.t19=[1];oc.apply(this,arguments);const U=ipd19();if(U)S.t19=[U[0]];setDay19(guess19());bar19();if(S.cd19!=null)drows()};
+  const again=()=>{if(opd19()){if(!S.pk19)setDay19(guess19());re()}back19()};["dt","cy"].forEach(k=>$("#"+k).addEventListener("change",again));
   if(S.pcn){const U=ipd19();if(U)S.t19=[U[0]];setDay19(guess19())}bar19();if(S.cd19!=null)drows();
-  $("#dy19").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.cd19)setDay19(+b.dataset.cd19);else{const d=+b.dataset.t19;S.t19=S.t19.includes(d)?S.t19.filter(x=>x!==d):[...S.t19,d]}re()};
+  $("#dy19").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.cd19){S.pk19=1;setDay19(+b.dataset.cd19)}else{const d=+b.dataset.t19;S.t19=S.t19.includes(d)?S.t19.filter(x=>x!==d):[...S.t19,d]}re()};
   const sv=$("#sv"),go=sv.onclick;sv.onclick=function(){if(S.cd19!=null&&opd19()){const{B,C}=ctx();if(!S.rows.some(r=>calcRow(r,B,C))){$("#sm").innerHTML=`<span class="e">ยังไม่มียาของ D${S.cd19} ติ๊ก "ใช้" ยาที่ให้วันนี้ก่อนบันทึก</span>`;return}}
    const o=S.hn&&S.vis.find(v=>v.hn===S.hn&&pend19(v).length&&v.date<=$("#dt").value);if(o&&typ19()==="IPD"&&sv.dataset.iv!==key19(o)){sv.dataset.iv=key19(o);S.iv19=key19(o);pan19();$("#sm").innerHTML=`<span class="w">มี visit IPD (${esc(o.pc)} C${esc(o.cy||"-")}) ที่ยังบันทึกไม่ครบ ให้บันทึกวันถัดไปที่ "บันทึกยารายวัน" ด้านบน ถ้าต้องการเปิด visit ใหม่กดบันทึกอีกครั้ง</span>`;return}return go.apply(this,arguments)};
   if(!S.ev19)S.ev19=1,$("#app").addEventListener("click",e=>{const b=e.target.closest("[data-o19]");if(b&&S.tab==="calc"){S.iv19=b.dataset.o19;S.id19=null;pan19();$("#iv19").scrollIntoView({behavior:"smooth",block:"center"})}});
@@ -4892,7 +4892,7 @@ document.addEventListener("click", async (e) => {
 });
 {
   const _v = vPt;
-  vPt = function () { return todoCard22() + _v.apply(this, arguments); };
+  vPt = function () { return _v.apply(this, arguments).replace("<!--td22-->", () => todoCard22()); };
   /* ขนาดของ cycle ก่อนที่ยังไม่ตรวจ ต้องเห็นตอนเทียบ */
   const _p = prevw;
   prevw = function () {
@@ -5220,6 +5220,93 @@ function cm23(){const el=$("#cm23");if(!el)return;const L=cmp23();if(!L||!L.leng
 {const _v=vCalc,_b=bCalc;vCalc=function(){return _v().replace('<div id="rxl" class="rxl"></div>','<div id="xr23"></div><div id="rxl" class="rxl"></div>').replace('<div id="pinfo"></div>','<div id="cm23" class="noprint"></div><div id="pinfo"></div>')};
  bCalc=function(){if(X23.hn!==S.hn){X23.tok++;Object.assign(X23,{hn:null,J:null,busy:0,done:""})}if(S.rx23&&S.rx23.hn!==S.hn)S.rx23=null;_b.apply(this,arguments);xp23()}}
 {const e=document.createElement("style");e.textContent=`.r23{display:grid;grid-template-columns:150px minmax(0,1fr) 210px;gap:12px;align-items:center;padding:8px 10px;border-top:1px solid var(--bd)}.r23.q{background:color-mix(in srgb,#d97706 9%,transparent)}.r23 input:not([type=checkbox]),.r23 select{width:100%}.c23{overflow-x:auto}.c23 img{display:block;max-height:52px;max-width:100%;object-fit:contain;object-position:left;background:#fff;border-radius:6px;margin:2px 0}.i23{border:2px solid var(--ok);border-radius:14px;padding:10px 12px;margin-bottom:8px;background:var(--card)}.i23.bad{border-color:#c0392b}.ct23 td,.ct23 th{white-space:nowrap}.sp23{display:inline-block;width:16px;height:16px;border:3px solid var(--bd);border-top-color:var(--pr2);border-radius:50%;vertical-align:-3px;animation:sp23 .8s linear infinite}@keyframes sp23{to{transform:rotate(1turn)}}.tb23{flex-wrap:wrap}@media(max-width:699px){.r23{grid-template-columns:1fr;gap:4px}}`;document.head.appendChild(e)}
+
+/* ===== v26 (2026-12-25): ค่าที่กรอกไว้ต้องไม่หายเอง =====
+   render() สร้างหน้าใหม่จากข้อมูลที่บันทึกแล้วเสมอ ค่าที่ยังไม่บันทึกจึงถูกล้างเมื่อเปลี่ยนหน้า เติมปีเกิด บันทึก visit หรือมีข้อมูลซิงก์เข้ามา
+   ที่นี่จึงจำค่าก่อนวาดใหม่แล้วใส่คืน · แยกตามผู้ป่วย ไม่ปนกัน · อยู่ในหน่วยความจำของหน้านี้เท่านั้น ข้ามวันแล้วทิ้ง */
+const LAB26=["wt","ht","sc","hb","hct","wbc","anc","plt","ast","alt","alp","tb"],F26=["dt","cy",...LAB26,"stmd","aiv","acn"],
+ G24=["pt","pc","st","drug","vshare"], /* หน้าที่มีฟอร์มอื่น: จำเฉพาะช่องที่ผู้ใช้แตะ ช่องอื่นใช้ค่าล่าสุดจากฐานข้อมูล */
+ EX24=new Set(["ps","pcp","inc15"]),FD26=new Set(["#q","#dq18"]),DR26=new Map();
+let VW26=null,LG26=null,PN26={},BYE26=0,SP26=0,TM26;
+const iso26=t=>{const d=new Date(t);return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate())},hm26=t=>{const d=new Date(t);return pad2(d.getHours())+":"+pad2(d.getMinutes())+" น."};
+const val26=t=>t.type==="checkbox"?t.checked:t.value,eq26=(a,b)=>String(a)===String(b)||(a!==""&&b!==""&&typeof a==="string"&&+a===+b);
+const key26=t=>t.id?"#"+CSS.escape(t.id):[...t.attributes].filter(a=>/^data-/.test(a.name)&&a.name!=="data-l").map(a=>`[${a.name}="${CSS.escape(a.value)}"]`).join("");
+const dk26=(tab,hn)=>tab==="calc"||tab==="pc"?tab+"|"+(hn||""):tab;
+const work26=d=>!!d&&LAB26.some(i=>i!=="ht"&&d.f[i]),sig26=d=>JSON.stringify([["dt","cy",...LAB26].map(i=>d.f[i]),d.rows.map(r=>[r.d,r.m,r.v,r.r,r.on!==false])]);
+const open26=(k,d)=>k.startsWith("calc|")?work26(d)&&sig26(d)!==d.sv:[...d.tch.keys()].some(x=>!FD26.has(x)); /* ยังมีค่าที่ไม่ได้บันทึก */
+function calc26(){const f={};F26.forEach(i=>{const e=$("#"+i);if(e)f[i]=e.value});return{f,rows:S.rows.map(r=>({...r})),pcn:S.pcn,pg:S.pg,unv:S.unv,bsaf:S.bsaf,c14:{...S.c14},cd19:S.cd19,t19:[...S.t19],pk19:S.pk19,rx23:S.rx23,at:VW26.at||Date.now(),nt:VW26.nt,sv:VW26.sv}}
+function cap26(){const w=VW26;if(!w)return;const k=dk26(w.tab,w.hn);
+ if(w.tab==="calc"){if($("#wt")&&$("#kp")){dirty26();DR26.set(k,calc26())}return}
+ if(!G24.includes(w.tab))return;
+ w.tch.forEach((v,x)=>{const e=$("#app").querySelector(x);if(e)w.tch.set(x,val26(e))});
+ if(w.tch.size||w.ed)DR26.set(k,{tch:new Map(w.tch),ed:w.ed,at:w.at||Date.now(),nt:w.nt});else DR26.delete(k)}
+["input","change"].forEach(n=>document.addEventListener(n,e=>{const t=e.target,w=VW26;if(!w||!t.closest||!t.closest("#app"))return;w.at=Date.now();
+ if(!G24.includes(w.tab)||!t.matches("input,select,textarea")||/^(file|password)$/.test(t.type)||EX24.has(t.id))return;const k=key26(t);if(k){w.tch.delete(k);w.tch.set(k,val26(t))}}));
+/* ฟอร์มผู้ป่วย: โหลดค่าล่าสุดของผู้ป่วยที่กำลังแก้ */
+function ptLoad(p){$("#hn").value=p.hn;$("#nm").value=p.nm||"";$("#sx").value=p.sx||"";$("#dob").value=iso2be(p.dob);dobH();$("#dx").value=p.dx||"";$("#pc").value=p.pc||"";prior20W(p);$("#pm").textContent="กำลังแก้ไข HN "+p.hn+" (อายุ "+(age(p)??"-")+" ปี)";if(VW26){VW26.ed=p.hn;[...VW26.tch.keys()].forEach(k=>FD26.has(k)||VW26.tch.delete(k))}}
+/* ใส่คืนหน้าคำนวณ */
+function put26(d){F26.forEach(i=>{const e=$("#"+i);if(e&&d.f[i]!=null&&(d.f[i]!==""||!["ht","cy","aiv","stmd"].includes(i)))e.value=d.f[i]});
+ S.rows=d.rows.map(r=>({...r}));if(d.cd19!=null||!opd19())S.cd19=d.cd19;S.t19=[...d.t19];S.pk19=d.pk19;bar19();upd();rxDraw();back19();xp23()}
+/* ใส่คืนฟอร์มอื่น */
+function app26(d){if(S.tab==="pt"){if(VW26.ed&&VW26.ed!==d.ed)return;if(!VW26.ed&&d.ed){const p=S.pts.find(x=>x.hn===d.ed);if(!p)return;ptLoad(p)}}
+ d.tch.forEach((v,k)=>{const e=$("#app").querySelector(k);if(!e||eq26(val26(e),v))return;if(e.type==="checkbox")e.checked=v;else e.value=v;["input","change"].forEach(n=>e.dispatchEvent(new Event(n,{bubbles:true})))})}
+function note26(){const w=VW26,at=hm26(w.at);let t="",el=null;
+ if(w.tab==="calc"){const p=S.pts.find(x=>x.hn===S.hn),c=$("#ps")&&$("#ps").closest(".card");if(!w.nt||!c)return;el=c;
+  t=w.nt==="pre"?`ค่าที่กรอกไว้ก่อนเลือกผู้ป่วยถูกนำมาใช้กับ <b>${esc(p?p.nm:"")}</b> ตรวจว่าเป็นค่าของรายนี้`:sig26(calc26())===w.sv?`ค่าของ visit ที่บันทึกแล้วเมื่อ ${at}`:`ใช้ค่าที่กรอกไว้เมื่อ ${at} ยังไม่ได้บันทึก visit`}
+ else{if(!w.nt||![...w.tch.keys()].some(k=>!FD26.has(k)))return;t=`มีค่าที่กรอกไว้เมื่อ ${at} ยังไม่ได้บันทึก`;el=$("#pf26")||$("#app .card")}
+ if(!el)return;el.insertAdjacentHTML(w.tab==="calc"?"beforeend":"afterbegin",`<div id="nt26" class="noprint" role="status"><span>${t}</span><button class="b s" type="button" id="cl26">ล้างค่าที่กรอก</button></div>`);
+ $("#cl26").onclick=()=>{DR26.delete(dk26(S.tab,S.hn));VW26=null;PN26={};if(S.tab==="calc"){S.rowHn="\u0000";S.go=LG26}render()}}
+{const _r=render;render=function(){cap26();const was=VW26||{},stay=was.tab===S.tab&&dk26(was.tab,was.hn)===dk26(S.tab,S.hn),k=dk26(S.tab,S.hn),k0=S.tab+"|",calc=S.tab==="calc",sy=($("#pls26")||{}).scrollTop;
+ let d=calc||G24.includes(S.tab)?DR26.get(k):null;
+ if(d&&!stay&&iso26(d.at)!==todayIso()){DR26.delete(k);d=null}
+ /* กรอกไว้ก่อนแล้วเพิ่งเลือกผู้ป่วยในหน้าเดียวกัน: ค่าเป็นของผู้ป่วยที่เลือก */
+ if((calc||S.tab==="pc")&&was.tab===S.tab&&!was.hn&&S.hn&&DR26.has(k0)&&!(calc?work26(d):d)){d=DR26.get(k0);DR26.delete(k0);d.nt=calc&&work26(d)?"pre":""}
+ if(!stay&&d&&!calc){FD26.forEach(x=>d.tch.delete(x));if(!d.tch.size)d=null}
+ VW26={tab:S.tab,hn:S.hn||"",tch:new Map(),ed:"",at:0,nt:"",sv:null};
+ if(calc){if(!stay)LG26=null;
+  /* เปิดจากรายการนัด: ค่าที่ค้างยังไม่บันทึกมาก่อน ถ้าบันทึกแล้วเริ่มรอบใหม่ตามนัด */
+  if(d&&S.go){if(open26(k,d)){LG26=S.go;S.go=null}else{DR26.delete(k);d=null}}
+  if(!d||S.rowHn!==S.hn)S.pk19=0;
+  if(d&&S.rowHn!==S.hn){const ok=!d.pcn||PROT[d.pcn];Object.assign(S,{rows:d.rows.map(r=>({...r})),pcn:ok?d.pcn:"",pg:ok?d.pg:null,unv:d.unv,prq:"",ovr18:null,bsaf:d.bsaf,rx23:d.rx23&&d.rx23.hn===S.hn?d.rx23:null,rowHn:S.hn});Object.assign(S.c14,d.c14)}}
+ _r.apply(this,arguments);
+ if(d){if(calc)put26(d);else app26(d);Object.assign(VW26,{at:d.at,sv:d.sv||null,nt:d.nt||(stay?"":calc?(work26(d)?"ret":""):"ret")})}
+ VW26.nv=S.vials.length;if(stay&&sy&&$("#pls26"))$("#pls26").scrollTop=sy;note26();wire26()}}
+/* ข้อมูลซิงก์เข้ามาขณะพิมพ์: ไม่แย่งช่องที่กำลังพิมพ์ */
+{const _n=snap20;snap20=function(){if(typing20()){if(S.tab==="calc"&&$("#kp")&&S.rowHn===S.hn)return soft20();if(G24.includes(S.tab)){clearTimeout(TM26);TM26=setTimeout(()=>snap20(),1500);return}}return _n.apply(this,arguments)}}
+/* แผงบันทึกยารายวัน: วาดใหม่แล้วใส่คืน เฉพาะเมื่อ visit และวันเดิมยังไม่ถูกแก้ */
+const in26=()=>[...document.querySelectorAll("#iv19 [data-e19]")];
+function dirty26(){const L=in26();if(L.length&&PN26.v)PN26.d=L.map((t,i)=>[i,t.value]).filter(([i,v])=>v!==PN26.v[i])}
+{const _p=pan19;pan19=function(){dirty26();const was=PN26;_p.apply(this,arguments);const b=$("#iv19 [data-id19].on"),v=b&&cur19(),L=in26(),k=v?[key19(v),b.dataset.id19,JSON.stringify(v.orders)].join("|"):"";PN26={k,v:L.map(t=>t.value),d:[]};if(k&&was.k===k&&was.d){PN26.d=was.d;was.d.forEach(([i,x])=>{if(L[i])L[i].value=x})}}}
+/* บันทึกแล้ว = ไม่ใช่ค่าค้าง */
+{const _s=saveVis;saveVis=async function(v){const r=await _s.apply(this,arguments),w=VW26;if(w&&w.tab==="calc"&&S.tab==="calc"&&v&&v.hn===w.hn&&$("#dt")&&v.date===$("#dt").value){w.at=Date.now();w.nt="";w.sv=sig26(calc26());const n=$("#nt26");if(n)n.remove()}return r}}
+const done26=(w,re)=>{if(w)[...w.tch.keys()].forEach(k=>{if(!re||re.test(k))w.tch.delete(k)})};
+{const _s=savePt;savePt=async function(){const f=SP26,w=VW26,r=await _s.apply(this,arguments);if(f){done26(w);w.ed="";DR26.delete("pt")}return r}}
+{const _s=savePc;savePc=async function(){const w=VW26,r=await _s.apply(this,arguments);if(S.tab==="pc")done26(w);return r}}
+{const _s=vsSave;vsSave=async function(){const w=VW26;if(w&&S.tab==="vshare"&&S.vials.length>w.nv)done26(w,/^#vs/);return _s.apply(this,arguments)}}
+{const _s=v13Set;v13Set=async function(doc){if(doc==="drugadd")done26(VW26,/^#cd/);return _s.apply(this,arguments)}}
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#ss,#dsv,#vsCfgSave,#vsCfgReset"))done26(VW26,/^\[/)},true);
+/* ปิดหรือออกจากหน้าเว็บทั้งที่ยังมีค่าค้าง: ให้เบราว์เซอร์ถามก่อน */
+function reload26(){BYE26=1;location.reload()}
+addEventListener("beforeunload",e=>{if(BYE26||V.dead)return;cap26();const t=todayIso();if([...DR26].some(([k,d])=>iso26(d.at)===t&&open26(k,d))){e.preventDefault();e.returnValue="1"}});
+
+/* ---------- ผูกปุ่มหลังวาดหน้า ---------- */
+function wire26(){
+ if(S.tab==="pt"){const sp=$("#sp"),go=sp&&sp.onclick;if(go)sp.onclick=function(){SP26=1;try{return go.apply(this,arguments)}finally{SP26=0}};const n=$("#nw26");if(n)n.onclick=()=>{$("#pf26").scrollIntoView({block:"start"});$("#hn").focus({preventScroll:true})}}
+ if(S.tab==="calc"){const sv=$("#sv"),go=sv&&sv.onclick;if(!go)return;sv.onclick=function(){const{p,B,C}=ctx(),cy=$("#cy"),k=p&&p.hn+"|"+$("#dt").value;
+   if(p&&!cy.value.trim()&&sv.dataset.cy26!==k&&S.rows.some(r=>calcRow(r,B,C))){sv.dataset.cy26=k;const n=next26(p.hn);$("#sm").innerHTML=`<span class="w">ยังไม่ได้บันทึก: ยังไม่ได้ใส่ Cycle</span> ${n?`<button class="b s" type="button" id="cy26">ใส่ C${n}</button> `:""}<span class="m">ถ้าไม่ทราบเลขรอบ กดบันทึกอีกครั้ง</span>`;cy.focus();
+    if(n)$("#cy26").onclick=()=>{cy.value=n;cy.dispatchEvent(new Event("input",{bubbles:true}));cy.dispatchEvent(new Event("change",{bubbles:true}));$("#sm").textContent="ใส่ Cycle แล้ว กดบันทึก Visit"};return}
+   return go.apply(this,arguments)}}}
+/* เลขรอบถัดไปจาก visit ก่อนหน้าของสูตรเดียวกัน · ไม่มีประวัติเลย = รอบ 1 · ไม่แน่ใจ = ไม่เสนอ */
+function next26(hn,dt,pc,cd){dt=dt||$("#dt").value;pc=pc||S.pcn||(S.pts.find(x=>x.hn===hn)||{}).pc;const n=x=>gk(String(x||"").replace(/_$/,"")),L=S.vis.filter(v=>v.hn===hn&&v.date&&v.date<dt&&given(v)).sort((a,b)=>a.date<b.date?1:-1);if(!L.length)return 1;const v=L[0];if(n(v.pc)!==n(pc)||!(+v.cy>0))return 0;const D=cd!=null?cd:S.cd19;return v.cd&&D!=null&&D>v.cd?+v.cy:+v.cy+1}
+/* visit ที่บันทึกโดยไม่มีเลขรอบ: ใส่ย้อนหลังได้ เก็บประวัติการแก้ */
+function cyc26(id){const v=S.vis.find(x=>vid20(x)===id);if(!v||v.st===VOID20)return;const m=$("#vsModal"),n=next26(v.hn,v.date,v.pc,v.cd??null)||"";
+ $("#vsModalBody").innerHTML=`<h2 style="margin:0 0 6px">ใส่ Cycle ของ visit ${esc(fmtBE(v.date))}</h2><p style="margin:0 0 8px">${esc(v.pc||"-")} · ${esc((v.orders||[]).map(o=>o.n+" "+(o.txt||(o.dose?o.dose+" mg":""))).join(", "))}</p><label for="cv26">Cycle</label><input id="cv26" type="number" min="1" step="1" value="${n}">${n?'<p class="m">เลขที่ใส่ไว้ให้คิดจาก visit ก่อนหน้า ตรวจกับใบสั่งก่อนบันทึก</p>':""}<div class="r"><button class="b" id="cs26">บันทึก</button><button class="b s" id="cx26">ปิด</button><span class="e" id="ce26"></span></div>`;
+ m.classList.add("open");$("#cv26").focus();$("#cx26").onclick=()=>m.classList.remove("open");
+ $("#cs26").onclick=async()=>{const b=$("#cs26"),c=+$("#cv26").value;if(!(c>0&&Number.isInteger(c)))return $("#ce26").textContent="ใส่เลขรอบเป็นจำนวนเต็ม";if(b.disabled)return;b.disabled=true;
+  try{const cur=S.vis.find(x=>vid20(x)===id);if(!cur||String(cur.cy||"").trim()){$("#ce26").textContent="visit นี้ถูกแก้จากเครื่องอื่น ปิดแล้วดูใหม่";return}
+   await updVis20(cur,{cy:String(c),ed:[...(cur.ed||[]),{at:Date.now(),by:V.user?V.user.name:"",old:{cy:cur.cy??null}}]});m.classList.remove("open");soft20()}catch(e){b.disabled=false;$("#ce26").textContent="บันทึกไม่สำเร็จ: "+(e.message||e)}}}
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-cy26]");if(t)cyc26(t.dataset.cy26)});
+{const e=document.createElement("style");e.textContent=`#nt26{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;border:1px solid #e0a02c;background:color-mix(in srgb,#ffb020 13%,var(--card));border-radius:14px;padding:8px 12px;margin:10px 0;font-size:15px}#pls26{max-height:min(46vh,460px);overflow:auto}#pls26 thead th{position:sticky;top:0;background:var(--card);z-index:1}#ls26 #q{font-size:17px;max-width:560px}#pf26{scroll-margin-top:92px}`;document.head.appendChild(e)}
 
 gate().then(init);
 </script><script>/* PWA: offline + install */
