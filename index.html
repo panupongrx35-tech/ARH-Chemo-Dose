@@ -213,7 +213,9 @@ body[data-p=po] #lb,body[data-p=po] #ap,body[data-p=lb] #po,body[data-p=lb] #ap,
 <div class="noprint" id="topnote" style="background:#fff4d6;color:#6b4a00;border-bottom:1px solid #f0d58a;padding:8px 16px;font-size:13px">ข้อมูลทั้งหมดเก็บไว้ในเบราว์เซอร์ของเครื่องนี้เท่านั้น ไม่ส่งออกไปที่ใด · ผลคำนวณต้องให้เภสัชกร/แพทย์ตรวจสอบก่อนใช้ทุกครั้ง · สำรองข้อมูลได้ที่แท็บ “ฐานข้อมูลและการเชื่อมต่อ”</div><nav id="nav"></nav><main id="app"></main><div id="vsModal" class="noprint" role="dialog" aria-modal="true"><div class="mc" id="vsModalBody"></div></div>
 <script>
 const DRUGS=[["Bevacizumab",100,4,""],["Carboplatin",450,45,""],["Cisplatin",50,50,""],["Cyclophosphamide",500,25,"NSS"],["Doxorubicin",50,25,""],["Etoposide",100,5,""],["Gemcitabine",1000,26.3,"NSS"],["Gemcitabine",200,5.26,"NSS"],["Oxaliplatin",150,30,""],["5-FU",1000,20,""],["5-FU",500,10,""],["Paclitaxel",300,50,""],["Irinotecan",300,15,""],["Leucovorin",300,30,""],["Trastuzumab",440,20.95,"Solvent"],["Trastuzumab",150,7.14,"Solvent"],["Capecitabine (tab)",500,0,"รับประทาน"],["Docetaxel",80,4,""],["Pemetrexed",500,20,"NSS"],["Methotrexate",50,2,""],["Mitomycin",10,20,"SWFI"],["Bleomycin",15,5,"NSS · หน่วย IU"],["Eribulin",1,2,""],["Cetuximab",100,20,""],["Panitumumab",100,5,""],["T-DM1 (Trastuzumab emtansine)",100,5,"SWFI"],["Pembrolizumab",100,4,""],["Nivolumab",100,10,""],["Atezolizumab",1200,20,""],["Durvalumab",500,10,""],["Ipilimumab",50,10,""],["Cyclophosphamide (tab)",50,0,"รับประทาน"],["Etoposide (cap)",50,0,"รับประทาน"],["Capecitabine (tab)",150,0,"รับประทาน"],["Trastuzumab SC",600,5,"SC"]];
-const DRUG0=DRUGS.map(d=>d.slice());function applyDrugOv(o){DRUG0.forEach((d,i)=>{if(DRUGS[i])DRUGS[i]=d.slice()});Object.entries(o||{}).forEach(([i,a])=>{if(DRUGS[i]&&Array.isArray(a))DRUGS[i]=[DRUG0[i][0],+a[0]||0,+a[1]||0,a[2]??DRUG0[i][3]]})}
+const DRUG0=DRUGS.map(d=>d.slice());function applyDrugOv(o){DRUG0.forEach((d,i)=>{if(DRUGS[i])DRUGS[i]=d.slice()});Object.entries(o||{}).forEach(([i,a])=>{if(DRUGS[i]&&Array.isArray(a))DRUGS[i]=twin24(i,+a[0])?[...DRUG0[i].slice(0,3),a[2]??DRUG0[i][3]]:[DRUG0[i][0],+a[0]||0,+a[1]||0,a[2]??DRUG0[i][3]]})}
+/* ยาเดียวกันสองขนาดเป็นคนละรายการ (เช่น Oxaliplatin 150 กับ 100 mg) แก้ขนาดของรายการหนึ่งให้ซ้ำอีกรายการไม่ได้ สต็อกและ vial เดิมจะปนกัน */
+function twin24(i,mg){return mg!==DRUG0[i][1]&&DRUG0.some((d,j)=>j!==i&&d[0]===DRUG0[i][0]&&d[1]===mg)}
 /* protocol จากแบบฟอร์ม Order ของ รพ.อรัญประเทศ (Drive, version 12/8/2025) – ต้องให้แพทย์/เภสัชกรยืนยันก่อนใช้ */
 /* Protocol จากแบบฟอร์ม Order ของ รพ.อรัญประเทศ (โฟลเดอร์ OPD/IPD, Version 12/8/2025)
    row: d=ดัชนียาใน DRUGS, m=วิธีคำนวณ, v=ค่าตามแบบฟอร์ม (ว่าง=ต้องเลือก), h=คำใบ้, rg=[ต่ำ,สูง] ช่วงที่แบบฟอร์มอนุญาต,
@@ -406,7 +408,7 @@ function bCalc(){{const lv=S.vis.filter(v=>v.hn===S.hn&&v.ht&&v.st!==VOID20).sor
  $("#pm").onchange=e=>{document.body.dataset.p=e.target.value;setPg()};$("#prt").onclick=()=>printDoc("print");$("#prd").onclick=()=>printDoc("dl");bRx();
  $("#pr").onchange=e=>{const n=e.target.value;if(!n)return;S.pcn=n;S.pg=PROT[n];S.rows=PROT[n].rows.map(x=>({d:x.d,m:x.m||"bsa",v:x.v,r:0,dl:x.dl,rt:x.rt,h:x.h,sv:x.v,rg:x.rg,dy:x.dy,nd:x.nd,k:x.k,on:x.on!==false}));if(!S.rows.length)S.rows.push({d:1,m:"bsa",v:"",r:0});if(S.pg&&S.pg.c&&$("#aiv"))$("#aiv").value=S.pg.c;drows()};
  $("#ad").onclick=()=>{S.rows.push({d:1,m:"bsa",v:"",r:0,on:true});drows()};
- $("#dr").onchange=$("#dr").oninput=e=>{const t=e.target,i=t.dataset.i;if(i==null||!S.rows[i])return;if(t.dataset.f==="on"){S.rows[i].on=t.checked;if(e.type==="change")drows();return}if(t.dataset.f==="m"){if(S.rows[i].m===t.value)return;Object.assign(S.rows[i],{m:t.value,v:"",h:"",sv:"",rg:null});drows();return}if(t.dataset.f==="d"){const a=DRUGS[S.rows[i].d],b=DRUGS[+t.value];if(+t.value===S.rows[i].d)return;if(!a||!b||gk(a[0])!==gk(b[0])||isOral14(a)!==isOral14(b))S.rows[i]={d:+t.value,m:S.rows[i].m||"bsa",v:"",r:0,on:S.rows[i].on}}S.rows[i][t.dataset.f]=t.dataset.f==="v"?t.value:+t.value;if(e.type==="change")drows();else{const{B,C}=ctx(),c=calcRow(S.rows[i],B,C),tr=t.closest("tr").children;tr[5].innerHTML=`<b>${c?c.mg+" "+UNI(DRUGS[S.rows[i].d]):"-"}</b>`;tr[6].firstChild.textContent=c&&c.vol!=null?c.vol.toFixed(1)+" ml":"-";tr[7].textContent=vialCell14(c,S.rows[i]);uw();po()}};
+ $("#dr").onchange=$("#dr").oninput=e=>{const t=e.target,i=t.dataset.i;if(i==null||!S.rows[i])return;if(t.dataset.f==="on"){S.rows[i].on=t.checked;if(e.type==="change")drows();return}if(t.dataset.f==="m"){if(S.rows[i].m===t.value)return;Object.assign(S.rows[i],{m:t.value,v:"",h:"",sv:"",rg:null});drows();return}if(t.dataset.f==="d"){const a=DRUGS[S.rows[i].d],b=DRUGS[+t.value];if(+t.value===S.rows[i].d)return;if(!a||!b||gk(a[0])!==gk(b[0])||isOral14(a)!==isOral14(b))S.rows[i]={d:+t.value,m:S.rows[i].m||"bsa",v:"",r:0,on:S.rows[i].on}}S.rows[i][t.dataset.f]=t.dataset.f==="v"?t.value:+t.value;if(t.dataset.f==="d")S.rows[i].du=1;if(e.type==="change")drows();else{const{B,C}=ctx(),c=calcRow(S.rows[i],B,C),tr=t.closest("tr").children;tr[5].innerHTML=`<b>${c?c.mg+" "+UNI(DRUGS[S.rows[i].d]):"-"}</b>`;tr[6].firstChild.textContent=c&&c.vol!=null?c.vol.toFixed(1)+" ml":"-";tr[7].textContent=vialCell14(c,S.rows[i]);uw();po()}};
  $("#dr").onclick=e=>{const x=e.target.dataset.x;if(x!=null){S.rows.splice(x,1);if(!S.rows.length)S.rows.push({d:1,m:"bsa",v:"",r:0});drows()}};
  $("#sv").onclick=async()=>{const _b=$("#sv");if(_b.disabled)return;const{p,B,C}=ctx();if(!p){$("#sm").textContent="กรุณาเลือกผู้ป่วย";return}
   {const dd=$("#dt").value,kk=p.hn+"|"+dd;if(S.vis.some(v=>v.hn===p.hn&&v.date===dd&&v.st!==VOID20)&&_b.dataset.dup!==kk){_b.dataset.dup=kk;$("#sm").innerHTML=`<span class="w">ผู้ป่วยรายนี้มี visit วันที่นี้แล้ว ถ้าต้องการบันทึกซ้ำ (จะตัดสต็อกซ้ำ) กดบันทึกอีกครั้ง</span>`;return}}
@@ -502,6 +504,7 @@ return`<div class="card"><h2>คลังยาห้องผลิต</h2>${lo
 function bSt(){$("#ss").onclick=async()=>{document.querySelectorAll("[data-k]").forEach(e=>{const v=parseFloat(e.value);S[e.dataset.k][e.dataset.i]=isNaN(v)?0:v});await saveSt();render()}}
 function vDrug(){return`<div class="card"><h2>บัญชียาเคมีบำบัด</h2><p class="m">17 รายการแรกจากไฟล์คำนวณของห้องผลิตยา · รายการที่เพิ่มจากแบบฟอร์ม OPD/IPD ใส่ขนาดบรรจุที่มีจำหน่ายทั่วไปไว้ให้ (ยาผงใช้ปริมาตรหลังละลายตามเอกสารกำกับยา) กรุณาตรวจให้ตรงกับยี่ห้อที่ รพ. ใช้ แก้ได้แล้วกดบันทึก</p><div class="tw"><table><thead><tr><th>ยา</th><th>ขนาด/vial (mg)</th><th>ปริมาตร/vial (ml)</th><th>สารน้ำผสม/หมายเหตุ</th></tr></thead><tbody>${DRUGS.map((d,i)=>`<tr><td>${esc(d[0])}${d[1]?"":' <span class="w">ต้องกรอก</span>'}</td><td><input style="width:90px" type="number" step="any" data-dv="${i}" data-c="1" value="${d[1]}"></td><td><input style="width:90px" type="number" step="any" data-dv="${i}" data-c="2" value="${d[2]}"></td><td><input style="width:150px" data-dv="${i}" data-c="3" value="${esc(d[3])}"></td></tr>`).join("")}</tbody></table></div><div class="r"><button class="b" id="dsv">บันทึกบัญชียา</button><span class="m" id="dsm"></span></div><p class="m">ปริมาตร = ขนาดยา × ml/vial ÷ mg/vial ตรงกับสูตรในไฟล์ Excel เดิม · ใส่ ml/vial เป็น 0 สำหรับยาผงหรือยารับประทาน</p></div>`}
 function bDrug(){$("#dsv").onclick=async()=>{const ov={};DRUGS.forEach((d,i)=>{const g=c=>document.querySelector(`[data-dv="${i}"][data-c="${c}"]`).value;const a=[+g(1)||0,+g(2)||0,g(3)];if(a[0]!==DRUG0[i][1]||a[1]!==DRUG0[i][2]||a[2]!==DRUG0[i][3])ov[i]=a});
+  {const t=Object.keys(ov).find(i=>twin24(+i,ov[i][0]));if(t!=null){$("#dsm").innerHTML=`<span class="e">ยังไม่ได้บันทึก: ${esc(DRUGS[t][0])} ${ov[t][0]} mg ซ้ำกับอีกรายการ ถ้าเปลี่ยนขนาดที่ใช้ ให้ตั้งที่ "ขนาดขวดที่ใช้อยู่"</span>`;return}}
  S.dov=ov;DRUGS.forEach((d,i)=>DRUGS[i]=DRUG0[i].slice());applyDrugOv(ov);try{LS.setItem("chemorx_trial_drug",JSON.stringify(ov))}catch(e){}if(S.db)try{await S.db.collection("settings").doc("drugs").set({ov})}catch(e){}render();$("#dsm").textContent="บันทึกแล้ว ✓"}}
 function vConn(){return`${vUsers()}<div class="card"><h2>เกณฑ์เตือนก่อนเตรียมยา (ปรับได้)</h2><div class="g">${[["wbc","WBC &lt;"],["anc","ANC &lt;"],["plt","Plt &lt;"],["hb","Hb &lt;"],["ast","AST &gt;"],["tb","T.bili &gt;"],["cr","SCr &gt;"],["dev","เบี่ยงจาก protocol (%) &gt;"],["uast","ค่าปกติสูงสุด AST"],["ualt","ค่าปกติสูงสุด ALT"],["ualp","ค่าปกติสูงสุด ALP"],["rtx","Doxorubicin สะสม ถ้าเคยฉายแสงทรวงอก (mg/m²) &gt;"]].map(([k,t])=>`<div><label>${t}</label><input id="al_${k}" type="number" step="any" value="${esc(S.al[k])}"></div>`).join("")}</div>${alogV20()}<div class="r"><button class="b" id="sa">บันทึกเกณฑ์</button><span class="m" id="am"></span></div><p class="m">เกรดผลข้างเคียงตาม CTCAE v3.0 และเกรดค่า lab ตาม CTCAE v5.0 ของ NCI · Calvert: GFR ไม่เกิน 125 และ SCr ขั้นต่ำ 0.8 ตามจดหมาย FDA เรื่อง carboplatin · doxorubicin สะสมไม่เกิน 550 mg/m² ตามฉลาก FDA/BC Cancer</p></div><div class="card"><h2>นำเข้า / ส่งออกข้อมูล</h2><p class="m">ใช้เชื่อมกับ Google Drive/Sheets และ HosXP ในขั้นแรกได้ทันทีผ่านไฟล์ CSV</p>
 <div class="r"><button class="b" id="xp">ส่งออกผู้ป่วย CSV</button><button class="b" id="xv">ส่งออก Visit CSV</button><label class="b s" style="color:var(--pr)">นำเข้าผู้ป่วย Excel/CSV<input id="im" type="file" accept=".xlsx,.csv,.txt" style="display:none"></label></div><p class="m" id="cm">นำเข้าได้ทั้ง .xlsx และ .csv เลือกคอลัมน์และตรวจตัวอย่างก่อนบันทึก (วันเกิด วว/ดด/ปปปป พ.ศ.) · ปุ่มเดียวกับแท็บผู้ป่วย</p></div>
@@ -511,7 +514,7 @@ function vConn(){return`${vUsers()}<div class="card"><h2>เกณฑ์เต�
 function dl(name,rows){const t=rows.map(r=>r.map(c=>{let x=String(c??"");if(/^[=+\-@\t\r]/.test(x)&&isNaN(x))x="'"+x;return'"'+x.replace(/"/g,'""')+'"'}).join(",")).join("\n");
  dlBlob(name,"\ufeff"+t,"text/csv;charset=utf-8")}
 function dlBlob(name,data,type){const u=URL.createObjectURL(new Blob([data],{type})),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
-const BK=["chemorx_trial_v1","chemorx_trial_al","chemorx_trial_st","chemorx_trial_pc","chemorx_trial_drug"],BK2=["arh_prot","arh_drugadd","arh_hol","arh_vials_v1","arh_vsbud_v1","arh_c14"];
+const BK=["chemorx_trial_v1","chemorx_trial_al","chemorx_trial_st","chemorx_trial_pc","chemorx_trial_drug"],BK2=["arh_prot","arh_drugadd","arh_hol","arh_vials_v1","arh_vsbud_v1","arh_c14","arh_vuse"];
 function bConn(){bUsers();$("#sa").onclick=async()=>{{const o={...S.al};["wbc","anc","plt","hb","ast","tb","cr","dev","uast","ualt","ualp","rtx"].forEach(k=>{const v=parseFloat($("#al_"+k).value);if(!isNaN(v))S.al[k]=v});alog20(o)}try{LS.setItem("chemorx_trial_al",JSON.stringify(S.al))}catch(e){}if(S.db)try{await S.db.collection("settings").doc("alerts").set(S.al)}catch(e){}$("#am").textContent="บันทึกแล้ว ✓"};
  $("#xp").onclick=()=>dl("patients.csv",[["HN","ชื่อ-สกุล","เพศ","วันเกิด (พ.ศ.)","อายุ","Diagnosis","Protocol"],...S.pts.map(p=>[p.hn,p.nm,p.sx,iso2be(p.dob),age(p)??"",p.dx,p.pc])]);
  $("#xv").onclick=()=>dl("visits.csv",[["HN","วันที่","Cycle","น้ำหนัก","ส่วนสูง","BSA","SCr","Hb","WBC","ANC","Plt","AST","ALT","ALP","T.bili","สถานะ","เหตุผลที่ยกเลิก","รายการยา"],...S.vis.map(v=>[v.hn,v.date,v.cy,v.wt,v.ht,v.bsa&&v.bsa.toFixed(2),v.sc,v.hb,v.wbc,v.anc,v.plt,v.ast,v.alt,v.alp,v.tb,v.st||"ได้ยา",v.void?v.void.why:"",(v.orders||[]).map(o=>o.n+" "+o.dose+" "+UNI([o.n])).join("; ")])]);
@@ -719,8 +722,14 @@ const given=v=>!v.st||v.st==="ได้ยา";
 async function v13Set(doc,ls,o){try{LS.setItem(ls,JSON.stringify(o))}catch(e){}if(S.db)try{await S.db.collection("settings").doc(doc).set(o)}catch(e){}}
 
 /* ---------- ยาที่เพิ่มเอง (ต่อท้าย DRUGS เท่านั้น เพราะ protocol/คลัง/visit อ้างด้วยลำดับ) ---------- */
-function addCD(list){S.cdl=list||[];S.cdl.forEach((d,i)=>{const j=DBASE+i;if(j>=DRUGS.length){DRUGS.push([String(d[0]),+d[1]||0,+d[2]||0,d[3]||""]);DRUG0.push(DRUGS[j].slice())}});padSt();applyDrugOv(S.dov)}
-function vDrugAdd(){return`<div class="card"><h2>เพิ่มยาใหม่ในบัญชี</h2><p class="m">ใช้เมื่อยาที่ต้องการไม่มีในรายการ (เช่น ใช้ใน protocol ที่เพิ่มเอง) · ลบไม่ได้เพื่อไม่ให้ประวัติ visit/คลังเพี้ยน แต่แก้ขนาดได้ในตารางด้านบน</p><div class="g"><div><label>ชื่อยา</label><input id="cdn" placeholder="เช่น Vinorelbine"></div><div><label>ขนาด/vial (mg)</label><input id="cdm" type="number" step="any"></div><div><label>ปริมาตร/vial (ml) · ยากิน = 0</label><input id="cdv" type="number" step="any"></div><div><label>สารน้ำผสม/หมายเหตุ</label><input id="cdx" placeholder="เช่น NSS"></div></div><div class="r"><button class="b" id="cdg">+ เพิ่มยา</button><span class="m" id="cdm2">${S.cdl.length?"ยาที่เพิ่มเอง: "+S.cdl.map(d=>esc(d[0])).join(", "):""}</span></div></div>`}
+/* ขนาดขวดที่ รพ. มีเพิ่ม (เภสัชต้อมสั่ง 25 ธ.ค. 2569) · Oxaliplatin 100 mg/20 ml ตามฉลากกล่องที่ใช้ (5 mg/ml) แยกจาก 150 mg · Pemetrexed 100 mg ละลายด้วย NSS 4.2 ml ได้ 25 mg/ml จึงคิด 4 ml เหมือนขวด 500 mg/20 ml
+   ต่อท้ายรายการยาที่เพิ่มเอง ไม่แทรกใน DRUGS เพราะยาที่เพิ่มเองอ้างด้วยลำดับ ถ้าแทรก คลัง ขวดเปิด และ visit เดิมจะสลับยา */
+const NEW24=[["Oxaliplatin",100,20,"D5W"],["Docetaxel",20,1,"NSS หรือ D5W"],["Pemetrexed",100,4,"NSS"]],is24=(a,b)=>String(a[0]).trim().toLowerCase()===b[0].toLowerCase()&&+a[1]===b[1];
+const with24=L=>{L=L||[];return L.concat(NEW24.filter(x=>!L.some(d=>is24(d,x))))};
+/* จำลำดับไว้ในข้อมูลกลางครั้งเดียว (บนคลาวด์เฉพาะผู้ดูแลเขียนรายการยาได้ เครื่องผู้ใช้ทั่วไปคิดลำดับเดียวกันเองจนกว่าจะมีผู้ดูแลเข้าระบบ) */
+function pin24(){if(CL.on&&(!V.user||V.user.role!=="admin"))return;let L=[];try{L=JSON.parse(LS.getItem("arh_drugadd")||"{}").list||[]}catch(e){return}if(L.length<S.cdl.length)v13Set("drugadd","arh_drugadd",{list:S.cdl})}
+function addCD(list){S.cdl=with24(list);S.cdl.forEach((d,i)=>{const j=DBASE+i;if(j>=DRUGS.length){DRUGS.push([String(d[0]),+d[1]||0,+d[2]||0,d[3]||""]);DRUG0.push(DRUGS[j].slice());if(NEW24.some(x=>is24(d,x))&&DIL18[d[0]]===d[3])FILL18.add(j)}});padSt();applyDrugOv(S.dov)}
+function vDrugAdd(){return`<div class="card"><h2>เพิ่มยาใหม่ในบัญชี</h2><p class="m">ใช้เมื่อยาที่ต้องการไม่มีในรายการ (เช่น ใช้ใน protocol ที่เพิ่มเอง) · ลบไม่ได้เพื่อไม่ให้ประวัติ visit/คลังเพี้ยน แต่แก้ขนาดได้ในตารางด้านบน</p><div class="g"><div><label>ชื่อยา</label><input id="cdn" placeholder="เช่น Vinorelbine"></div><div><label>ขนาด/vial (mg)</label><input id="cdm" type="number" step="any"></div><div><label>ปริมาตร/vial (ml) · ยากิน = 0</label><input id="cdv" type="number" step="any"></div><div><label>สารน้ำผสม/หมายเหตุ</label><input id="cdx" placeholder="เช่น NSS"></div></div><div class="r"><button class="b" id="cdg">+ เพิ่มยา</button><span class="m" id="cdm2">${(L=>L.length?"ยาที่เพิ่มเอง: "+L.map(d=>esc(d[0])).join(", "):"")(S.cdl.filter(d=>!NEW24.some(x=>is24(d,x))))}</span></div></div>`}
 function bDrugAdd(){const b=$("#cdg");if(!b)return;b.onclick=async()=>{const n=$("#cdn").value.trim(),mg=+$("#cdm").value||0,ml=+$("#cdv").value||0,x=$("#cdx").value.trim();if(!n){$("#cdm2").innerHTML='<span class="e">กรอกชื่อยา</span>';return}
  if(DRUGS.some(d=>d[0].toLowerCase()===n.toLowerCase()&&d[1]===mg)){$("#cdm2").innerHTML='<span class="e">มียานี้ขนาดเดียวกันอยู่แล้ว</span>';return}
  const list=S.cdl.concat([[n,mg,ml,x]]);addCD(list);await v13Set("drugadd","arh_drugadd",{list});render();$("#cdm2")&&($("#cdm2").innerHTML=`<span class="o">เพิ่ม ${esc(n)} แล้ว ✓ เลือกได้ในหน้าคำนวณ</span>`)}}
@@ -820,9 +829,9 @@ function bCal(){const a=$("#app");a.onclick=async e=>{const t=e.target.closest("
 
 /* ---------- เมนูและการโหลด ---------- */
 {const o={...TABS};Object.keys(TABS).forEach(k=>delete TABS[k]);Object.assign(TABS,{dash:"Dashboard",cal:"ปฏิทินนัด"},o);S.tab="dash"}
-{const _i=init;init=async function(){try{addCD(JSON.parse(LS.getItem("arh_drugadd")||"{}").list)}catch(e){}try{setCP(JSON.parse(LS.getItem("arh_prot")||"{}").p)}catch(e){}try{S.hol=JSON.parse(LS.getItem("arh_hol")||"{}").h||{}}catch(e){}
+{const _i=init;init=async function(){try{addCD(JSON.parse(LS.getItem("arh_drugadd")||"{}").list)}catch(e){}try{setCP(JSON.parse(LS.getItem("arh_prot")||"{}").p)}catch(e){}try{S.hol=JSON.parse(LS.getItem("arh_hol")||"{}").h||{}}catch(e){}try{setVu24(JSON.parse(LS.getItem("arh_vuse")||"null"))}catch(e){}
  await _i();const db=S.db;if(!db)return;const st=(doc,fn)=>db.collection("settings").doc(doc).onSnapshot(s=>{const o=s.data();if(o){fn(o);if(["dash","cal","calc","drug"].includes(S.tab)&&!(S.tab==="calc"&&document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#app")))snap20()}},()=>{});
- st("drugadd",o=>addCD(o.list));st("protocols",o=>setCP(o.p));st("holidays",o=>{S.hol=o.h||{}})}}
+ st("drugadd",o=>addCD(o.list));st("protocols",o=>setCP(o.p));st("holidays",o=>{S.hol=o.h||{}});st("vuse",setVu24)}}
 
 addEventListener("beforeprint",setPg);
 
@@ -1293,7 +1302,7 @@ const isOral14 = (d) => /\((tab|cap)\)/i.test(d[0]) || d[3] === "รับปร
 const isSC14 = (d) => /\bSC\b/.test(d[0]) || d[3] === "SC";
 function combo14(di, mg) {
   const d0 = DRUGS[di];
-  if (!d0 || !mg || isOral14(d0) || isSC14(d0)) return null;
+  if (!d0 || !mg || isOral14(d0) || isSC14(d0) || cur24(gk(d0[0]), vdt24())) return null; /* ตั้งขนาดที่ใช้อยู่แล้ว = มีขนาดเดียว */
   const k = gk(d0[0]),
     S0 = [...new Set(DRUGS.filter((d) => d[1] > 0 && d[2] > 0 && !isOral14(d) && !isSC14(d) && gk(d[0]) === k).map((d) => +d[1]))].sort((a, b) => b - a);
   if (S0.length < 2) return null;
@@ -3120,7 +3129,7 @@ const FB_VER = "10.14.1",
 const CL = { on: false, api: null, uid: null, owner: null, last: new Map(), pend: 0, fly: new Set(), err: "", ready: false, mass: false, users: null };
 const clKV = () => [...BK.filter((k) => k !== LK), ...BK2, LOGO_KEY];
 const clEmail = (u) => (String(u || "").includes("@") ? String(u).trim().toLowerCase() : String(u || "").trim().toLowerCase() + "@" + FB_DOM);
-const clName = { chemorx_trial_st: "คลังยา", chemorx_trial_pc: "บริบาลเภสัชกรรม", arh_vials_v1: "ขวดที่เปิด", arh_hol: "วันหยุด", chemorx_trial_al: "เกณฑ์เตือน", chemorx_trial_drug: "บัญชียา", arh_prot: "protocol", arh_drugadd: "ยาที่เพิ่มเอง", arh_c14: "สูตรคำนวณ", arh_vsbud_v1: "BUD", arh_logo: "โลโก้" };
+const clName = { chemorx_trial_st: "คลังยา", chemorx_trial_pc: "บริบาลเภสัชกรรม", arh_vials_v1: "ขวดที่เปิด", arh_hol: "วันหยุด", chemorx_trial_al: "เกณฑ์เตือน", chemorx_trial_drug: "บัญชียา", arh_vuse: "ขนาดขวดที่ใช้อยู่", arh_prot: "protocol", arh_drugadd: "ยาที่เพิ่มเอง", arh_c14: "สูตรคำนวณ", arh_vsbud_v1: "BUD", arh_logo: "โลโก้" };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 /* doc id ต้องไม่มี / จึงแปลงอักษรพิเศษใน HN */
 const ptId = (hn) => "h_" + String(hn ?? "").replace(/[^A-Za-z0-9_-]/g, (c) => "~" + c.codePointAt(0).toString(16) + ".");
@@ -3647,10 +3656,12 @@ const KV_APPLY = {
   },
   arh_prot: (s) => setCP(JSON.parse(s || "{}").p),
   arh_drugadd: (s) => {
-    const L = JSON.parse(s || "{}").list || [];
-    if (L.length < (S.cdl || []).length) return "reload";
+    const L = with24(JSON.parse(s || "{}").list);
+    /* ลำดับยาเปลี่ยนจากที่เครื่องนี้ใช้อยู่ ต้องโหลดหน้าใหม่ */
+    if ((S.cdl || []).some((d, i) => !L[i] || String(d[0]) !== String(L[i][0]) || +d[1] !== +L[i][1])) return "reload";
     addCD(L);
   },
+  arh_vuse: (s) => setVu24(JSON.parse(s || "null")),
   arh_hol: (s) => (S.hol = JSON.parse(s || "{}").h || {}),
   arh_vials_v1: () => vsLoad(),
   arh_vsbud_v1: () => vsBudLoad(),
@@ -4120,6 +4131,7 @@ async function clMigrate() {
   const _i = init;
   init = async function () {
     const r = await _i.apply(this, arguments);
+    pin24();
     if (CL.on) {
       CL.ready = true;
       const n = $("#topnote");
@@ -4231,6 +4243,36 @@ ${t?`<td data-l="ขวดที่เปิดแล้ว"><b>${esc(t.o)}</b><
 {const _b=bDrug;bDrug=function(){_b.apply(this,arguments);const q=$("#dq18");if(!q)return;
  q.oninput=()=>{const s=q.value.trim().toLowerCase();document.querySelectorAll(".dg18 tbody tr").forEach(r=>{r.hidden=!!s&&!r.dataset.q.includes(s)})};
  $("#dad18b").onclick=()=>{$("#dad18").hidden=!$("#dad18").hidden};$("#dim18b").onclick=()=>{DI18.on=!DI18.on;DI18.rows=null;DI18.msg="";di18()};di18()}}
+
+/* ===== v24: ขนาดขวดที่ใช้อยู่ พร้อมวันที่เริ่ม (เภสัชต้อมสั่ง 25 ธ.ค. 2569) =====
+   S.vu[ยา] = [{f:วันที่เริ่ม ค.ศ. ("" = ตั้งแต่เริ่มบันทึก), mg:ขนาดขวด}] · เก็บที่ arh_vuse (ผู้ดูแลตั้ง ทุกเครื่องเห็น)
+   protocol การนำเข้า และการเตรียมเลือกขวดตามวันที่ของ visit · ยาที่ไม่ได้ตั้งใช้ขวดตาม protocol เหมือนเดิม · ไม่แก้ PROT และ visit ที่บันทึกแล้ว */
+const VU24={oxaliplatin:[{f:"",mg:100}]};
+const inj24=d=>!!d&&d[1]>0&&!isOral14(d)&&!isSC14(d);
+/* ยาเดียวกันคนละขนาดขวด */
+function same24(a,b){if(a===b)return true;const x=DRUGS[a],y=DRUGS[b];return!!x&&!!y&&gk(x[0])===gk(y[0])&&isOral14(x)===isOral14(y)&&isSC14(x)===isSC14(y)}
+function setVu24(o){const u={};Object.entries((o&&o.u)||{}).forEach(([k,L])=>{L=(Array.isArray(L)?L:[]).filter(x=>x&&+x.mg>0&&/^(\d{4}-\d\d-\d\d)?$/.test(x.f||"")).map(x=>({f:x.f||"",mg:+x.mg}));if(L.length)u[k]=L});
+ Object.entries(VU24).forEach(([k,L])=>{if(!(u[k]||[]).some(x=>!x.f))u[k]=[...L.map(x=>({...x})),...(u[k]||[])]});Object.values(u).forEach(L=>L.sort((a,b)=>a.f<b.f?-1:1));S.vu=u}
+setVu24(null);
+const vdt24=()=>($("#dt")&&$("#dt").value)||todayIso();
+/* ขนาดที่ใช้อยู่ของยา ณ วันที่ (null = ไม่ได้ตั้ง) */
+function cur24(k,date){const d=date||todayIso(),L=(S.vu[k]||[]).filter(x=>x.f<=d);return L.length?L[L.length-1].mg:null}
+/* ลำดับยาใน DRUGS ที่ใช้จริง ณ วันที่ · ไม่มีวันที่ = วันนี้ */
+function useDi24(di,date){const d=DRUGS[di];if(!inj24(d))return di;const mg=cur24(gk(d[0]),date);if(mg==null||+d[1]===mg)return di;const j=DRUGS.findIndex((x,i)=>+x[1]===mg&&same24(i,di));return j<0?di:j}
+/* แถวในหน้าคำนวณ: ใช้ขวดตามวันที่ของ visit เว้นแถวที่เภสัชกรเลือกขวดเอง */
+function rows24(){let n=0;const t=vdt24();S.rows.forEach(r=>{if(r.du)return;const j=useDi24(r.d,t);if(j!==r.d){r.d=j;n++}});return n}
+{const _d=drows;drows=function(){rows24();return _d.apply(this,arguments)}}
+{const _b=bCalc;bCalc=function(){_b.apply(this,arguments);const e=$("#dt");if(e)e.addEventListener("input",()=>{if(e.value&&rows24())upd()})}}
+/* หน้าบัญชียา */
+const grp24=()=>{const G=new Map();DRUGS.forEach((d,i)=>{if(!inj24(d))return;const k=gk(d[0]);G.set(k,[...(G.get(k)||[]),i])});return[...G].filter(([,L])=>new Set(L.map(i=>+DRUGS[i][1])).size>1)};
+function vVu24(){const G=grp24(),ad=!user20(),t=todayIso();return`<div class="card" id="vu24"><h2>ขนาดขวดที่ใช้อยู่</h2><p class="m">protocol การนำเข้า และการเตรียมจะนับขวดตามขนาดนี้ โดยดูจากวันที่ของ visit · visit ที่บันทึกแล้วไม่เปลี่ยน · ยาที่ไม่ได้ตั้งใช้ขวดตาม protocol</p>
+ ${G.filter(([k])=>S.vu[k]).map(([k,L])=>{const now=cur24(k,t);return`<p style="margin:6px 0"><b>${esc(DRUGS[L[0]][0])}</b> ${S.vu[k].map(x=>`<span style="display:inline-block;margin-right:12px">${x.mg===now&&x===S.vu[k].filter(y=>y.f<=t).pop()?`<b class="o">${x.mg} mg (ใช้อยู่)</b>`:`${x.mg} mg`} ${x.f?"ตั้งแต่ "+fmtBE(x.f):"ตั้งแต่เริ่มบันทึก"}${ad&&!(VU24[k]&&!x.f)?` <button class="b s" type="button" style="padding:2px 10px" data-vx24="${esc(k)}|${x.f}" aria-label="ลบการตั้ง ${esc(DRUGS[L[0]][0])} ${x.mg} mg">✕</button>`:""}</span>`).join("")}</p>`}).join("")}
+ ${ad?`<div class="g"><div><label for="vud24">เปลี่ยนไปใช้</label><select id="vud24"><option value="">เลือกยาและขนาด</option>${G.flatMap(([,L])=>L).map(i=>`<option value="${i}">${esc(DRUGS[i][0])} ${DRUGS[i][1]} mg</option>`).join("")}</select></div><div><label for="vuf24">ตั้งแต่วันที่ (เว้นว่าง = ตั้งแต่เริ่มบันทึก)</label><input id="vuf24" type="date" value="${t}"></div></div><div class="r"><button class="b" id="vus24" type="button">บันทึกขนาดที่ใช้</button><span class="m" id="vum24" role="status"></span></div>`:'<p class="m">ผู้ดูแลระบบเป็นผู้ตั้งค่านี้</p>'}</div>`}
+async function putVu24(k,L,t){const u={...S.vu,[k]:L};setVu24({u});await v13Set("vuse","arh_vuse",{u:S.vu});if(typeof done26==="function")done26(VW26,/^#vu/);render();const m=$("#vum24");if(m)m.innerHTML=`<span class="o">${esc(t)} ✓</span>`}
+{const _v=vDrug;vDrug=function(){return vVu24()+_v.apply(this,arguments)};
+ const _b=bDrug;bDrug=function(){_b.apply(this,arguments);const b=$("#vus24");if(!b)return;
+  b.onclick=async()=>{if(b.disabled)return;const i=$("#vud24").value,d=DRUGS[i],e=$("#vuf24"),f=e.value;if(!i)return void($("#vum24").innerHTML='<span class="e">เลือกยาและขนาดก่อน</span>');if(e.validity&&e.validity.badInput)return void($("#vum24").innerHTML='<span class="e">วันที่ไม่ครบ</span>');b.disabled=true;const k=gk(d[0]);await putVu24(k,[...(S.vu[k]||[]).filter(x=>x.f!==f),{f,mg:+d[1]}],`${d[0]} ${d[1]} mg ${f?"ตั้งแต่ "+fmtBE(f):"ตั้งแต่เริ่มบันทึก"}`)};
+  document.querySelectorAll("#vu24 [data-vx24]").forEach(x=>x.onclick=async()=>{const[k,f]=x.dataset.vx24.split("|");await putVu24(k,(S.vu[k]||[]).filter(y=>y.f!==f),"ลบแล้ว")})}}
 
 /* ---------- อ่านข้อความจาก Word (.docx) และ PDF โดยไม่ใช้ไลบรารีภายนอก ---------- */
 async function docx18(buf){const z=await unzip(buf);if(!z["word/document.xml"])throw Error("ไฟล์นี้ไม่ใช่ Word .docx");
@@ -4452,10 +4494,10 @@ function same19(v){const dt=$("#dt")?$("#dt").value:"",cy=$("#cy")?$("#cy").valu
 function guess19(){const U=opd19();if(!U)return null;const L=S.vis.filter(same19).sort((a,b)=>b.cd-a.cd)[0];if(!L)return U[0];if($("#cy")&&!$("#cy").value&&L.cy)$("#cy").value=L.cy;return U.find(d=>d>L.cd)||U[U.length-1]}
 /* ยาที่เปิดใช้: จำที่ผู้ใช้ติ๊กไว้ และยาที่ให้ไปแล้วในวันก่อนของรอบเดียวกัน (พร้อมขนาดที่เลือกไว้) */
 const sib19=()=>S.vis.filter(same19).sort((a,b)=>b.cd-a.cd);
-function setDay19(cd){const was=S.cd19;S.cd19=cd;if(cd==null)return;const L=sib19();S.rows.forEach(r=>{if(r.on0===undefined){r.on0=r.on!==false;const q=L.flatMap(v=>v.orders||[]).find(o=>o.di===r.d&&(!r.k||!o.k||o.k===r.k));if(q){r.on0=true;if(r.v==="")r.v=q.v}}else if(was!=null&&days19(r).includes(was))r.on0=r.on!==false;r.on=r.on0&&days19(r).includes(cd)})}
+function setDay19(cd){const was=S.cd19;S.cd19=cd;if(cd==null)return;const L=sib19();S.rows.forEach(r=>{if(r.on0===undefined){r.on0=r.on!==false;const q=L.flatMap(v=>v.orders||[]).find(o=>same24(o.di,r.d)&&(!r.k||!o.k||o.k===r.k));if(q){r.on0=true;if(r.v==="")r.v=q.v}}else if(was!=null&&days19(r).includes(was))r.on0=r.on!==false;r.on=r.on0&&days19(r).includes(cd)})}
 /* เทียบกับ "รอบก่อน": ข้าม visit ในรอบเดียวกัน แล้วเทียบวันเดียวกันของรอบก่อนถ้ามี */
 {const _p=prevVis;prevVis=function(){if(S.cd19==null||!opd19())return _p();const A=S.vis,B=A.filter(v=>!same19(v));try{S.vis=B;const P=_p();if(!P||!P.cd||P.cd===S.cd19)return P;return B.filter(v=>v.hn===S.hn&&v.pc===P.pc&&v.cd===S.cd19&&String(v.cy)===String(P.cy)&&v.date<$("#dt").value&&given(v)&&(v.orders||[]).some(o=>o.dose))[0]||P}finally{S.vis=A}}}
-{const _p=prevw;prevw=function(){const o=_p(),P=prevVis();if(S.cd19!=null&&opd19()){const{B,C}=ctx(),L=sib19();S.rows.forEach(r=>{const c=calcRow(r,B,C);if(!c)return;for(const v of L){const q=(v.orders||[]).find(x=>x.di===r.d&&(!r.k||!x.k||x.k===r.k)&&x.dose);if(q){const df=(c.mg-q.dose)/q.dose*100;if(Math.abs(df)>S.al.dev)o.push(`<span class="${Math.abs(df)>2*S.al.dev?"e":"w"}">${esc(DRUGS[r.d][0])}: ${c.mg} mg ต่างจาก D${v.cd} ของรอบนี้ ${df>0?"+":""}${df.toFixed(0)}% (${q.dose} mg)</span>`);break}}})}
+{const _p=prevw;prevw=function(){const o=_p(),P=prevVis();if(S.cd19!=null&&opd19()){const{B,C}=ctx(),L=sib19();S.rows.forEach(r=>{const c=calcRow(r,B,C);if(!c)return;for(const v of L){const q=(v.orders||[]).find(x=>same24(x.di,r.d)&&(!r.k||!x.k||x.k===r.k)&&x.dose);if(q){const df=(c.mg-q.dose)/q.dose*100;if(Math.abs(df)>S.al.dev)o.push(`<span class="${Math.abs(df)>2*S.al.dev?"e":"w"}">${esc(DRUGS[r.d][0])}: ${c.mg} mg ต่างจาก D${v.cd} ของรอบนี้ ${df>0?"+":""}${df.toFixed(0)}% (${q.dose} mg)</span>`);break}}})}
  if(P)(P.orders||[]).forEach(x=>{if(!x.gv)return;const g=x.gv.filter(e=>e.s==="g").length,w=x.gv.filter(e=>e.s==="").length;if(g+w<x.gv.length)o.push(`<span class="w">cycle ก่อน ${esc(x.n)} ให้จริง ${g}/${x.gv.length} วัน (รวม ${omg19(x)} ${UNI([x.n])})</span>`);if(w)o.push(`<span class="w">cycle ก่อน ${esc(x.n)} ยังไม่ได้บันทึก ${w} วัน</span>`)});return o}}
 {const _n=nxDate;nxDate=function(){const U=opd19(),cd=S.cd19,iv=num("aiv"),d=$("#dt")?$("#dt").value:"";if(!U||cd==null||!d)return _n();const n=U.find(x=>x>cd);return n?addD(d,n-cd):iv?addD(d,iv-(cd-1)):""}}
 const base19=d=>S.cd19!=null&&opd19()?addD(d,1-S.cd19):d;
@@ -4586,7 +4628,7 @@ function cy22(s) {
   return m ? { cy: m[1], cd: /d/i.test(m[2] || "") ? +m[3] : null, cyt: m[2] ? v22(s) : "" } : { cy: "", cd: null, cyt: v22(s) };
 }
 /* ข้อความขนาดยา → orders · รับ "Oxaliplatin: 137mg" และ "Oxaliplatin 137 mg" · 0 mg = ไม่ได้ให้ */
-function ord22(txt, pc, bs, wt) {
+function ord22(txt, pc, bs, wt, date) {
   const o = [], bad = [];
   v22(txt).split(/,\s*/).filter(Boolean).forEach((t) => {
     const m = /^(.*?)\s*:\s*(.+)$/.exec(t) || /^(.*?)\s+(\d[\d.]*\s*mg|\d+(?:\.\d+)?-\d.*)$/i.exec(t);
@@ -4600,7 +4642,7 @@ function ord22(txt, pc, bs, wt) {
     let R = ((PROT[pc] || {}).rows || []).filter((r) => fit(r.d) && (!fu || (r.k === "5FU-b") === bol));
     /* trastuzumab: แยก loading/maintenance จาก mg/kg จริง */
     if (R.length > 1 && mg && wt) R = R.filter((r) => r.m === "kg" && Math.abs(mg / wt - r.v) <= r.v * 0.1);
-    const r = R.length === 1 ? R[0] : null, di = r ? r.d : DRUGS.findIndex((_, i) => fit(i));
+    const r = R.length === 1 ? R[0] : null, di = useDi24(r ? r.d : DRUGS.findIndex((_, i) => fit(i)), date);
     const x = { n: di >= 0 ? (DRUGS[di][0] + " " + DRUGS[di][1]).trim() : raw, red: 0, vol: null, vials: null, nd: 1, k: (r && r.k) || (bol ? "5FU-b" : fu ? "5FU-ci" : ""), dy: "", dl: "", rt: "" };
     if (di >= 0) x.di = di;
     if (mg != null) x.dose = mg; else x.txt = m[2].trim();
@@ -4652,7 +4694,7 @@ function plan22(sheets, name) {
     }
     if (st !== "ได้ยา" && !/^นัด/.test(st)) { out.no++; out.nogive[st] = (out.nogive[st] || 0) + 1; return; }
     if (date > cut || /^นัด/.test(st)) { out.fut++; if (!p.fut || date < p.fut) p.fut = date; return; }
-    const bs = n22(g("bsa")), wt = n22(g("wt")), c = cy22(g("cy")), D = ord22(g("dose"), pc, bs, wt), ty = v22(g("ty")).toUpperCase();
+    const bs = n22(g("bsa")), wt = n22(g("wt")), c = cy22(g("cy")), D = ord22(g("dose"), pc, bs, wt, date), ty = v22(g("ty")).toUpperCase();
     const chk = [], W = (t) => (chk.push(t), p.wn.push(`${fmtBE(date)}: ${t}`));
     if (!D.o.length) W("ไม่มีขนาดยาในไฟล์");
     if (D.bad.length) W(`อ่านขนาดยาไม่ได้ (${D.bad.join(", ")})`);
@@ -4820,7 +4862,7 @@ ${(v.orders || []).map((o, i) => `<div style="margin-bottom:6px"><label>${esc(DR
     if ((di !== "") !== mg > 0) return E("เพิ่มยา: ต้องเลือกยาและกรอกขนาด");
     o.orders = L.filter((y) => y.gv || y.dose > 0 || (y.dose == null && y.txt));
     if (di !== "") {
-      const R = ((PROT[v.pc] || {}).rows || []).filter((r) => r.d === +di), k = R.length === 1 ? R[0].k || "" : "";
+      const R = ((PROT[v.pc] || {}).rows || []).filter((r) => same24(r.d, +di)), k = R.length === 1 ? R[0].k || "" : "";
       o.orders.push({ di: +di, n: (DRUGS[di][0] + " " + (DRUGS[di][1] || "")).trim(), red: 0, dose: mg, vol: null, vials: null, nd: 1, k, dy: "", dl: "", rt: "" });
     }
     if (o.cy !== v.cy) o.cyt = "";
@@ -5152,7 +5194,7 @@ async function fill23(j){if(!pass23(j))return;const R=j.R,f=R.f,ev=(e,t)=>e.disp
 function hist23(R){const f=R.f,L=R.rx.filter(r=>r.on);if(!on23(R,"dt"))return"ไม่มีวันที่";if(f.dt.v>=todayIso())return"ใช้ได้เฉพาะวันที่ผ่านมาแล้ว";if(!on23(R,"cy"))return"ไม่มี Cycle";if(!on23(R,"pr"))return"ไม่ได้เลือก Protocol";if(!L.length)return"ไม่มีรายการยา";if(L.some(r=>!(r.v>0)))return"ยังมียาที่ไม่มีขนาด (ติ๊กออกถ้าไม่ได้สั่ง)";
  if(dup23(f.dt.v).length)return`มี visit วันที่ ${fmtBE(f.dt.v)} อยู่แล้ว`;const c=S.vis.find(v=>v.hn===S.hn&&given(v)&&v.pc===f.pr.v&&String(v.cy)===String(f.cy.v)&&!v.cd);return c?`มี ${f.pr.v} C${f.cy.v} อยู่แล้ว (${fmtBE(c.date)})`:""}
 async function save23(j){if(!pass23(j)||hist23(j.R))return;const R=j.R,f=R.f,g=k=>on23(R,k)?+f[k].v:null,w=g("wt"),h=g("ht"),used=new Set();
- const orders=R.rx.filter(r=>r.on).map(r=>{const q=row23(R,r),x=q&&!used.has(q)?q:null;if(x)used.add(x);const di=x?x.d:r.d,d=DRUGS[di];return{di,n:(d[0]+" "+(d[1]||"")).trim(),red:0,dose:+r.v,vol:null,vials:null,nd:x&&!r.oral&&+x.nd>1?+x.nd:1,k:(x&&x.k)||"",dy:(x&&x.dy)||"",dl:"",rt:""}});
+ const orders=R.rx.filter(r=>r.on).map(r=>{const q=row23(R,r),x=q&&!used.has(q)?q:null;if(x)used.add(x);const di=useDi24(x?x.d:r.d,f.dt.v),d=DRUGS[di];return{di,n:(d[0]+" "+(d[1]||"")).trim(),red:0,dose:+r.v,vol:null,vials:null,nd:x&&!r.oral&&+x.nd>1?+x.nd:1,k:(x&&x.k)||"",dy:(x&&x.dy)||"",dl:"",rt:""}});
  const v={hn:S.hn,pc:f.pr.v,date:f.dt.v,cy:String(f.cy.v),wt:w,ht:h,bsa:bsa(w,h)||R.bsa||null,crcl:null,sc:g("sc"),hb:g("hb"),hct:g("hct"),wbc:g("wbc"),anc:g("anc"),plt:g("plt"),ast:g("ast"),alt:g("alt"),tb:g("tb"),orders,ty:(PROT[f.pr.v]||{}).g||"",st:"ได้ยา",nx:"",rx:[j.id],sm:"none",imp:1,chk:[],at:Date.now(),...(V.user?{by:V.user.name}:{})};
  if(S.db)await S.db.collection("visits").add(v);else{S.vis.push(v);lsSave()}
  j.st=`บันทึก C${v.cy} วันที่ ${fmtBE(v.date)} เป็น visit แล้ว`;X23.done=j.st+" ✓";const n=X23.J.findIndex(q=>q.R&&!q.st);if(n>=0)X23.k=n;soft20();xp23();await meta23(j.id,v.date,v.cy)}
