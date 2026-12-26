@@ -567,7 +567,7 @@ async function readXlsx(buf,si=0){const z=await unzip(buf),T=async n=>z[n]?new T
  const ds=new Set();try{const st=X(await T("xl/styles.xml")),cf=new Map(tg(st,"numFmt").map(f=>[f.getAttribute("numFmtId"),f.getAttribute("formatCode")]));tg(tg(st,"cellXfs")[0],"xf").forEach((x,i)=>{const id=+x.getAttribute("numFmtId"),c=(cf.get(String(id))||"").replace(/\[[^\]]*\]|"[^"]*"/g,"");if((id>=14&&id<=22)||(id>=27&&id<=36)||(id>=50&&id<=58)||(id>=71&&id<=81)||(id>=163&&/[dy]/i.test(c)))ds.add(i)})}catch(e){}
  const sh=await T(sp);if(!sh)throw Error("ไม่พบแผ่นงานในไฟล์");const rows=[];
  tg(X(sh),"row").forEach((r,k)=>{const ri=r.getAttribute("r")?+r.getAttribute("r")-1:k,a=[];let ci=0;tg(r,"c").forEach(c=>{const ref=c.getAttribute("r");if(ref)ci=ref.replace(/\d+/g,"").split("").reduce((s,ch)=>s*26+ch.charCodeAt(0)-64,0)-1;
-  const t=c.getAttribute("t"),v=tg(c,"v")[0];let val=v?v.textContent:"";if(t==="s")val=ss[+val]??"";else if(t==="inlineStr")val=tg(c,"t").map(x=>x.textContent).join("");else if(val!==""&&!t&&ds.has(+c.getAttribute("s")||0))val={d:+val};a[ci++]=val});rows[ri]=a});
+  const t=c.getAttribute("t"),v=tg(c,"v")[0];let val=v?v.textContent:"";if(t==="s")val=ss[+val]??"";else if(t==="inlineStr")val=tg(c,"t").map(x=>x.textContent).join("");else if(val!==""&&!t&&ds.has(+c.getAttribute("s")||0))val={d:+val};else if((!t||t==="n")&&/e/i.test(val)&&isFinite(val))val=String(+val);a[ci++]=val});rows[ri]=a});
  return Array.from(rows,r=>r?Array.from(r,x=>x??""):[])}
 function parseCsv(t){const d=[",","\t",";"].map(c=>[c,(t.split(/\r?\n/)[0].match(new RegExp(c==="\t"?"\\t":c,"g"))||[]).length]).sort((a,b)=>b[1]-a[1])[0][0],R=[];let r=[],c="",q=false;
  for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===d){r.push(c);c=""}else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&t[i+1]==="\n")i++;r.push(c);R.push(r);r=[];c=""}else c+=ch}
@@ -4564,7 +4564,7 @@ const NAV18=[["home","ภาพรวม","dash",["dash","cal"]],["pt","ผู�
 const NM18={dash:"ภาพรวม",cal:"ปฏิทินนัด",drug:"บัญชียาและความคงตัว",st:"คลังยา",vshare:"Vial Sharing",guide:"คำแนะนำผู้ป่วย",pc:"บันทึกบริบาล",rp:"รายงาน"};
 const grp18=t=>NAV18.find(g=>g[3].includes(t))||NAV18[0];
 {const _r=render;render=function(){if(S.tab!=="guide"){S.gp18=S.gr18=null;if(document.body.dataset.p==="gd"){document.body.dataset.p="po";setPg()}}
- if(S.tab==="guide"){$("#app").onclick=null;$("#app").innerHTML=vGuide();bGuide()}else if(S.tab==="naf"){$("#app").onclick=null;$("#app").innerHTML=vNf();bNf()}else _r.apply(this,arguments);
+ if(S.tab==="guide"){$("#app").onclick=null;$("#app").innerHTML=vGuide();bGuide()}else if(S.tab==="naf"){$("#app").onclick=null;$("#app").innerHTML=vNf();bNf()}else if(S.tab==="shs"){$("#app").onclick=null;$("#app").innerHTML=vSh35();bSh35()}else _r.apply(this,arguments);
  const g=grp18(S.tab);if(g[3].length>1)$("#app").insertAdjacentHTML("afterbegin",`<div id="sub18" class="noprint"><div class="sg17">${g[3].map(k=>`<button type="button" data-s18="${k}" class="${k===S.tab?"on":""}">${NM18[k]}</button>`).join("")}</div></div>`)}
  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-s18]");if(b){S.tab=b.dataset.s18;render()}})}
 
@@ -6021,6 +6021,387 @@ function q34() {
     _l.apply(LS, arguments);
     q34();
   };
+}
+
+/* ===== v35 (2026-12-27): สถานะ สิทธิ และการเบิกยา จาก Google Sheet ของทีม =====
+   อ่านจากลิงก์โดยตรงในเบราว์เซอร์ จับคู่ด้วย HN · อ่านอย่างเดียว ไม่แก้ชีต ไม่แตะขนาดยา visit หรือ protocol ที่บันทึกไว้
+   ลิงก์เปิดเห็นข้อมูลผู้ป่วยได้ จึงห้ามใส่ในโค้ด: เก็บที่ arh_sheet หลังการเข้าสู่ระบบ (ผู้ดูแลตั้ง ทุกเครื่องใช้ร่วมกัน)
+   ข้อมูลจากชีตอยู่ในหน่วยความจำของหน้านี้เท่านั้น เปิดแอปใหม่ = ดึงใหม่ จึงไม่มีสำเนาเก่าค้างบนคลาวด์ ยกเว้นช่องที่กด "เติม" ลงประวัติผู้ป่วย */
+const KEY35 = "arh_sheet",
+  SUM35 = "arh-chemo-status",
+  OLD35 = 30 * 60e3 /* ดึงใหม่เมื่อข้อมูลเก่ากว่านี้ */,
+  SH35 = { id: "", M: null, at: 0, tabs: [], bad: [], err: "", busy: 0, f: "", q: "", msg: null, off: new Set() },
+  HX35 = { hn: /^hn$/i, nm: /^ชื่อ/, dx: /^(dx|diagnosis)/i, pc: /^(regimen|protocol|สูตร)/i, rt: /^สิทธิ/, cl: /^การเบิก/, nt: /^(เพิ่มเติม|หมายเหตุ)/, cy: /^จำนวน\s*cycle/i, iv: /^interval/i, ty: /^ประเภท/, st: /^สถานะ/ },
+  MO35 = ["มค", "กพ", "มีค", "เมย", "พค", "มิย", "กค", "สค", "กย", "ตค", "พย", "ธค"],
+  ST35 = {
+    dead: { t: "เสียชีวิต", c: "e", w: "ชีตของทีมระบุว่าผู้ป่วยเสียชีวิตแล้ว ตรวจตัวตนและคำสั่งยาก่อนเตรียม" },
+    off: { t: "หยุดยา", c: "e", w: "ชีตของทีมระบุว่าหยุดยาเคมีบำบัดแล้ว ยืนยันแผนกับแพทย์ก่อนเตรียม" },
+    tr: { t: "ส่งต่อ", c: "w", w: "ชีตของทีมระบุว่าส่งต่อแล้ว ยืนยันแผนกับแพทย์ก่อนเตรียม" },
+    done: { t: "ครบแล้ว", c: "w", w: "ชีตของทีมระบุว่าให้ยาครบแล้ว ยืนยันว่าเป็นการเริ่มรอบหรือสูตรใหม่ก่อนเตรียม" },
+    oth: { t: "อื่น ๆ", c: "m" },
+    none: { t: "ไม่ระบุ", c: "m" },
+  };
+const id35 = (s) => (/^https:\/\/docs\.google\.com\/spreadsheets\/(?:u\/\d+\/)?d\/([\w-]{20,})(?:[/?#]|$)/.exec(String(s || "").trim()) || [])[1] || "";
+/* ข้อความอิสระในช่องสถานะ → กลุ่ม · ไม่รู้จัก = แสดงข้อความเดิม ไม่เดา */
+function cls35(s) {
+  const t = v22(s);
+  if (!t) return "none";
+  if (/\b(dead|death|died|expired)\b|เสียชีวิต|ตาย/i.test(t)) return "dead";
+  if (/\boff\b|หยุดยา|หยุดให้/i.test(t)) return "off";
+  if (/transfer|\brefer|ส่งต่อ|ย้าย/i.test(t)) return "tr";
+  if (/ครบ/.test(t) && !/ไม่ครบ/.test(t)) return "done";
+  return "oth";
+}
+/* กลุ่มสำหรับยอดรวม: ใช้ชื่อกลุ่มที่กำหนดไว้เท่านั้น ข้อความที่พิมพ์ในชีตจึงไม่หลุดไป Dashboard */
+const rt35 = (s) => (!v22(s) ? "ไม่ระบุ" : /นอกเขต/.test(s) ? "บัตรทองนอกเขต" : /บัตรทอง.*อรัญ/.test(s) ? "บัตรทอง รพ.อรัญฯ" : /บัตรทอง/.test(s) ? "บัตรทอง (ไม่ระบุ รพ.)" : /ประกันสังคม/.test(s) ? "ประกันสังคม" : /เบิกจ่ายตรง/.test(s) ? "เบิกจ่ายตรง" : /อปท/.test(s) ? "อปท." : /ชำระ|self/i.test(s) ? "ชำระเงินเอง" : "อื่น ๆ");
+const cl35 = (s) => (!v22(s) ? "ไม่ระบุ" : /คลังยา/.test(s) ? "คลังยา" : /^จ\.?\s*\(?2\)?$/.test(v22(s)) ? "จ.2" : /ocpa/i.test(s) ? "OCPA" : /self|ชำระ/i.test(s) ? "Self pay" : "อื่น ๆ");
+/* "ธ.ค.69" → 2026-12 · ไม่ใช่ชื่อเดือน → "" */
+function mon35(t) {
+  const m = /^\s*([ก-๙.]+?)\.?\s*(\d{2}|\d{4})\s*$/.exec(t || ""),
+    i = m ? MO35.indexOf(m[1].replace(/\./g, "")) : -1;
+  return i < 0 ? "" : `${(m[2].length === 2 ? 2500 + +m[2] : +m[2]) - 543}-${pad2(i + 1)}`;
+}
+/* ลำดับที่เชื่อ: เดือนนี้ → เดือนก่อนหน้าไล่ย้อน → เดือนที่เตรียมไว้ล่วงหน้า → แท็บที่ไม่ใช่เดือน */
+function ord35(T) {
+  const now = todayIso().slice(0, 7),
+    k = (m) => (!m ? [2, ""] : m <= now ? [0, m] : [1, m]);
+  return [...T].sort((a, b) => {
+    const [x, p] = k(mon35(a.t)),
+      [y, q] = k(mon35(b.t));
+    return x - y || (x ? (p < q ? -1 : p > q ? 1 : 0) : p < q ? 1 : p > q ? -1 : 0);
+  });
+}
+/* T = [{t: ชื่อแท็บ, r: แถว}] → { M: Map(HN → ข้อมูล), tabs, bad } · ค่าว่างในแท็บที่เชื่อก่อนใช้ค่าจากแท็บถัดไป */
+function plan35(T) {
+  const M = new Map(),
+    bad = [],
+    tabs = [],
+    seen = new Set();
+  ord35(T).forEach(({ t, r }) => {
+    const q = head22(r, HX35, ["hn", "pc", "rt"]);
+    if (!q) return void (r.some((x) => x.some((c) => v22(c))) && bad.push(`แท็บ ${t}: ไม่พบหัวตาราง HN, Regimen และสิทธิการรักษา`));
+    tabs.push(t);
+    const H = r[q.h],
+      C = q.M;
+    /* สถานะอยู่ในคอลัมน์ไม่มีหัว ถัดจาก "ประเภท Pt." */
+    if (C.st == null && C.ty != null && H.length > C.ty + 1 && v22(H[C.ty + 1]) === "" && !(H[C.ty + 1] && H[C.ty + 1].d != null)) C.st = C.ty + 1;
+    if (C.st == null) bad.push(`แท็บ ${t}: ไม่พบคอลัมน์สถานะ`);
+    r.slice(q.h + 1).forEach((x, i) => {
+      const g = (k) => (C[k] == null ? "" : v22(x[C[k]])),
+        raw = hn22(g("hn")),
+        row = q.h + 2 + i;
+      if (!raw && !g("nm") && !g("pc")) return;
+      const hn = /^[\d\s/-]+$/.test(raw) ? hk23(raw) : "";
+      if (hn.length < 5) return void bad.push(`แท็บ ${t} แถว ${row}: ${raw ? "อ่าน HN ไม่ได้" : "ไม่มี HN"}`);
+      if (seen.has(t + "|" + hn)) bad.push(`แท็บ ${t} แถว ${row}: HN ${hn} ซ้ำในแท็บเดียวกัน`);
+      seen.add(t + "|" + hn);
+      if (!M.has(hn)) M.set(hn, { hn, nm: "", dx: "", pc: "", rt: "", cl: "", nt: "", cy: "", iv: "", ty: "", st: "", stt: "", alt: [] });
+      const o = M.get(hn),
+        s = g("st");
+      ["nm", "dx", "pc", "rt", "cl", "nt", "cy", "iv", "ty"].forEach((k) => (o[k] = o[k] || (k === "cy" ? g(k).replace(/\.0$/, "") : g(k))));
+      if (!s) return;
+      if (!o.st) Object.assign(o, { st: s, stt: t });
+      else if (cls35(s) !== cls35(o.st) || (cls35(s) === "oth" && s !== o.st)) o.alt.push({ t, s });
+    });
+  });
+  M.forEach((o) => (o.k = cls35(o.st)));
+  return { M, tabs, bad };
+}
+/* ทุกแท็บที่ไม่ได้ซ่อน พร้อมชื่อ */
+async function read35(buf) {
+  const z = await unzip(buf),
+    wb = new DOMParser().parseFromString(new TextDecoder().decode(await z["xl/workbook.xml"]()), "application/xml"),
+    T = [];
+  for (const [i, s] of [...wb.getElementsByTagName("sheet")].entries()) if (!/hidden/i.test(s.getAttribute("state") || "")) T.push({ t: s.getAttribute("name") || "", r: await readXlsx(buf, i) });
+  return T;
+}
+async function pull35(id) {
+  let r;
+  try {
+    r = await fetch(`https://docs.google.com/spreadsheets/d/${id}/export?format=xlsx`, { credentials: "omit", cache: "no-store", referrerPolicy: "no-referrer", signal: AbortSignal.timeout(45000) });
+  } catch (e) {
+    throw new Error(navigator.onLine === false ? "ต้องต่ออินเทอร์เน็ตเพื่อดึงชีต" : "เปิดชีตไม่ได้ อินเทอร์เน็ตขัดข้อง หรือเจ้าของชีตปิดการเปิดด้วยลิงก์แล้ว");
+  }
+  if (!r.ok) throw new Error(r.status === 404 ? "ไม่พบชีตนี้ ลิงก์อาจถูกลบหรือไม่ถูกต้อง" : r.status === 429 ? "ดึงบ่อยเกินไป รอสักครู่แล้วลองใหม่" : r.status === 401 || r.status === 403 ? "เจ้าของชีตปิดการเปิดด้วยลิงก์แล้ว" : `Google ตอบกลับผิดพลาด (${r.status})`);
+  const b = await r.arrayBuffer();
+  if (new Uint8Array(b.slice(0, 2)).join() !== "80,75") throw new Error("เจ้าของชีตปิดการเปิดด้วยลิงก์แล้ว (ได้หน้าเข้าสู่ระบบแทนตาราง)");
+  return b;
+}
+/* ดึงใหม่ · ไม่สำเร็จ = เก็บข้อมูลชุดก่อนไว้พร้อมบอกเวลาเดิม */
+async function get35(id = SH35.id) {
+  if (!id || SH35.busy) return false;
+  const n = (SH35.busy = Date.now() + Math.random());
+  draw35();
+  let ok = false;
+  try {
+    const p = plan35(await read35(await pull35(id)));
+    if (!p.tabs.length) throw new Error("ไม่พบตารางผู้ป่วยในชีตนี้ (ต้องมีหัวตาราง HN, Regimen และสิทธิการรักษา)");
+    if (SH35.busy === n) Object.assign(SH35, p, { at: Date.now(), err: "" }), (ok = true);
+  } catch (e) {
+    if (SH35.busy === n) SH35.err = String(e.message || e);
+  }
+  if (SH35.busy !== n) return false; /* เปลี่ยนลิงก์ระหว่างดึง */
+  SH35.busy = 0;
+  SH35.try = Date.now();
+  put35();
+  draw35();
+  return ok;
+}
+function set35(o) {
+  const id = o && /^[\w-]{20,}$/.test(o.id || "") ? o.id : "";
+  if (id === SH35.id) return;
+  Object.assign(SH35, { id, M: null, at: 0, try: 0, tabs: [], bad: [], err: "", busy: 0, off: new Set() });
+  put35();
+  if (id) get35();
+  else draw35();
+}
+const row35 = (p) => (SH35.M && p && SH35.M.get(hk23(p.hn))) || null;
+/* ชื่อไม่ตรง = อาจพิมพ์ HN ผิดฝั่งใดฝั่งหนึ่ง */
+const mis35 = (p, o) => !!(o.nm && p.nm && nm22(o.nm) !== nm22(p.nm));
+const chip35 = (o) => (o.k === "none" ? "" : `<span class="${ST35[o.k].c}">${o.k === "oth" ? esc(o.st) : ST35[o.k].t + (o.st === ST35[o.k].t ? "" : ` (${esc(o.st)})`)}</span>`);
+const at35 = () => (SH35.at ? `ชีตของทีม ดึงเมื่อ ${hm26(SH35.at)}${iso26(SH35.at) === todayIso() ? "" : " " + fmtBE(iso26(SH35.at))}` : "");
+
+/* ---------- ยอดรวมให้ Dashboard: มีเฉพาะจำนวนต่อกลุ่ม ห้ามใส่ HN ชื่อ หรือข้อความจากชีต ---------- */
+function sum35() {
+  const o = { v: 1, at: SH35.at, n: SH35.M.size, st: {}, rt: {}, cl: {} },
+    add = (k, x) => (o[k][x] = (o[k][x] || 0) + 1);
+  SH35.M.forEach((x) => (add("st", ST35[x.k].t), add("rt", rt35(x.rt)), add("cl", cl35(x.cl))));
+  return o;
+}
+function put35() {
+  try {
+    if (SH35.M) localStorage.setItem(SUM35, JSON.stringify(sum35()));
+    else if (!SH35.id) localStorage.removeItem(SUM35);
+  } catch (e) {}
+}
+function card35() {
+  if (!SH35.M) return "";
+  const s = sum35(),
+    L = (t, o) =>
+      `<div><b>${t}</b>${Object.entries(o)
+        .sort((a, b) => b[1] - a[1])
+        .map(([k, n]) => `<div class="b35"><span>${esc(k)}</span><i><u style="width:${Math.round((n / s.n) * 100)}%"></u></i><b>${n}</b></div>`)
+        .join("")}</div>`;
+  return `<div class="card" id="d35"><div class="t17"><h2>ผู้ป่วยในชีตของทีม (${s.n} ราย)</h2><button class="b s" type="button" data-go35="1">ดูรายละเอียด</button></div><div class="g35">${L("สถานะ", s.st)}${L("สิทธิการรักษา", s.rt)}${L("การเบิกยา", s.cl)}</div><p class="m" style="margin:8px 0 0">${at35()}${SH35.err ? ` · <span class="w">ดึงใหม่ไม่ได้ ข้อมูลอาจไม่ล่าสุด</span>` : ""}</p></div>`;
+}
+
+/* ---------- หน้าคำนวณยา ---------- */
+function calc35() {
+  const el = $("#sh35");
+  if (!el) return;
+  const p = S.pts.find((x) => x.hn === S.hn),
+    o = row35(p),
+    again = '<button class="b s" type="button" data-get35="1">ดึงใหม่</button>';
+  el.hidden = !p || !SH35.id;
+  el.className = SH35.M && o && ST35[o.k].w ? ST35[o.k].c + "35" : "";
+  if (el.hidden) return void (el.innerHTML = "");
+  if (!SH35.M) return void (el.innerHTML = SH35.busy ? '<span class="m">กำลังดึงสถานะจากชีตของทีม…</span>' : `<span class="w">ยังไม่รู้สถานะจากชีตของทีม: ${esc(SH35.err || "ยังไม่ได้ดึง")}</span> ${again}`);
+  const stale = SH35.err ? ` · <span class="w">ดึงใหม่ไม่ได้ ข้อมูลอาจไม่ล่าสุด</span> ${again}` : "";
+  if (!o) return void (el.innerHTML = `<span class="m">ไม่พบ HN นี้ใน${at35()}</span>${stale}`);
+  const w = ST35[o.k].w,
+    F = [["สิทธิ", o.rt], ["การเบิกยา", o.cl], ["จำนวน cycle", o.cy], ["Interval", o.iv], ["เพิ่มเติม", o.nt]].filter((x) => x[1]);
+  el.innerHTML = `${w ? `<p class="${ST35[o.k].c}" role="alert" style="margin:0 0 4px">⚠ ${w} (${esc(o.st)})</p>` : o.st ? `<p style="margin:0 0 4px"><b>สถานะ</b> ${esc(o.st)}</p>` : ""}${
+    o.alt.length ? `<p class="w" style="margin:0 0 4px">สถานะในชีตไม่ตรงกัน: ${esc(o.stt)} เขียน ${esc(o.st)} · ${o.alt.map((a) => `${esc(a.t)} เขียน ${esc(a.s)}`).join(" · ")}</p>` : ""
+  }${mis35(p, o) ? `<p class="w" style="margin:0 0 4px">ชื่อในชีตไม่ตรงกับชื่อในแอป ตรวจ HN ก่อนใช้ข้อมูลนี้ (ในชีต: ${esc(o.nm)})</p>` : ""}${F.length ? `<div>${F.map(([k, v]) => `<b>${k}</b> ${esc(v)}`).join(" · ")}</div>` : ""}<div class="m">${at35()}${stale}</div>`;
+}
+{
+  const _b = bCalc;
+  bCalc = function () {
+    _b.apply(this, arguments);
+    const c = $("#ps") && $("#ps").closest(".card");
+    if (!c) return;
+    c.insertAdjacentHTML("beforeend", '<div id="sh35" hidden></div>');
+    calc35();
+  };
+  /* เปิดแก้ไขผู้ป่วย: คำเตือนเดียวกัน */
+  const _l = ptLoad;
+  ptLoad = function (p) {
+    _l.apply(this, arguments);
+    const o = row35(p),
+      w = o && ST35[o.k].w;
+    if ($("#pw35")) $("#pw35").remove();
+    if (w) $("#pf26 h2").insertAdjacentHTML("afterend", `<p id="pw35" class="${ST35[o.k].c}" role="alert" style="margin:0 0 8px">⚠ ${w} (${esc(o.st)})</p>`);
+  };
+  /* รายชื่อผู้ป่วย: ป้ายสถานะข้างชื่อ */
+  const _p = plist;
+  plist = function () {
+    const h = _p.apply(this, arguments);
+    if (!SH35.M) return h;
+    const K = new Map(S.pts.map((p) => [esc(p.hn), row35(p)]));
+    return h.replace(/(<tr class="cl" data-h="([^"]*)"><td>[^<]*<\/td><td>[^<]*)(<\/td>)/g, (m, a, hn, e) => {
+      const o = K.get(hn),
+        c = o && chip35(o);
+      return c ? `${a} ${c}${e}` : m;
+    });
+  };
+  const _d = bDash;
+  bDash = function () {
+    _d.apply(this, arguments);
+    const g = $("#app .bn17");
+    if (g) g.insertAdjacentHTML("afterend", card35());
+  };
+}
+
+/* ---------- หน้าสถานะและสิทธิ ---------- */
+/* ช่องที่ว่างในแอปและชีตมีค่า · protocol เสนอเฉพาะชื่อที่ตรงกับในแอป · ชื่อไม่ตรงกันไม่เสนอ */
+function gap35() {
+  return S.pts.flatMap((p) => {
+    const o = row35(p);
+    if (!o || mis35(p, o)) return [];
+    const u = {},
+      pc = pc22(o.pc);
+    if (!v22(p.dx) && o.dx) u.dx = o.dx;
+    if (!v22(p.pc) && o.pc && PROT[pc]) u.pc = pc;
+    return Object.keys(u).length ? [{ p, u }] : [];
+  });
+}
+function vSh35() {
+  const ad = !user20(),
+    M = SH35.M,
+    set = ad
+      ? `<label for="ln35">ลิงก์ Google Sheet</label><div class="r" style="margin:0"><input id="ln35" type="url" autocomplete="off" placeholder="${SH35.id ? "ตั้งไว้แล้ว วางลิงก์ใหม่เมื่อต้องการเปลี่ยน" : "https://docs.google.com/spreadsheets/d/..."}" style="flex:1;min-width:220px"><button class="b" type="button" id="ls35">บันทึกลิงก์</button>${SH35.id ? '<button class="b s" type="button" id="lx35">เลิกใช้ชีตนี้</button>' : ""}</div><p class="m">เก็บลิงก์ไว้หลังการเข้าสู่ระบบ ทุกเครื่องใช้ร่วมกัน แอปอ่านอย่างเดียว ไม่แก้ชีต</p>`
+      : SH35.id
+        ? ""
+        : '<p class="m">ผู้ดูแลระบบยังไม่ได้ใส่ลิงก์ชีตของทีม</p>',
+    top = `<div class="card" id="c35"><div class="t17"><h2>สถานะและสิทธิจากชีตของทีม</h2>${SH35.id ? `<button class="b s" type="button" data-get35="1" ${SH35.busy ? "disabled" : ""}>${SH35.busy ? "กำลังดึง…" : "ดึงข้อมูลใหม่"}</button>` : ""}</div>${set}<p id="m35" role="status" style="margin:6px 0 0">${SH35.msg && Date.now() - SH35.msg.at < 15e3 ? SH35.msg.h : ""}${SH35.err ? ` <span class="e">${esc(SH35.err)}</span>${M ? ` <span class="w">ข้อมูลด้านล่างเป็นชุดเมื่อ ${hm26(SH35.at)}</span>` : ""}` : M ? `<span class="m">${at35()} · แท็บ ${SH35.tabs.map(esc).join(", ")}</span>` : ""}</p></div>`;
+  if (!M) return top;
+  const A = S.pts.map((p) => ({ p, o: row35(p) })),
+    IN = A.filter((x) => x.o),
+    have = new Set(S.pts.map((p) => hk23(p.hn))),
+    out = [...M.values()].filter((o) => !have.has(o.hn)),
+    G = gap35(),
+    MS = IN.filter((x) => mis35(x.p, x.o)),
+    AL = IN.filter((x) => x.o.alt.length),
+    D = (id, t, L, f) => (L.length ? `<details id="${id}"><summary><b>${t} (${L.length})</b></summary>${L.slice(0, 200).map(f).join("")}</details>` : ""),
+    q = SH35.q.toLowerCase(),
+    R = IN.filter(({ p, o }) => (!SH35.f || o.k === SH35.f) && (!q || [p.hn, p.nm, o.st, o.rt, o.cl, o.nt].join(" ").toLowerCase().includes(q))),
+    n = G.filter((g) => !SH35.off.has(g.p.hn)).length;
+  return `${top}<div class="card" id="r35"><div class="t17"><h2>ผู้ป่วยในแอปที่พบในชีต (${IN.length} จาก ${S.pts.length})</h2></div>
+<div class="r" style="margin:0 0 8px"><input id="q35" type="search" autocomplete="off" aria-label="ค้นหา" placeholder="ค้นหา HN ชื่อ สิทธิ หรือการเบิกยา" value="${esc(SH35.q)}" style="flex:1;min-width:200px"><select id="f35" aria-label="สถานะ" style="width:auto"><option value="">ทุกสถานะ</option>${Object.entries(ST35)
+    .map(([k, x]) => `<option value="${k}" ${SH35.f === k ? "selected" : ""}>${x.t} (${IN.filter((y) => y.o.k === k).length})</option>`)
+    .join("")}</select></div>
+<div class="tw"><table><thead><tr><th>HN</th><th>ชื่อ-สกุล</th><th>สถานะ</th><th>สิทธิการรักษา</th><th>การเบิกยา</th><th>Cycle</th><th>Interval</th><th>เพิ่มเติม</th></tr></thead><tbody>${
+    R.map(({ p, o }) => `<tr><td>${esc(p.hn)}</td><td>${esc(p.nm)}${mis35(p, o) ? ' <span class="w">ชื่อไม่ตรง</span>' : ""}</td><td>${chip35(o) || '<span class="m">-</span>'}</td>${[o.rt, o.cl, o.cy, o.iv, o.nt].map((v) => `<td>${esc(v || "-")}</td>`).join("")}</tr>`).join("") || '<tr><td colspan="8" class="m">ไม่พบผู้ป่วยตามที่ค้นหา</td></tr>'
+  }</tbody></table></div></div>
+${
+  G.length
+    ? `<div class="card" id="g35"><h2>เติมช่องที่ว่างในแอป (${G.length} ราย)</h2><p class="m">เติมเฉพาะช่องที่ยังว่าง ไม่ทับข้อมูลเดิม ตรวจก่อนกดบันทึก</p><div class="tw"><table><thead><tr><th></th><th>HN</th><th>ชื่อ-สกุล</th><th>Diagnosis</th><th>Protocol</th></tr></thead><tbody>${G.map(({ p, u }) => `<tr><td><input type="checkbox" data-gp35="${esc(p.hn)}" aria-label="เติม HN ${esc(p.hn)}" style="width:auto" ${SH35.off.has(p.hn) ? "" : "checked"}></td><td>${esc(p.hn)}</td><td>${esc(p.nm)}</td><td>${esc(u.dx || "")}</td><td>${esc(u.pc || "")}</td></tr>`).join("")}</tbody></table></div><div class="r"><button class="b" type="button" id="gs35" ${n ? "" : "disabled"}>บันทึก ${n} ราย</button></div></div>`
+    : ""
+}
+${
+  MS.length + AL.length + out.length + SH35.bad.length
+    ? `<div class="card" id="x35"><h2>รายการที่ควรตรวจ</h2>${D("ms35", "ชื่อในชีตไม่ตรงกับในแอป", MS, ({ p, o }) => `<div class="ar">HN ${esc(p.hn)} · ในแอป ${esc(p.nm)} · ในชีต ${esc(o.nm)}</div>`)}${D("al35", "สถานะในแต่ละแท็บไม่ตรงกัน", AL, ({ p, o }) => `<div class="ar">HN ${esc(p.hn)} ${esc(p.nm)} · ${esc(o.stt)}: ${esc(o.st)} · ${o.alt.map((a) => `${esc(a.t)}: ${esc(a.s)}`).join(" · ")}</div>`)}${D("ot35", "อยู่ในชีตแต่ไม่มีในแอป", out, (o) => `<div class="ar">HN ${esc(o.hn)} ${esc(o.nm)} · ${esc(o.pc || "-")} ${chip35(o)}</div>`)}${D("bd35", "แถวที่อ่านไม่ได้หรือซ้ำ", SH35.bad, (t) => `<div class="ar">${esc(t)}</div>`)}</div>`
+    : ""
+}`;
+}
+function bSh35() {
+  const say = (t, c = "e") => ((SH35.msg = { h: `<span class="${c}">${esc(t)}</span>`, at: Date.now() }), render()),
+    keep = (id) => {
+      const e = $(id),
+        s = e.selectionStart;
+      $("#app").querySelector("#r35").outerHTML = tpl35("#r35");
+      bind();
+      if (id === "#q35") $(id).focus(), $(id).setSelectionRange(s, s);
+    },
+    tpl35 = (s) => {
+      const t = document.createElement("template");
+      t.innerHTML = vSh35();
+      return t.content.querySelector(s).outerHTML;
+    },
+    bind = () => {
+      if (!$("#q35")) return;
+      $("#q35").oninput = (e) => ((SH35.q = e.target.value), keep("#q35"));
+      $("#f35").onchange = (e) => ((SH35.f = e.target.value), keep("#f35"));
+    };
+  bind();
+  if ($("#ls35"))
+    $("#ls35").onclick = async () => {
+      const id = id35($("#ln35").value);
+      if (!id) return void say("ลิงก์ไม่ถูกต้อง ต้องขึ้นต้นด้วย https://docs.google.com/spreadsheets/d/");
+      SH35.msg = null;
+      $("#ln35").value = "";
+      if (id === SH35.id) return void get35();
+      set35({ id });
+      await v13Set("sheet", KEY35, { id });
+    };
+  if ($("#lx35"))
+    $("#lx35").onclick = async () => {
+      if (!confirm("เลิกใช้ชีตนี้ในทุกเครื่อง? ข้อมูลผู้ป่วยในแอปและในชีตไม่ถูกลบ")) return;
+      set35(null);
+      await v13Set("sheet", KEY35, {});
+    };
+  document.querySelectorAll("[data-gp35]").forEach(
+    (c) =>
+      (c.onchange = () => {
+        SH35.off[c.checked ? "delete" : "add"](c.dataset.gp35);
+        const n = document.querySelectorAll("[data-gp35]:checked").length;
+        $("#gs35").disabled = !n;
+        $("#gs35").textContent = `บันทึก ${n} ราย`;
+      }),
+  );
+  if ($("#gs35"))
+    $("#gs35").onclick = async (e) => {
+      const b = e.target,
+        /* เฉพาะที่เห็นในตารางนี้และติ๊กไว้ · ดูค่าล่าสุดอีกครั้ง เครื่องอื่นอาจเติมไปแล้ว */
+        ok = new Set([...document.querySelectorAll("[data-gp35]:checked")].map((c) => c.dataset.gp35)),
+        G = gap35().filter((g) => ok.has(g.p.hn));
+      if (b.disabled) return;
+      b.disabled = true;
+      let n = 0;
+      try {
+        for (const { p, u } of G) {
+          const o = { ...p, ...u, f35: { k: Object.keys(u), at: Date.now(), by: V.user ? V.user.name : "" } };
+          delete o.id;
+          await savePt(o);
+          n++;
+        }
+        say(`เติมข้อมูลแล้ว ${n} ราย ✓`, "o");
+      } catch (x) {
+        say(`บันทึกได้ ${n} จาก ${G.length} ราย: ${x.message || x}`);
+      }
+    };
+}
+/* ข้อมูลชีตเปลี่ยน: วาดเฉพาะส่วนนี้ ไม่แตะค่าที่กำลังกรอกในหน้าอื่น */
+function draw35() {
+  if (S.tab === "calc") calc35();
+  else if (S.tab === "shs") {
+    const a = document.activeElement;
+    if (!(a && /^(ln35|q35)$/.test(a.id) && a.value)) render();
+  } else if (S.tab === "pt" && $("#pl") && $("#q")) fq();
+  else if (S.tab === "dash" && $("#app .bn17")) {
+    if ($("#d35")) $("#d35").remove();
+    $("#app .bn17").insertAdjacentHTML("afterend", card35());
+  }
+}
+TABS.shs = "สถานะและสิทธิ";
+NM18.shs = "สถานะและสิทธิ";
+NAV18.find((g) => g[0] === "pt")[3].push("shs");
+BK2.push(KEY35);
+clName[KEY35] = "ลิงก์ชีตของทีม";
+KV_APPLY[KEY35] = (s) => set35(JSON.parse(s || "null"));
+document.addEventListener("click", (e) => {
+  const t = e.target.closest && e.target.closest("[data-get35],[data-go35]");
+  if (!t) return;
+  if (t.dataset.get35) return void get35();
+  S.tab = "shs";
+  render();
+  scrollTo(0, 0);
+});
+{
+  const _i = init;
+  init = async function () {
+    const r = await _i.apply(this, arguments);
+    try {
+      set35(JSON.parse(LS.getItem(KEY35) || "null"));
+    } catch (e) {}
+    const due = () => SH35.id && !V.locked && !V.dead && !document.hidden && Date.now() - (SH35.try || 0) > OLD35 && get35();
+    setInterval(due, 60e3);
+    document.addEventListener("visibilitychange", due);
+    return r;
+  };
+  const e = document.createElement("style");
+  e.textContent = `#sh35{margin-top:10px;padding:8px 10px;border-radius:10px;border:1px solid var(--bd);font-size:15px}#sh35.e35{border:2px solid var(--bad)}#sh35.w35{border:2px solid var(--wn)}.g35{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 24px}.b35{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:15px;margin-top:4px}.b35 i{height:8px;border-radius:4px;background:var(--bd);overflow:hidden}.b35 u{display:block;height:100%;background:var(--pr2)}#x35 details{margin-top:8px}@media(max-width:900px){.g35{grid-template-columns:minmax(0,1fr)}}@media print{#sh35{display:none}}`;
+  document.head.appendChild(e);
 }
 
 gate().then(init);
