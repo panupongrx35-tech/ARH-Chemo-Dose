@@ -90,7 +90,20 @@ body{min-height:100vh;overflow-x:clip;font-family:THSarabunX,Sarabun,"Noto Sans 
 /* ส่วนหัว */
 header{background:#633974;color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding:calc(12px + env(safe-area-inset-top,0px)) max(20px,calc((100% - 1280px)/2)) 12px;gap:14px}
 header img{height:50px;border-radius:12px}header h1{font-size:19px;font-weight:700;line-height:1.25}header small{color:#fff;opacity:.85;font-size:14px}
-#th14,#th14:hover,.st{background:#ffffff24;color:#fff;border:1px solid #ffffff40;border-radius:99px;padding:6px 13px;font-size:14px}.st{border-color:transparent}
+.st{background:#ffffff24;color:#fff;border:1px solid #ffffff40;border-radius:99px;padding:6px 13px;font-size:14px}.st{border-color:transparent}
+/* ปุ่มธีมสามช่อง แบบเดียวกับ ARH Pharmacy Dashboard: จอกว้างเห็นครบทุกชื่อ · จอแคบช่องที่ไม่ได้เลือกเหลือไอคอน · มือถือเห็นช่องเดียว กดแล้วเปลี่ยนไปแบบถัดไป */
+#th14{display:flex;flex:none;border:1px solid #ffffff73;border-radius:999px;overflow:hidden}
+#th14 button{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;background:none;color:#fff;border:0;margin:0;padding:4px 12px;min-height:36px;font-size:16px;cursor:pointer}
+#th14 button[aria-pressed=true]{background:#fff;color:#633974;font-weight:700}
+#th14 button:focus-visible{outline:2px solid currentColor;outline-offset:-5px;border-radius:999px}
+#th14 i{font:17px/1 "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;font-size-adjust:none}
+@media(hover:hover){#th14 button[aria-pressed=false]:hover{background:#ffffff24}}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+#ck17{margin-left:auto}#ck17~.st{margin-left:0}
+@media(min-width:1180px){header{flex-wrap:nowrap}header>*{flex:none}header .st{flex:0 1 auto;min-width:0;border-radius:18px}}
+@media(min-width:1180px) and (max-width:1299px),(max-width:767px){#th14 button[aria-pressed=false] span{display:none}}
+@media(max-width:1239px){#th14 button{min-height:40px}}
+@media(max-width:1179px){header{gap:5px 14px}header::after{content:"";order:2;flex:0 0 100%}#th14{order:1}.st{order:3}#uchip{order:4;margin-left:auto}}
 #ck17{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
 #ck17 i{width:8px;height:8px;border-radius:50%;background:#4ade80;animation:pl17 2s infinite}
 @keyframes pl17{0%{box-shadow:0 0 0 0 #4ade8080}70%,100%{box-shadow:0 0 0 9px #4ade8000}}
@@ -111,9 +124,9 @@ main{max-width:1320px;width:100%;margin:0 auto;padding:0 20px 20px;min-width:0}
 /* มือถือ: แถบล่าง */
 @media(max-width:699px){
  body{padding-bottom:84px}
- header{padding-inline:14px;padding-bottom:10px;gap:8px 10px}header img{height:44px}header h1{font-size:17px}header>div{flex:1 1 calc(100% - 80px);min-width:0}#ck17{display:none}
+ header{padding-inline:14px;padding-bottom:10px;gap:5px 10px}header img{height:44px}header h1{font-size:17px}header>div{flex:1 1 calc(100% - 80px);min-width:0}#ck17{display:none}
  header+.noprint{margin:10px 14px;width:auto;font-size:12px!important;padding:8px 12px!important}
- #th14{margin-left:0}.st{font-size:12px}
+ header>div:first-of-type{flex:1 1 0}header>#th14{flex:none}header h1{font-size:clamp(14px,4.1vw,17px)}header h1,header small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header small{display:block}#uchip{margin-left:0}#th14 button[aria-pressed=false],#th14 span{display:none}#th14 button[aria-pressed=true]{background:none;color:#fff}#th14 i{font-size:20px}.st{font-size:12px}
  main{padding:0 14px 14px}
  #kp{top:0}#in17{border-radius:19px}#nav{position:fixed;z-index:60;top:auto;width:auto;max-width:none;margin:0;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));border-radius:24px;padding:6px;gap:0;overflow:visible;box-shadow:0 0 0 1px var(--bd),0 10px 30px #280f3747}
  #nav button{flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;gap:2px;font-size:12px;padding:5px 0;min-height:52px}
@@ -128,7 +141,7 @@ h2{font-size:17px;color:var(--tx)}
 .b{position:relative;overflow:hidden;border-radius:99px;padding:10px 18px;background:var(--pr2);transition:transform .16s cubic-bezier(.2,.8,.3,1),box-shadow .2s,background .2s;box-shadow:0 4px 14px #63397433}
 .b.s{background:var(--pl);color:var(--pr);box-shadow:none}.b.s.on{background:var(--navy);color:#fff}
 @media(hover:hover){.b:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 8px 20px #63397455}.b.s:not(:disabled):hover{box-shadow:0 6px 14px #3c1e5022}.lift:hover{transform:translateY(-3px);box-shadow:0 14px 34px #3c1e5026}}
-.b:not(:disabled):active,#nav button:active,#mo17 button:active,#th14:active{transform:scale(.95)}
+.b:not(:disabled):active,#nav button:active,#mo17 button:active{transform:scale(.95)}
 .rp17{position:absolute;border-radius:50%;background:currentColor;opacity:.25;pointer-events:none}
 input,select{border-radius:12px;padding:9px 11px;background:color-mix(in srgb,var(--pl) 45%,var(--card));transition:border-color .15s,box-shadow .15s}
 input:focus,select:focus{outline:0;border-color:var(--pr2);box-shadow:0 0 0 4px color-mix(in srgb,var(--pr2) 22%,transparent)}
@@ -664,7 +677,7 @@ async function vOpen(raw,user){V.raw=raw;V.key=await crypto.subtle.importKey("ra
 function idleArm(){const r=()=>{clearTimeout(V.idle);V.idle=setTimeout(()=>lockNow("ล็อกอัตโนมัติ: ไม่มีการใช้งาน "+V.IDLE+" นาที"),V.IDLE*60000)};["click","keydown","mousemove","touchstart","scroll"].forEach(e=>addEventListener(e,r,{passive:true}));r();
  addEventListener("visibilitychange",()=>{if(document.hidden)vFlush()});addEventListener("pagehide",()=>{vFlush()})}
 async function lockNow(msg){await vFlush();try{sessionStorage.setItem("chemorx_lockmsg",msg||"")}catch(e){}reload26()}
-function chip(){const h=document.querySelector("header");if(!h||!V.user)return;let c=$("#uchip");if(!c){c=document.createElement("div");c.id="uchip";h.appendChild(c)}c.innerHTML=`👤 ${esc(V.user.name)}${V.user.role==="admin"?" (ผู้ดูแล)":""} <button id="ulo">ออกจากระบบ</button>`;$("#ulo").onclick=()=>lockNow("ออกจากระบบแล้ว")}
+function chip(){const h=document.querySelector("header");if(!h||!V.user)return;let c=$("#uchip");if(!c){c=document.createElement("div");c.id="uchip";h.insertBefore(c,$("#th14"))}c.innerHTML=`👤 ${esc(V.user.name)}${V.user.role==="admin"?" (ผู้ดูแล)":""} <button id="ulo">ออกจากระบบ</button>`;$("#ulo").onclick=()=>lockNow("ออกจากระบบแล้ว")}
 const LCSS=`#lg{position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:linear-gradient(135deg,#f4effc,#fbeef7);font:15px/1.5 Sarabun,"Leelawadee UI",Tahoma,sans-serif;color:#1d1530;overflow:auto;padding:20px}
 #lg .lc{background:#fff;width:min(384px,100%);border-radius:16px;box-shadow:0 10px 40px #4b1d8a1f;padding:34px 32px 28px;text-align:center}#lg img{height:90px}#lg h1{margin:8px 0 2px;font-size:22px}#lg .sub{color:#7a7190;font-size:14px;margin-bottom:22px}
 #lg label{display:block;text-align:left;font-size:12px;color:#4a4060;margin:12px 0 5px}#lg input{width:100%;box-sizing:border-box;padding:11px 14px;border:1px solid #d9d2ea;border-radius:10px;background:#eef2fb;font:inherit;font-size:16px;color:#1d1530}#lg input:focus{outline:2px solid #7c3aed;background:#fff}
@@ -1843,35 +1856,50 @@ function th14Apply() {
     mc = document.querySelector('meta[name="theme-color"]');
   if (mc) mc.dataset.th14 || (mc.dataset.th14 = mc.content), (mc.content = dk ? "#231a36" : mc.dataset.th14);
   const b = document.getElementById("th14");
-  if (b) (b.textContent = TH14[t][0] + " " + TH14[t][1]), (b.title = "ธีม: " + TH14[t][1] + " (กดเพื่อเปลี่ยน)");
+  if (b) [...b.children].forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.th === t)));
 }
 function th14Btn() {
   const h = document.querySelector("header");
   if (!h || document.getElementById("th14")) return;
-  const b = document.createElement("button");
+  const b = document.createElement("div");
   b.id = "th14";
-  b.type = "button";
-  b.onclick = () => {
-    const k = Object.keys(TH14),
-      n = k[(k.indexOf(th14Get()) + 1) % k.length];
+  b.setAttribute("role", "group");
+  b.setAttribute("aria-label", "ธีม");
+  b.innerHTML = Object.entries(TH14)
+    .map(([k, [ic, nm]]) => `<button type="button" data-th="${k}" title="ธีม: ${nm}" aria-label="${nm}"><i aria-hidden="true">${ic}</i><span>${nm}</span></button>`)
+    .join("");
+  b.onclick = (e) => {
+    let x = e.target.closest("button");
+    if (!x) return;
+    const q = x.getBoundingClientRect(),
+      cx = q.left + q.width / 2,
+      cy = q.top + q.height / 2;
+    /* มือถือแสดงเฉพาะธีมที่ใช้อยู่ กดแล้วไปแบบถัดไป */
+    if (matchMedia("(max-width:699px)").matches) x = x.nextElementSibling || b.firstElementChild;
+    if (x.dataset.th === th14Get()) return;
     try {
-      localStorage.setItem("arh_theme", n);
+      localStorage.setItem("arh_theme", x.dataset.th);
     } catch (e) {}
-    th14Apply();
+    /* สีใหม่แผ่เป็นวงจากปุ่มที่กด · ปิดภาพเคลื่อนไหวไว้ก็เปลี่ยนทันที */
+    if (!document.startViewTransition || document.documentElement.classList.contains("off17")) return th14Apply();
+    const R = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy));
+    document
+      .startViewTransition(th14Apply)
+      .ready.then(() =>
+        document.documentElement.animate(
+          { clipPath: [`circle(0 at ${cx}px ${cy}px)`, `circle(${R}px at ${cx}px ${cy}px)`] },
+          { duration: 520, easing: "cubic-bezier(.22,1,.36,1)", pseudoElement: "::view-transition-new(root)" },
+        ),
+      )
+      .catch(() => {});
   };
-  h.insertBefore(b, document.getElementById("st"));
+  h.appendChild(b);
   th14Apply();
 }
 th14Css();
 th14Apply();
 th14Btn();
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", th14Apply);
-{
-  const st = document.createElement("style");
-  st.textContent =
-    "#th14{margin-left:auto;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}#th14:hover{background:rgba(255,255,255,.3)}#th14~.st{margin-left:0}";
-  document.head.appendChild(st);
-}
 /* ---------- แยกการ์ด Lab: ข้อมูลผู้ป่วย/พารามิเตอร์ (น้ำหนัก ส่วนสูง SCr) กับ ผลเลือดเพิ่มเติม (CBC / ตับ) ---------- */
 function lab14() {
   const wt = $("#wt");
