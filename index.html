@@ -3943,7 +3943,7 @@ ${
     : ""
 }
 <h2 style="margin-top:12px">เปลี่ยนรหัสผ่านของฉัน</h2><div class="g"><div><label>รหัสผ่านเดิม</label><input id="cpo" type="password" autocomplete="current-password"></div><div><label>รหัสผ่านใหม่ (≥ 8)</label><input id="cpn" type="password" autocomplete="new-password"></div><div><label>ยืนยันรหัสผ่านใหม่</label><input id="cpn2" type="password" autocomplete="new-password"></div></div><div class="r"><button class="b" id="cpg">เปลี่ยนรหัสผ่าน</button><span class="m" id="usm"></span></div></div>
-<div class="card"><h2>การใช้โควตาฟรี</h2><p class="m">เครื่องนี้วันนี้ อ่าน ~${(q.r || 0).toLocaleString()} ครั้ง · บันทึก ${(q.w || 0).toLocaleString()} ครั้ง · ผู้ป่วยบนคลาวด์ ${np.toLocaleString()} ราย<br>โควตาฟรีต่อวัน รวมทุกเครื่อง: อ่าน 50,000 · บันทึก 20,000 · เปิดแอปใหม่ 1 ครั้งอ่านประมาณ ${(np + 12).toLocaleString()} ครั้ง (1 ครั้งต่อผู้ป่วย 1 ราย) ถ้าเปิดซ้ำภายใน 30 นาทีอ่านเฉพาะที่เปลี่ยน · บันทึก visit หรือแก้ผู้ป่วย 1 ครั้ง = บันทึก 1 ครั้ง</p></div>
+<div class="card"><h2>การใช้โควตาฟรี</h2><p class="m">เครื่องนี้วันนี้ อ่าน ~${(q.r || 0).toLocaleString()} ครั้ง · บันทึก ${(q.w || 0).toLocaleString()} ครั้ง · ผู้ป่วยบนคลาวด์ ${np.toLocaleString()} ราย<br>โควตาฟรีต่อวัน รวมทุกเครื่อง: อ่าน 50,000 · บันทึก 20,000 · เปิดแอปใหม่ 1 ครั้งอ่านประมาณ ${(np + 12).toLocaleString()} ครั้ง (1 ครั้งต่อผู้ป่วย 1 ราย) ถ้าเปิดซ้ำภายใน 30 นาทีอ่านเฉพาะที่เปลี่ยน · บันทึก visit หรือแก้ผู้ป่วย 1 ครั้ง = บันทึก 1 ครั้ง<br>${nfUseTxt()} (ค่าประมาณ ยอดจริงดูใน Firebase > Firestore Database > Usage)</p>${nfFull() ? `<p class="e" role="alert">${nfFull()}</p>` : ""}</div>
 ${
   ad && clHasOld()
     ? `<div class="card"><h2>ย้ายข้อมูลเดิมในเครื่องนี้ขึ้นคลาวด์</h2><p class="m">เครื่องนี้มีข้อมูลจากเวอร์ชันที่เก็บในเครื่อง ย้ายขึ้นคลาวด์ได้ครั้งเดียวต่อเครื่อง ผู้ป่วยที่ HN ซ้ำกับบนคลาวด์จะถูกแทนที่ด้วยข้อมูลจากเครื่องนี้ (ไม่รวมผู้ป่วยตัวอย่าง DEMO-001) ไฟล์ใบสั่งยาที่แนบยังอยู่ในเครื่องนี้</p>${
@@ -4685,7 +4685,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
 
 /* ===== แบบฟอร์มกำกับการใช้ยา บัญชี R2 หรือ จ(2) เดิม (2026-12-25) =====
    ข้อมูลของใบ (ยา ชนิด วันที่ ผลอนุมัติ) อยู่ใน p.naf ของผู้ป่วย จึงขึ้นทุกเครื่องพร้อมข้อมูลผู้ป่วย และไม่เพิ่มจำนวนอ่านตอนเปิดแอป
-   p.naf = [{ id, drug, k: "1" ครั้งแรก | "2" ต่อเนื่อง, d: วันเริ่มให้ยา | วันที่ประเมิน, due: วันครบกำหนด, st: "ok" | "wait" | "no", apd, note, off: หยุดยาแล้ว, f: [รหัสหน้า], loc: "c" คลาวด์ | "l" เครื่องที่แนบ, at, by, uid }]
+   p.naf = [{ id, drug, k: "1" ครั้งแรก | "2" ต่อเนื่อง, d: วันเริ่มให้ยา | วันที่ประเมิน, due: วันครบกำหนด, st: "ok" | "wait" | "no", apd, note, off: หยุดยาแล้ว, f: [รหัสหน้า], loc: "c" คลาวด์ | "l" เครื่องที่แนบ, sz: ขนาดไฟล์รวม (ไบต์), at, by, uid }]
    ตัวไฟล์มีเลขบัตรประชาชน: 1 หน้า = รูป JPEG 1 รูป ไม่บันทึกเลขบัตรเป็นข้อความ
    NF.cloud = true → คลาวด์ pf/{รหัสหน้า} เรียกผ่าน REST เพื่อไม่ให้ SDK เก็บสำเนาไว้ในเครื่องที่เปิดดู · false หรือไม่ใช้คลาวด์ → เก็บในเครื่องนี้แบบเข้ารหัส ที่เดียวกับใบสั่งแพทย์ */
 const NF = { cloud: true, J: null, k: 0, busy: "", err: "", ok: "", q: "", f: "now", del: null, url: new Map() };
@@ -4728,6 +4728,28 @@ function nfList() {
   L.forEach((r) => ((r.last = N.has(r)), (r.s = nfStat(r.x, r.last))));
   return L.sort((a, b) => a.s.o - b.s.o || ((a.x.due || "9") < (b.x.due || "9") ? -1 : 1));
 }
+
+/* ---------- พื้นที่บนคลาวด์ (ประมาณจากข้อมูลที่แอปรู้ ยอดจริงดูใน Firebase) ---------- */
+const NF_CAP = 1024 ** 3; /* พื้นที่ฟรีของ Firestore 1 GiB ต่อโปรเจกต์ ใช้ร่วมกับข้อมูลผู้ป่วยและ visit */
+const NF_WARN = 80; /* เตือนเมื่อใช้ถึง (%) */
+const NF_PAGE = 200000; /* ขนาดเฉลี่ยต่อหน้า ใช้กับใบที่เก็บก่อนมีช่อง sz */
+let nfDb = { at: 0, b: 0 };
+function nfUse() {
+  const X = S.pts.flatMap((p) => (Array.isArray(p.naf) ? p.naf : [])).filter((x) => x.loc === "c"),
+    n = X.reduce((a, x) => a + (x.f || []).length, 0),
+    f = X.reduce((a, x) => a + (x.sz || (x.f || []).length * NF_PAGE), 0);
+  /* แปลงข้อมูลทั้งหมดเป็นข้อความเพื่อวัดขนาด ทำไม่เกินนาทีละครั้ง */
+  if (Date.now() - nfDb.at > 60000) nfDb = { at: Date.now(), b: new Blob([JSON.stringify([S.pts, S.vis])]).size };
+  const b = f + nfDb.b;
+  return { n, b, pc: (b / NF_CAP) * 100, left: Math.max(0, Math.floor((NF_CAP - b) / (n < 20 ? NF_PAGE : f / n))) };
+}
+const nfMB = (b) => (b >= 1e8 ? Math.round(b / 1048576).toLocaleString() : (b / 1048576).toFixed(1)) + " MB";
+function nfUseTxt() {
+  const u = nfUse();
+  return `เก็บแบบฟอร์มแล้ว ${u.n.toLocaleString()} หน้า · ทั้งแอปใช้พื้นที่คลาวด์ประมาณ ${nfMB(u.b)} จาก 1 GB (${u.pc < 1 ? "น้อยกว่า 1" : Math.floor(u.pc)}%) · เก็บเพิ่มได้อีกราว ${u.left.toLocaleString()} หน้า`;
+}
+/* พื้นที่เต็มแล้วบันทึกผู้ป่วยและ visit ไม่ได้ด้วย จึงเตือนทุกคน ไม่ใช่เฉพาะผู้ดูแล */
+const nfFull = () => (nfOnCloud() && nfUse().pc >= NF_WARN ? `<b>พื้นที่คลาวด์ใกล้เต็ม</b> ${nfUseTxt()}<br>ถ้าเต็ม จะบันทึกข้อมูลผู้ป่วยและ visit ไม่ได้ด้วย ให้ผู้ดูแลระบบตรวจยอดจริงใน Firebase (Firestore Database > Usage) แล้วลบใบที่ไม่ต้องเก็บ หรืออัปเกรดแพ็กเกจ` : "");
 
 /* ---------- เก็บ อ่าน ลบไฟล์ ---------- */
 async function nfRest(method, id, fields) {
@@ -4913,7 +4935,7 @@ async function nfSave() {
     if (j.id) {
       if (!(o.naf || []).some((x) => x.id === j.id)) throw new Error("ใบนี้ถูกลบจากเครื่องอื่นแล้ว");
       o.naf = o.naf.map((x) => (x.id === j.id ? { ...x, ...v, ed: { at: Date.now(), by: who.by || "" } } : x));
-    } else o.naf = [...(o.naf || []), { id: "n" + ids[0], ...v, f: ids, loc, at: Date.now(), ...who }];
+    } else o.naf = [...(o.naf || []), { id: "n" + ids[0], ...v, f: ids, loc, sz: j.pg.reduce((a, g) => a + g.b.size, 0), at: Date.now(), ...who }];
     await savePt(o);
   } catch (e) {
     ids.forEach((id) => nfDrop({ loc }, id).catch(() => {}));
@@ -5035,7 +5057,7 @@ function nfRows() {
 function vNf() {
   const A = nfList(),
     n = { now: A.filter((r) => r.last).length, todo: A.filter((r) => r.s.todo).length, all: A.length };
-  return `<div class="card"><h2>แนบแบบฟอร์มกำกับการใช้ยา (บัญชี R2 หรือ จ(2) เดิม)</h2><label class="rxdz" id="nfdz"><b>เลือกหรือลากรูปหรือไฟล์สแกนมาวาง</b><br><span class="m">หลายไฟล์พร้อมกันได้ แอปอ่าน HN ยา และวันที่ให้ แล้วคุณตรวจก่อนบันทึก</span><input id="nff" type="file" accept="image/*,application/pdf" multiple style="display:none"></label><p class="m" style="margin:8px 0 0">${nfOnCloud() ? "ไฟล์เก็บบนคลาวด์ เปิดได้ทุกเครื่องที่เข้าสู่ระบบ" : "ไฟล์เก็บในเครื่องนี้เท่านั้น เครื่องอื่นเห็นเฉพาะยาและวันครบกำหนด"}</p><div id="nfp"></div></div>
+  return `<div class="card"><h2>แนบแบบฟอร์มกำกับการใช้ยา (บัญชี R2 หรือ จ(2) เดิม)</h2><label class="rxdz" id="nfdz"><b>เลือกหรือลากรูปหรือไฟล์สแกนมาวาง</b><br><span class="m">หลายไฟล์พร้อมกันได้ แอปอ่าน HN ยา และวันที่ให้ แล้วคุณตรวจก่อนบันทึก</span><input id="nff" type="file" accept="image/*,application/pdf" multiple style="display:none"></label><p class="m" style="margin:8px 0 0">${nfOnCloud() ? "ไฟล์เก็บบนคลาวด์ เปิดได้ทุกเครื่องที่เข้าสู่ระบบ" : "ไฟล์เก็บในเครื่องนี้เท่านั้น เครื่องอื่นเห็นเฉพาะยาและวันครบกำหนด"}${nfOnCloud() ? "<br>" + nfUseTxt() : ""}</p>${nfFull() ? `<p class="e" role="alert">${nfFull()}</p>` : ""}<div id="nfp"></div></div>
 <div class="card"><div class="t17"><h2>แบบฟอร์มที่เก็บไว้</h2><div class="sg17" id="nft">${[["now", "ใบล่าสุด"], ["todo", "ต้องทำ"], ["all", "ทั้งหมด"]].map(([k, t]) => `<button type="button" data-nft="${k}" class="${NF.f === k ? "on" : ""}">${t} ${n[k]}</button>`).join("")}</div></div><input id="nfq" type="search" placeholder="ค้นหา HN ชื่อ หรือยา" aria-label="ค้นหาแบบฟอร์ม" value="${esc(NF.q)}"><div id="nfl">${nfRows()}</div></div>`;
 }
 function bNf() {
@@ -5172,8 +5194,9 @@ NM18.pt = "รายชื่อผู้ป่วย";
 NM18.naf = "แบบฟอร์มกำกับยา";
 NAV18.find((g) => g[0] === "pt")[3].push("naf");
 function nfCard() {
-  const L = nfList().filter((r) => r.s.todo);
-  return L.length ? `<div class="card" id="nfd"><div class="t17"><h2>แบบฟอร์มกำกับยาที่ต้องทำ (${L.length})</h2><button class="b s" type="button" data-nfgo="">ดูทั้งหมด</button></div>${L.slice(0, 10).map(({ p, x, s }) => `<div class="ar cl" data-nfgo="${esc(p.hn)}"><b>${esc(p.nm)}</b> <span class="m">(${esc(p.hn)})</span> <span class="pc">${esc(x.drug)}</span> <span class="${s.c}">${esc(s.t)}</span></div>`).join("")}</div>` : "";
+  const L = nfList().filter((r) => r.s.todo),
+    F = nfFull();
+  return (F ? `<div class="card" id="nffull" role="alert"><p class="e" style="margin:0">${F}</p></div>` : "") + (L.length ? `<div class="card" id="nfd"><div class="t17"><h2>แบบฟอร์มกำกับยาที่ต้องทำ (${L.length})</h2><button class="b s" type="button" data-nfgo="">ดูทั้งหมด</button></div>${L.slice(0, 10).map(({ p, x, s }) => `<div class="ar cl" data-nfgo="${esc(p.hn)}"><b>${esc(p.nm)}</b> <span class="m">(${esc(p.hn)})</span> <span class="pc">${esc(x.drug)}</span> <span class="${s.c}">${esc(s.t)}</span></div>`).join("")}</div>` : "");
 }
 {
   const _b = bDash;
