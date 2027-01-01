@@ -1,0 +1,13 @@
+name: Check Thai holiday calendar
+# ลองดึงปฏิทินจริงเมื่อแก้ตัวดึง ไม่เผยแพร่อะไร
+on:
+  pull_request:
+    paths: ['tools/holidays-th.mjs', '.github/workflows/holidays-check.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tools/holidays-th.mjs /tmp/holidays.json && cat /tmp/holidays.json

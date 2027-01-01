@@ -4,3 +4,4 @@
 *.mdb
 *.accdb
 *.json
+!/holidays-th.json

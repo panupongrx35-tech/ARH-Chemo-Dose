@@ -3,6 +3,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # ทุกวันจันทร์ 03:00 น. เวลาไทย: เผยแพร่ main ชุดเดิมซ้ำ พร้อมปฏิทินวันหยุดล่าสุด
+  schedule:
+    - cron: '0 20 * * 0'
 permissions:
   contents: read
   pages: write
@@ -18,6 +21,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # ดึงไม่ได้ = ใช้ holidays-th.json ที่อยู่ใน repo ไม่ขวางการเผยแพร่แอป
+      - name: Update Thai holidays
+        continue-on-error: true
+        run: node tools/holidays-th.mjs holidays-th.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

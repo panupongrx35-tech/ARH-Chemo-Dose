@@ -432,7 +432,7 @@ function bCalc(){{const lv=S.vis.filter(v=>v.hn===S.hn&&v.ht&&v.st!==VOID20).sor
  upd()}
 function ap(){const el=$("#apt");if(!el)return;const base=base19($("#dt").value||todayIso()),iv=num("aiv"),n=num("acn"),{p}=ctx();
  if(!iv||!n){el.innerHTML='<span class="m">กรอกจำนวนวันต่อรอบและจำนวนรอบ</span>';return}
- const rows=Array.from({length:Math.min(n,24)},(_,k)=>{const iso=addD(base,k*iv);return`<tr><td>${(+$("#cy").value||1)+k}</td><td>${fmtFull(iso)}${holTag(iso)}</td><td>☐</td></tr>`}).join("");
+ const rows=Array.from({length:Math.min(n,24)},(_,k)=>{const iso=card36(base,iv,k);return`<tr><td>${(+$("#cy").value||1)+k}</td><td>${fmtFull(iso)}${holTag(iso)}</td><td>☐</td></tr>`}).join("");
  el.innerHTML=`<p><b>บัตรนัดฉีดยา – โรงพยาบาลอรัญประเทศ</b><br>HN ${esc(p?.hn)} · ${esc(p?.nm)} · Protocol ${esc(S.pcn||p?.pc)}</p><table><thead><tr><th>รอบที่</th><th>วันนัด</th><th>มาแล้ว</th></tr></thead><tbody>${rows}</tbody></table><p class="m">ก่อนรับยาทุกครั้งต้องเจาะ lab และพบแพทย์ตามที่นัด</p>`}
 function UNI(d){return /^Bleomycin/i.test((d&&d[0])||"")?"units":"mg"}
 function labw(){const A=S.al,o=[],{p,B,C}=ctx(),n=num;
@@ -724,11 +724,13 @@ const DBASE=DRUGS.length;
 /* วันหยุดราชการ (ครม./สลค.) ปี 2569–2570 · วันพืชมงคล 2570 ยังไม่ประกาศ · เพิ่ม/แก้ในหน้าปฏิทินได้ */
 const HOL0={"2026-01-01":"วันขึ้นปีใหม่","2026-01-02":"วันหยุดพิเศษ","2026-03-03":"วันมาฆบูชา","2026-04-06":"วันจักรี","2026-04-13":"วันสงกรานต์","2026-04-14":"วันสงกรานต์","2026-04-15":"วันสงกรานต์","2026-05-01":"วันแรงงานแห่งชาติ","2026-05-04":"วันฉัตรมงคล","2026-05-13":"วันพืชมงคล","2026-05-31":"วันวิสาขบูชา","2026-06-01":"ชดเชยวันวิสาขบูชา","2026-06-03":"วันเฉลิมพระชนมพรรษาพระราชินี","2026-07-28":"วันเฉลิมพระชนมพรรษา ร.10","2026-07-29":"วันอาสาฬหบูชา","2026-07-30":"วันเข้าพรรษา","2026-08-12":"วันแม่แห่งชาติ","2026-10-13":"วันนวมินทรมหาราช","2026-10-16":"วันหยุดพิเศษ","2026-10-23":"วันปิยมหาราช","2026-12-05":"วันพ่อแห่งชาติ","2026-12-07":"ชดเชยวันพ่อแห่งชาติ","2026-12-10":"วันรัฐธรรมนูญ","2026-12-31":"วันสิ้นปี",
 "2027-01-01":"วันขึ้นปีใหม่","2027-02-21":"วันมาฆบูชา","2027-02-22":"ชดเชยวันมาฆบูชา","2027-04-06":"วันจักรี","2027-04-13":"วันสงกรานต์","2027-04-14":"วันสงกรานต์","2027-04-15":"วันสงกรานต์","2027-05-04":"วันฉัตรมงคล","2027-05-20":"วันวิสาขบูชา","2027-06-03":"วันเฉลิมพระชนมพรรษาพระราชินี","2027-07-18":"วันอาสาฬหบูชา","2027-07-19":"วันเข้าพรรษา","2027-07-28":"วันเฉลิมพระชนมพรรษา ร.10","2027-08-12":"วันแม่แห่งชาติ","2027-10-13":"วันนวมินทรมหาราช","2027-10-23":"วันปิยมหาราช","2027-10-25":"ชดเชยวันปิยมหาราช","2027-12-05":"วันพ่อแห่งชาติ","2027-12-06":"ชดเชยวันพ่อแห่งชาติ","2027-12-10":"วันรัฐธรรมนูญ","2027-12-31":"วันสิ้นปี"};
+/* วันหยุดที่ดึงจากปฏิทิน: d = วันหยุด, o = วันสำคัญที่ไม่ใช่วันหยุด (v36) */
+const TH36={d:{},o:{},at:""};
 const MTHF=["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"],WDT=["อา","จ","อ","พ","พฤ","ศ","ส"],WDF=["อาทิตย์","จันทร์","อังคาร","พุธ","พฤหัสบดี","ศุกร์","เสาร์"];
 Object.assign(S,{hol:{},cdl:[],dp:"30",dh:14,dt:"up",cday:""});
 const addD=(iso,n)=>new Date(Date.parse(iso+"T00:00:00Z")+n*864e5).toISOString().slice(0,10),dDiff=(a,b)=>Math.round((Date.parse(a+"T00:00:00Z")-Date.parse(b+"T00:00:00Z"))/864e5);
 const wdOf=iso=>new Date(iso+"T00:00:00Z").getUTCDay(),isWE=iso=>{const d=wdOf(iso);return d===0||d===6};
-const holOf=iso=>(S.hol[iso]!=null?S.hol[iso]:HOL0[iso])||"";
+const holOf=iso=>(S.hol[iso]!=null?S.hol[iso]:HOL0[iso]||TH36.d[iso])||"";
 function holTag(iso){const h=holOf(iso);return h?` <span class="w">⚠ ตรงวันหยุด: ${esc(h)}</span>`:isWE(iso)?` <span class="w">⚠ ตรงวัน${WDF[wdOf(iso)]}</span>`:""}
 const fmtFull=iso=>`วัน${WDF[wdOf(iso)]}ที่ ${fmtBE(iso).replace(/ (\S+) /,(m,x)=>" "+MTHF[MTH.indexOf(x)]+" ")}`;
 const given=v=>!v.st||v.st==="ได้ยา";
@@ -784,12 +786,11 @@ function cyLen(pc){if(!pc)return null;const P=PROT[pc];if(P&&P.c)return P.c;cons
  let k=ks.find(x=>x.toLowerCase()===lc&&PROT[x].c);if(!k){const g=gk(pc),c=[...new Set(ks.filter(x=>gk(x)===g&&PROT[x].c).map(x=>PROT[x].c))];if(c.length===1)return c[0]}return k?PROT[k].c:null}
 function nxDate(){const iv=num("aiv"),d=$("#dt")?$("#dt").value:"";return iv&&d?addD(d,iv):""}
 function lastVis(){const L={};S.vis.forEach(v=>{if(!v.date||!v.hn||v.st===VOID20)return;const o=L[v.hn];if(!o||v.date>o.date||(v.date===o.date&&(v.at||0)>(o.at||0)))L[v.hn]=v});return L}
-function dueList(){const t=todayIso(),PM=new Map(S.pts.map(p=>[p.hn,p]));return Object.values(lastVis()).map(v=>{if(!PM.has(v.hn))return null;const g=given(v);let due=v.nx||"",est=false;
- if(!due){const c=cyLen(v.pc);if(!c)return null;due=g?addD(v.date,c):v.date;est=true}
- return{v,p:PM.get(v.hn),due,est,dd:dDiff(due,t),g:v.ty||(PROT[v.pc]||{}).g||"",cy:g&&!v.ncd?(+v.cy?+v.cy+1:""):(v.cy||"")}}).filter(Boolean)}
+/* นัดของทุกคน ยกเว้นผู้ที่ปิดสถานะ · po = นัดรับยากิน (v36) */
+function dueList(){const t=todayIso(),L=lastVis();return S.pts.flatMap(p=>due36(p,L[p.hn],t))}
 function goCalc(hn,o){S.hn=hn;S.go=o||null;S.tab="calc";render();scrollTo(0,0)}
 const gTag=g=>g?`<span class="tg ${g==="IPD"?"ip":"op"}">${g}</span>`:"";
-function apRow(a,showDue){const p=a.p,v=a.v;return`<div class="ar cl" data-go="${esc(p.hn)}" data-pc="${esc(v.pc||"")}" data-cy="${esc(a.cy)}" data-dt="${esc(a.due)}"><b>${esc(p.nm||"-")}</b> <span class="m">(${esc(p.hn)})</span> ${gTag(a.g)} <span class="pc">${esc(v.pc||"-")}</span> ${a.cy?`<span>C${esc(a.cy)}</span>`:""} <span class="m">${esc(p.dx||"")}</span>${showDue?` <span class="m">· ${fmtBE(a.due)}</span>`:""}${a.est?' <span class="m" title="ไม่มีวันนัดที่บันทึกไว้ คำนวณจากวันที่ให้ยาครั้งล่าสุด + จำนวนวันต่อรอบของ protocol">(ประมาณ)</span>':""}${given(v)?"":` <span class="w">ครั้งก่อน: ${esc(v.st)}</span>`}${holOf(a.due)||isWE(a.due)?holTag(a.due):""}</div>`}
+function apRow(a,showDue){const p=a.p,v=a.v;return`<div class="ar cl" ${a.po?`data-po36="${esc(p.hn)}"`:`data-go="${esc(p.hn)}" data-pc="${esc(v.pc||"")}" data-cy="${esc(a.cy)}" data-dt="${esc(a.due)}"`}><b>${esc(p.nm||"-")}</b> <span class="m">(${esc(p.hn)})</span> ${gTag(a.g)}${a.po?'<span class="c36 po">รับยากิน</span>':""} <span class="pc">${esc(v.pc||"-")}</span> ${a.cy?`<span>C${esc(a.cy)}</span>`:""} <span class="m">${esc(p.dx||"")}</span>${showDue?` <span class="m">· ${fmtBE(a.due)}</span>`:""}${a.est?' <span class="m" title="ไม่มีวันนัดที่บันทึกไว้ คำนวณจากวันที่ให้ยาครั้งล่าสุด + จำนวนวันต่อรอบของ protocol">(ประมาณ)</span>':""}${given(v)?"":` <span class="w">ครั้งก่อน: ${esc(v.st)}</span>`}${holOf(a.due)||isWE(a.due)?holTag(a.due):""} <button type="button" class="b s" data-ap36="${esc(p.hn)}" ${a.po?'data-o36="1"':""}>เลื่อนนัด</button></div>`}
 
 /* ---------- Dashboard ---------- */
 function dRange(){const t=todayIso(),p=S.dp;return p==="7"?[addD(t,-6),t]:p==="30"?[addD(t,-29),t]:p==="m"?[t.slice(0,8)+"01",t]:p==="3m"?[addD(t,-89),t]:p==="c"?[S.dpf||"0000-00-00",S.dpt||"9999-12-31"]:["0000-00-00","9999-12-31"]}
@@ -817,23 +818,23 @@ function bDash(){const a=$("#app");a.onclick=e=>{const t=e.target.closest("[data
 
 /* ---------- ปฏิทิน ---------- */
 function calMonth(ym,G,D){const[y,m]=ym.split("-").map(Number),first=ym+"-01",nd=new Date(Date.UTC(y,m,0)).getUTCDate(),t=todayIso();let h=WDT.map((w,i)=>`<div class="cw ${i===0||i===6?"we":""}">${w}</div>`).join("")+"<div></div>".repeat(wdOf(first));
- for(let d=1;d<=nd;d++){const iso=ym+"-"+pad2(d),hl=holOf(iso),we=isWE(iso),g=G.get(iso)||0,u=(D.get(iso)||[]).length,c=["cd"];if(hl)c.push("hl");if(we)c.push("we");if(iso===t)c.push("td");if(g)c.push("gv");if(u)c.push((hl||we)?"uh":"up");if(iso===S.cday)c.push("sl");
-  h+=`<div class="${c.join(" ")}" data-day="${iso}" title="${esc([hl,g?"ให้ยา "+g+" ครั้ง":"",u?"นัด "+u+" ราย":""].filter(Boolean).join(" · "))}"><span>${d}</span>${g||u?`<i>${g?g:""}${g&&u?"·":""}${u?"<u>"+u+"</u>":""}</i>`:""}</div>`}
+ for(let d=1;d<=nd;d++){const iso=ym+"-"+pad2(d),hl=holOf(iso),we=isWE(iso),g=G.get(iso)||0,u=(D.get(iso)||[]).length,c=["cd"];if(hl)c.push("hl");if(S.hol[iso])c.push("hc36");if(we)c.push("we");if(iso===t)c.push("td");if(g)c.push("gv");if(u)c.push((hl||we)?"uh":"up");if(iso===S.cday)c.push("sl");
+  h+=`<div class="${c.join(" ")}" data-day="${iso}" title="${esc([hl||TH36.o[iso],g?"ให้ยา "+g+" ครั้ง":"",u?"นัด "+u+" ราย":""].filter(Boolean).join(" · "))}"><span>${d}</span>${g||u?`<i>${g?g:""}${g&&u?"·":""}${u?"<u>"+u+"</u>":""}</i>`:""}${hl?`<em>${esc(hl)}</em>`:TH36.o[iso]?`<em class="ob36">${esc(TH36.o[iso])}</em>`:""}</div>`}
  return`<div class="cm"><div class="ct">${MTHF[m-1]} ${y+543}</div><div class="cg">${h}</div></div>`}
 function vCal(){const t=todayIso(),ym=S.cym||t.slice(0,7),[y,m]=ym.split("-").map(Number),ym2=m===12?(y+1)+"-01":y+"-"+pad2(m+1),prv=m===1?(y-1)+"-12":y+"-"+pad2(m-1);
  const G=new Map();S.vis.forEach(v=>{if(v.date&&given(v))G.set(v.date,(G.get(v.date)||0)+1)});const DL=dueList(),D=new Map();DL.forEach(a=>{if(!D.has(a.due))D.set(a.due,[]);D.get(a.due).push(a)});
- const hm=[ym,ym2],hols=Object.keys({...HOL0,...S.hol}).filter(k=>hm.includes(k.slice(0,7))&&holOf(k)).sort(),warn=DL.filter(a=>a.dd>=0&&(holOf(a.due)||isWE(a.due))).sort((a,b)=>a.due<b.due?-1:1);
+ const hm=[ym,ym2],hols=Object.keys({...HOL0,...TH36.d,...S.hol}).filter(k=>hm.includes(k.slice(0,7))&&holOf(k)).sort(),warn=DL.filter(a=>a.dd>=0&&(holOf(a.due)||isWE(a.due))).sort((a,b)=>a.due<b.due?-1:1);
  const sd=S.cday,PM=new Map(S.pts.map(p=>[p.hn,p]));let det="";
  if(sd){const gv=S.vis.filter(v=>v.date===sd).sort((a,b)=>(a.at||0)-(b.at||0)),du=D.get(sd)||[];
-  det=`<div class="card"><h2>${fmtFull(sd)}${holTag(sd)}</h2>${du.length?`<b>นัด / ถึงกำหนด (${du.length} ราย)</b>${du.map(a=>apRow(a)).join("")}`:""}${gv.length?`<b style="display:block;margin-top:8px">ให้ยาแล้ว / visit (${gv.length})</b>${gv.map(v=>{const p=PM.get(v.hn)||{};return`<div class="ar cl" data-go="${esc(v.hn)}"><b>${esc(p.nm||"")}</b> <span class="m">(${esc(v.hn)})</span> ${gTag(v.ty||(PROT[v.pc]||{}).g)} <span class="pc">${esc(v.pc||"")}</span> C${esc(v.cy||"-")} ${given(v)?"":'<span class="w">'+esc(v.st)+"</span>"}</div>`}).join("")}`:""}${!du.length&&!gv.length?'<p class="m">ไม่มีนัดหรือการให้ยาในวันนี้</p>':""}</div>`}
+  det=`<div class="card"><h2>${fmtFull(sd)}${holTag(sd)}</h2>${du.length>1&&sd>=t?`<button type="button" class="b s" data-bk36="${sd}">เลื่อนนัดทั้งวัน (${du.length} ราย)</button>`:""}${du.length?`<b>นัด / ถึงกำหนด (${du.length} ราย)</b>${du.map(a=>apRow(a)).join("")}`:""}${gv.length?`<b style="display:block;margin-top:8px">ให้ยาแล้ว / visit (${gv.length})</b>${gv.map(v=>{const p=PM.get(v.hn)||{};return`<div class="ar cl" data-go="${esc(v.hn)}"><b>${esc(p.nm||"")}</b> <span class="m">(${esc(v.hn)})</span> ${gTag(v.ty||(PROT[v.pc]||{}).g)} <span class="pc">${esc(v.pc||"")}</span> C${esc(v.cy||"-")} ${given(v)?"":'<span class="w">'+esc(v.st)+"</span>"}</div>`}).join("")}`:""}${!du.length&&!gv.length?'<p class="m">ไม่มีนัดหรือการให้ยาในวันนี้</p>':""}</div>`}
  const cus=Object.entries(S.hol).sort();
  return`<div class="card"><div class="dh"><div><h2 style="margin:0">ปฏิทินนัดให้ยาเคมีบำบัด</h2><span class="m">คลิกวันที่เพื่อดูรายชื่อ · ตัวเลขทึบ = ให้ยาแล้ว · ตัวเลขขีดเส้นใต้ = นัด/ถึงกำหนด</span></div><div class="r" style="margin:0"><button class="b s" data-cm="${prv}">‹ เดือนก่อน</button><button class="b s" data-cm="${t.slice(0,7)}">วันนี้</button><button class="b s" data-cm="${ym2}">เดือนถัดไป ›</button></div></div>
 <div class="cal">${calMonth(ym,G,D)}${calMonth(ym2,G,D)}</div>
-<div class="lg"><span><i class="x td"></i>วันนี้</span><span><i class="x gv"></i>ให้ยาแล้ว</span><span><i class="x up"></i>นัด/ถึงกำหนด</span><span><i class="x uh"></i>นัดตรงวันหยุด</span><span><i class="x hl"></i>วันหยุดราชการ</span></div>
-${hols.length?`<div class="m" style="margin-top:6px">${hols.map(k=>`<div class="hd">${fmtBE(k)} — ${esc(holOf(k))}${S.hol[k]!=null?" (เพิ่มเอง)":""}</div>`).join("")}</div>`:""}
+<div class="lg"><span><i class="x td"></i>วันนี้</span><span><i class="x gv"></i>ให้ยาแล้ว</span><span><i class="x up"></i>นัด/ถึงกำหนด</span><span><i class="x uh"></i>นัดตรงวันหยุด</span><span><i class="x hl"></i>วันหยุดราชการ</span><span><i class="x hc36"></i>วันหยุดที่ รพ. เพิ่ม</span><span><i class="x we36"></i>เสาร์-อาทิตย์</span></div><p class="m" style="margin:6px 0 0">วันหยุด: ${src36()}</p>
+${hols.length?`<div class="m" style="margin-top:6px">${hols.map(k=>`<div class="hd">${fmtBE(k)} — ${esc(holOf(k))}${S.hol[k]!=null?" (เพิ่มเอง)":` <button type="button" class="b s" data-ho36="${k}">รพ. ไม่หยุดวันนี้</button>`}</div>`).join("")}</div>`:""}
 ${warn.length?`<div style="margin-top:10px"><span class="w">⚠ นัดที่ตรงวันหยุด/เสาร์-อาทิตย์ (${warn.length} ราย) ควรเลื่อนหรือยืนยันกับแพทย์</span>${warn.map(a=>apRow(a,1)).join("")}</div>`:""}</div>
 ${det}
-<div class="card"><h2>วันหยุดเพิ่มเติมของ รพ.</h2><p class="m" style="margin-top:0">วันหยุดราชการปี 2569–2570 ใส่ไว้ให้แล้ว (วันพืชมงคลปี 2570 ยังไม่ประกาศ) · เพิ่มวันหยุดพิเศษ/วันที่ห้องยาไม่ผลิตยาได้ที่นี่</p><div class="g" style="max-width:560px"><div><label>วันที่</label><input id="hdd" type="date"></div><div><label>ชื่อวันหยุด</label><input id="hdn" placeholder="เช่น วันหยุดพิเศษ"></div></div><div class="r"><button class="b" id="hda">+ เพิ่มวันหยุด</button><span class="m" id="hdm"></span></div>
+<div class="card"><h2>วันหยุดเพิ่มเติมของ รพ.</h2><p class="m" style="margin-top:0">วันหยุดไทยดึงจากปฏิทินให้แล้ว เพิ่มวันหยุดพิเศษตามมติ ครม. หรือวันที่ห้องยาไม่ผลิตยาได้ที่นี่ (วันพืชมงคลปี 2570 ต้องเพิ่มเองเมื่อประกาศ)</p><div class="g" style="max-width:560px"><div><label>วันที่</label><input id="hdd" type="date"></div><div><label>ชื่อวันหยุด</label><input id="hdn" placeholder="เช่น วันหยุดพิเศษ"></div></div><div class="r"><button class="b" id="hda">+ เพิ่มวันหยุด</button><span class="m" id="hdm"></span></div>
 ${cus.length?`<div class="tw"><table><tbody>${cus.map(([k,n])=>`<tr><td>${fmtBE(k)}</td><td>${n?esc(n):'<span class="m">ยกเลิกวันหยุดในตาราง</span>'}</td><td><button class="b s" data-hx="${k}">ลบ</button></td></tr>`).join("")}</tbody></table></div>`:""}</div>`}
 function bCal(){const a=$("#app");a.onclick=async e=>{const t=e.target.closest("[data-cm],[data-day],[data-go],[data-hx]");if(!t)return;const d=t.dataset;
  if(d.cm){S.cym=d.cm;render()}else if(d.day){S.cday=S.cday===d.day?"":d.day;render()}else if(d.go)goCalc(d.go,d.dt&&d.dt>=todayIso()?{pc:d.pc,cy:d.cy,dt:d.dt}:d.pc?{pc:d.pc,cy:d.cy}:null);
@@ -2161,7 +2162,7 @@ function vLogo() {
 }
 
 /* ===== v15: นำเข้าผู้ป่วยแค่ HN + ชื่อ · เติมข้อมูลที่ขาดทีหลัง ===== */
-const MIS15=p=>{const m=[];if(!p.sx)m.push("เพศ");if(age(p)==null)m.push("วันเกิด/อายุ");if(!String(p.dx||"").trim())m.push("Diagnosis");if(!String(p.pc||"").trim())m.push("Protocol");return m};
+const MIS15=p=>{const m=[];if(!p.sx)m.push("เพศ");if(age(p)==null)m.push("วันเกิด/อายุ");if(!String(p.dx||"").trim())m.push("Diagnosis");if(!String(p.pc||"").trim()&&!only36(p))m.push("Protocol");return m};
 const KEY15=["เพศ","วันเกิด/อายุ"];/* จำเป็นต่อ CrCl */
 IM.dup="fill";IMF[1][1]="ชื่อ-สกุล * (ทั้งหมด)";
 {const _r=imRows;imRows=function(){return _r().map(x=>{x.wn=[];x.err=x.err.filter(e=>{if(/^วันเกิดอ่านไม่ได้/.test(e)){x.wn.push(e+" – เว้นว่างไว้");return false}return true});
@@ -4564,7 +4565,7 @@ const NAV18=[["home","ภาพรวม","dash",["dash","cal"]],["pt","ผู�
 const NM18={dash:"ภาพรวม",cal:"ปฏิทินนัด",drug:"บัญชียาและความคงตัว",st:"คลังยา",vshare:"Vial Sharing",guide:"คำแนะนำผู้ป่วย",pc:"บันทึกบริบาล",rp:"รายงาน"};
 const grp18=t=>NAV18.find(g=>g[3].includes(t))||NAV18[0];
 {const _r=render;render=function(){if(S.tab!=="guide"){S.gp18=S.gr18=null;if(document.body.dataset.p==="gd"){document.body.dataset.p="po";setPg()}}
- if(S.tab==="guide"){$("#app").onclick=null;$("#app").innerHTML=vGuide();bGuide()}else if(S.tab==="naf"){$("#app").onclick=null;$("#app").innerHTML=vNf();bNf()}else if(S.tab==="shs"){$("#app").onclick=null;$("#app").innerHTML=vSh35();bSh35()}else _r.apply(this,arguments);
+ if(S.tab==="guide"){$("#app").onclick=null;$("#app").innerHTML=vGuide();bGuide()}else if(S.tab==="naf"){$("#app").onclick=null;$("#app").innerHTML=vNf();bNf()}else if(S.tab==="ora"){$("#app").onclick=null;$("#app").innerHTML=vPo36();bPo36()}else if(S.tab==="shs"){$("#app").onclick=null;$("#app").innerHTML=vSh35();bSh35()}else _r.apply(this,arguments);
  const g=grp18(S.tab);if(g[3].length>1)$("#app").insertAdjacentHTML("afterbegin",`<div id="sub18" class="noprint"><div class="sg17">${g[3].map(k=>`<button type="button" data-s18="${k}" class="${k===S.tab?"on":""}">${NM18[k]}</button>`).join("")}</div></div>`)}
  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-s18]");if(b){S.tab=b.dataset.s18;render()}})}
 
@@ -4725,7 +4726,7 @@ function nfList() {
     if (!c || r.x.d > c.x.d || (r.x.d === c.x.d && r.x.at > c.x.at)) m.set(k, r);
   });
   const N = new Set(m.values());
-  L.forEach((r) => ((r.last = N.has(r)), (r.s = nfStat(r.x, r.last))));
+  L.forEach((r) => ((r.last = N.has(r)), (r.s = st36(r.p) ? { c: "m", t: `ผู้ป่วยมีสถานะ${ST36[st36(r.p)].t} ไม่เตือน`, o: 8 } : nfStat(r.x, r.last))));
   return L.sort((a, b) => a.s.o - b.s.o || ((a.x.due || "9") < (b.x.due || "9") ? -1 : 1));
 }
 
@@ -5622,7 +5623,7 @@ vDash=function(){const t=todayIso(),tp=document.createElement("template");tp.inn
  filt.innerHTML=DP18.map(([k,l])=>`<button type="button" data-dp="${k}" class="${S.dp===k?"on":""}">${l}</button>`).join("")+(S.dp==="c"?`<span class="dc18"><input id="dpf" type="date" aria-label="ตั้งแต่วันที่" value="${S.dpf||""}"> ถึง <input id="dpt" type="date" aria-label="ถึงวันที่" value="${S.dpt||""}"></span>`:"");
  let dl="";const pv=prev18(),pn=DP18.find(x=>x[0]===S.dp)[1],per=S.dp==="c"?`${fmtBE(f)} – ${fmtBE(to)}`:pn;if(pv){const p=S.vis.filter(v=>v.date&&v.date>=pv[0]&&v.date<=pv[1]&&given(v)).length,x=gv.length-p;dl=`<span class="dl17 ${x>0?"up":""}">${x>0?"▲ +":x<0?"▼ −":""}${x?Math.abs(x)+" ครั้ง":"เท่าเดิม"}</span> <small>${pv[2]}</small>`}else dl=`<small>ผู้ป่วยในทะเบียน ${S.pts.length} ราย</small>`;
  const g=v=>v.ty||(PROT[v.pc]||{}).g||"",nO=gv.filter(v=>g(v)==="OPD").length,nI=gv.filter(v=>g(v)==="IPD").length,oi=nO+nI;
- const done=new Set(S.vis.filter(v=>v.date===t&&given(v)).map(v=>v.hn)),due=dueList().filter(a=>a.dd===0&&!done.has(a.p.hn)).length,all=done.size+due,DL=dueList(),nUp=DL.filter(a=>a.dd>=0&&a.dd<=S.dh).length,nOd=DL.filter(a=>a.dd<0&&a.dd>=-30).length,kp=(ic,id,v,t)=>`<div class="card kp17 s3 lift">${ic17(ic)}<div>${nz(id,v)}<span class="m">${t}</span></div></div>`;
+ const done=new Set(S.vis.filter(v=>v.date===t&&given(v)).map(v=>v.hn)),due=dueList().filter(a=>!a.po&&a.dd===0&&!done.has(a.p.hn)).length,all=done.size+due,DL=dueList(),nUp=DL.filter(a=>a.dd>=0&&a.dd<=S.dh).length,nOd=DL.filter(a=>a.dd<0&&a.dd>=-30).length,kp=(ic,id,v,t)=>`<div class="card kp17 s3 lift">${ic17(ic)}<div>${nz(id,v)}<span class="m">${t}</span></div></div>`;
  const pc={},dr={};gv.forEach(v=>{pc[pcN(v)]=(pc[pcN(v)]||0)+1;vis34(v).L.forEach(x=>{if(x.vi)dr[x.n]=(dr[x.n]||0)+x.vi})});
  return`<div class="he17"><div class="sw17"></div><div><h2>ภาพรวมงานเคมีบำบัด</h2><span>${fmtFull(t)}</span>${nz("gv",gv.length)}<span>ครั้งที่เตรียมยา · ${esc(per)}${inR.length>gv.length?` · ไม่ได้ยา/เลื่อน ${inR.length-gv.length}`:""}</span><div style="margin-top:6px">${dl}</div><div class="r"><button class="b" data-tab="calc">เตรียมยา</button><button class="b s" data-tab="cal">ปฏิทินนัด</button></div></div>${SC17}</div>
 <div style="margin-bottom:16px">${filt.outerHTML}</div>${late19()}
@@ -5863,13 +5864,13 @@ function cm23(){const el=$("#cm23");if(!el)return;const L=cmp23();if(!L||!L.leng
    render() สร้างหน้าใหม่จากข้อมูลที่บันทึกแล้วเสมอ ค่าที่ยังไม่บันทึกจึงถูกล้างเมื่อเปลี่ยนหน้า เติมปีเกิด บันทึก visit หรือมีข้อมูลซิงก์เข้ามา
    ที่นี่จึงจำค่าก่อนวาดใหม่แล้วใส่คืน · แยกตามผู้ป่วย ไม่ปนกัน · อยู่ในหน่วยความจำของหน้านี้เท่านั้น ข้ามวันแล้วทิ้ง */
 const LAB26=["wt","ht","sc","hb","hct","wbc","anc","plt","ast","alt","alp","tb"],F26=["dt","cy",...LAB26,"stmd","aiv","acn"],
- G24=["pt","pc","st","drug","vshare"], /* หน้าที่มีฟอร์มอื่น: จำเฉพาะช่องที่ผู้ใช้แตะ ช่องอื่นใช้ค่าล่าสุดจากฐานข้อมูล */
- EX24=new Set(["ps","pcp","inc15"]),FD26=new Set(["#q","#dq18"]),DR26=new Map();
+ G24=["pt","pc","st","drug","vshare","ora"], /* หน้าที่มีฟอร์มอื่น: จำเฉพาะช่องที่ผู้ใช้แตะ ช่องอื่นใช้ค่าล่าสุดจากฐานข้อมูล */
+ EX24=new Set(["ps","pcp","inc15","f36","pp36","tp36","oj36"]),FD26=new Set(["#q","#dq18"]),DR26=new Map();
 let VW26=null,LG26=null,PN26={},BYE26=0,SP26=0,TM26;
 const iso26=t=>{const d=new Date(t);return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate())},hm26=t=>{const d=new Date(t);return pad2(d.getHours())+":"+pad2(d.getMinutes())+" น."};
 const val26=t=>t.type==="checkbox"?t.checked:t.value,eq26=(a,b)=>String(a)===String(b)||(a!==""&&b!==""&&typeof a==="string"&&+a===+b);
 const key26=t=>t.id?"#"+CSS.escape(t.id):[...t.attributes].filter(a=>/^data-/.test(a.name)&&a.name!=="data-l").map(a=>`[${a.name}="${CSS.escape(a.value)}"]`).join("");
-const dk26=(tab,hn)=>tab==="calc"||tab==="pc"?tab+"|"+(hn||""):tab;
+const dk26=(tab,hn)=>tab==="calc"||tab==="pc"||tab==="ora"?tab+"|"+(hn||""):tab;
 const work26=d=>!!d&&LAB26.some(i=>i!=="ht"&&d.f[i]),sig26=d=>JSON.stringify([["dt","cy",...LAB26].map(i=>d.f[i]),d.rows.map(r=>[r.d,r.m,r.v,r.r,r.on!==false])]);
 const open26=(k,d)=>k.startsWith("calc|")?work26(d)&&sig26(d)!==d.sv:[...d.tch.keys()].some(x=>!FD26.has(x)); /* ยังมีค่าที่ไม่ได้บันทึก */
 function calc26(){const f={};F26.forEach(i=>{const e=$("#"+i);if(e)f[i]=e.value});return{f,rows:S.rows.map(r=>({...r})),pcn:S.pcn,pg:S.pg,unv:S.unv,bsaf:S.bsaf,c14:{...S.c14},cd19:S.cd19,t19:[...S.t19],pk19:S.pk19,rx23:S.rx23,at:VW26.at||Date.now(),nt:VW26.nt,sv:VW26.sv}}
@@ -6424,6 +6425,493 @@ document.addEventListener("click", (e) => {
   };
   const e = document.createElement("style");
   e.textContent = `#sh35{margin-top:10px;padding:8px 10px;border-radius:10px;border:1px solid var(--bd);font-size:15px}#sh35.e35{border:2px solid var(--bad)}#sh35.w35{border:2px solid var(--wn)}.g35{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 24px}.b35{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:15px;margin-top:4px}.b35 i{height:8px;border-radius:4px;background:var(--bd);overflow:hidden}.b35 u{display:block;height:100%;background:var(--pr2)}#x35 details{margin-top:8px}@media(max-width:900px){.g35{grid-template-columns:minmax(0,1fr)}}@media print{#sh35{display:none}}`;
+  document.head.appendChild(e);
+}
+
+/* ===== v36 (2027-01-01): สถานะผู้ป่วยที่แก้ได้ · วันนัดและเลื่อนนัด · วันหยุดจากปฏิทินไทย · บันทึกยากิน =====
+   เก็บในข้อมูลผู้ป่วย จึงไม่ปนกับ visit ยาฉีด (ไม่กระทบการเทียบ cycle ก่อน ขนาดสะสม vial และยอดที่ส่งให้ Dashboard)
+   p.sta  = { k: cu|dead|done|off|tr, d: วันที่, note, at, by, log: [สถานะเดิม] }
+   p.ap36 = { d: วันนัดที่ตั้งเอง, at, by, log: [{ f: จาก, t: เป็น, why, at, by }] } · visit ที่บันทึกทีหลังใช้วันนัดของ visit นั้นแทน
+   p.tp   = "po" ใช้ยากินอย่างเดียว ไม่มี protocol ยาฉีด
+   p.po   = [{ id, d: วันที่จ่าย, n: ยา, f: รูปแบบ, s: mg ต่อเม็ด, mg: mg ต่อครั้ง, t: ครั้งต่อวัน, dy: วันกิน, rs: วันพัก, sd: เริ่มกิน, tb: เม็ดที่จ่าย, lf: เม็ดเหลือ, nx: นัดรับยา, ... void }] · 1 รายการ = จ่ายยา 1 ครั้ง */
+const ST36 = {
+  cu: { t: "กำลังรักษา", c: "o" },
+  done: { t: "ครบแล้ว", c: "w", dl: "วันที่ครบ", ph: "เช่น ครบ 12 cycle" },
+  off: { t: "หยุดยา", c: "e", dl: "วันที่หยุด", ph: "เช่น โรคลุกลาม, ผลข้างเคียง, ผู้ป่วยขอหยุด" },
+  tr: { t: "รีเฟอร์", c: "w", dl: "วันที่ส่งต่อ", ph: "รพ. ปลายทาง" },
+  dead: { t: "เสียชีวิต", c: "e", dl: "วันที่เสียชีวิต", ph: "เช่น แหล่งข้อมูล" },
+};
+const st36 = (p) => (p && p.sta && p.sta.k !== "cu" && ST36[p.sta.k] ? p.sta.k : "");
+const who36 = () => (V.user ? V.user.name : "");
+const pt36 = (hn) => S.pts.find((p) => p.hn === hn);
+/* แก้เฉพาะช่องที่ส่งมา บนข้อมูลล่าสุดของผู้ป่วย เพราะเครื่องอื่นอาจแก้ระหว่างเปิดหน้าต่าง */
+async function put36(hn, f) {
+  const cur = pt36(hn);
+  if (!cur) throw new Error("ไม่พบผู้ป่วยรายนี้แล้ว อาจถูกลบจากเครื่องอื่น");
+  const o = { ...cur, ...f(cur) };
+  delete o.id;
+  S.own20 = Date.now();
+  await savePt(o);
+}
+const chip36 = (k) => (k ? `<span class="c36 ${k}">${ST36[k].t}</span>` : "");
+const open36 = (h) => (($("#vsModalBody").innerHTML = `<div class="m36">${h}</div>`), $("#vsModal").classList.add("open"));
+const close36 = () => $("#vsModal").classList.remove("open");
+const okDay36 = (d) => /^\d{4}-\d\d-\d\d$/.test(d || "") && !isNaN(Date.parse(d + "T00:00:00Z")) && d > "1990-01-01" && d < "2200-01-01";
+
+/* ---------- วันหยุด: ไฟล์ holidays-th.json บนเว็บเดียวกับแอป ดึงจากปฏิทินวันหยุดในไทยของ Google ตอนเผยแพร่แอปและทุกสัปดาห์ ---------- */
+function setHol36(j) {
+  const ok = (o) => Object.fromEntries(Object.entries(o || {}).filter(([k, v]) => okDay36(k) && typeof v === "string").map(([k, v]) => [k, v.slice(0, 120)]));
+  if (!j || !j.d || Object.keys(ok(j.d)).length < 10) return false;
+  Object.assign(TH36, { d: ok(j.d), o: ok(j.o), at: String(j.at || "").slice(0, 10) });
+  return true;
+}
+async function getHol36() {
+  try {
+    const r = await fetch("holidays-th.json", { cache: "no-store", signal: AbortSignal.timeout(15000) });
+    if (!r.ok) return;
+    const j = await r.json(), was = JSON.stringify(TH36);
+    if (!setHol36(j)) return;
+    localStorage.setItem("arh_holth", JSON.stringify(TH36));
+    if (was !== JSON.stringify(TH36) && ["cal", "dash"].includes(S.tab) && !V.locked && $("#app").children.length) snap20();
+  } catch (e) {}
+}
+const off36 = (d) => !!holOf(d) || isWE(d);
+function work36(d, n = 1) {
+  for (let i = 0; i < 40 && off36(d); i++) d = addD(d, n);
+  return d;
+}
+const src36 = () => (TH36.at ? `ปฏิทินวันหยุดในไทยของ Google ดึงเมื่อ ${fmtBE(TH36.at)} รวมกับรายการในแอป` : "รายการในแอป ปี 2569–2570 (ยังดึงปฏิทินล่าสุดไม่ได้)");
+
+/* ---------- วันนัดของผู้ป่วย 1 ราย ---------- */
+function nx36(p, v) {
+  const a = p.ap36;
+  if (a && a.d && (!v || (a.at || 0) >= (v.at || 0) || (!v.nx && a.d > v.date))) return { due: a.d, est: false };
+  if (!v) return null;
+  if (v.nx) return { due: v.nx, est: false };
+  const c = cyLen(v.pc);
+  return c ? { due: given(v) ? addD(v.date, c) : v.date, est: true } : null;
+}
+const po36 = (p) => (p && Array.isArray(p.po) ? p.po : []).filter((x) => !x.void).sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : (b.at || 0) - (a.at || 0)));
+/* ยาที่จ่ายในครั้งล่าสุด (วันเดียวกันอาจมีหลายรายการ) */
+const poL36 = (p) => { const L = po36(p); return L.filter((x) => x.d === L[0].d); };
+const nm36 = (x) => `${x.n} ${x.s} mg`;
+const mgd36 = (x) => +(x.mg * x.t).toFixed(2);
+/* วันแรกที่ไม่มียากินแล้ว (มีวันพัก = วันเริ่มรอบใหม่) */
+const end36 = (x) => addD(x.sd, x.rs ? x.dy + x.rs : Math.max(1, Math.floor((x.tb + (x.lf || 0)) / ((x.mg / x.s) * x.t) + 1e-9)));
+function due36(p, v, t) {
+  if (st36(p)) return [];
+  const o = [], n = nx36(p, v), L = poL36(p).filter((x) => x.nx).sort((a, b) => (a.nx < b.nx ? -1 : 1));
+  if (n) {
+    const w = v || { hn: p.hn, pc: p.pc || "", st: "ได้ยา" }, g = given(w);
+    o.push({ v: w, p, ...n, dd: dDiff(n.due, t), g: w.ty || (PROT[w.pc] || {}).g || "", cy: v ? (g && !v.ncd ? (+v.cy ? +v.cy + 1 : "") : v.cy || "") : "" });
+  }
+  if (L.length) o.push({ po: 1, v: { hn: p.hn, pc: poL36(p).map(nm36).join(" + "), st: "ได้ยา" }, p, due: L[0].nx, est: false, dd: dDiff(L[0].nx, t), g: "", cy: "" });
+  return o;
+}
+/* เคยบันทึกยาฉีดที่มีขนาดยา · ใช้ยากินอย่างเดียว */
+const ivs36 = () => new Set(S.vis.filter((v) => v.st !== VOID20 && given(v) && (v.orders || []).some((o) => o.dose || o.txt)).map((v) => v.hn));
+const only36 = (p) => p.tp === "po" && !S.vis.some((v) => v.hn === p.hn && v.st !== VOID20 && given(v) && (v.orders || []).some((o) => o.dose || o.txt));
+
+/* ใช้ยากินอย่างเดียวและมีบันทึกแล้ว: "นัด" หมายถึงนัดรับยา */
+const oral36 = (p) => !!p && only36(p) && po36(p).length > 0;
+
+/* ---------- หน้าต่างสถานะผู้ป่วย ---------- */
+function sta36(hn) {
+  const p = pt36(hn);
+  if (!p) return;
+  const X = { k: st36(p) || "cu", ok: "" },
+    sh = row35(p), sk = sh && ["dead", "off", "tr", "done"].includes(sh.k) ? sh.k : "",
+    L = [...((p.sta && p.sta.log) || [])].reverse(),
+    line = (x) => `${ST36[x.k] ? ST36[x.k].t : esc(x.k)}${x.d ? " " + fmtBE(x.d) : ""}${x.note ? " · " + esc(x.note) : ""} <span class="m">บันทึก ${fmtBE(iso26(x.at))} ${esc(x.by || "")}</span>`;
+  open36(`<h2>สถานะผู้ป่วย</h2><p><b>${esc(p.nm)}</b> <span class="m">HN ${esc(p.hn)}</span></p>
+<div class="o36" role="group" aria-label="สถานะ">${Object.entries(ST36).map(([k, x]) => `<button type="button" data-k="${k}" class="c36 ${k}">${x.t}</button>`).join("")}</div>
+${sk && sk !== X.k ? `<p class="w">ชีตของทีมเขียนว่า ${esc(sh.st)} <button type="button" class="b s" id="sk36">ใช้สถานะนี้</button></p>` : ""}
+<div id="sx36"><label for="sd36" id="sl36"></label><input type="date" id="sd36" max="${todayIso()}" value="${(p.sta && X.k !== "cu" && p.sta.d) || todayIso()}"><label for="sn36">หมายเหตุ</label><input id="sn36" maxlength="200" value="${esc((X.k !== "cu" && p.sta && p.sta.note) || "")}"></div>
+<p class="m" id="si36"></p><div id="se36" role="alert"></div>
+<div class="r"><button class="b" type="button" id="ss36">บันทึกสถานะ</button><button class="b s" type="button" data-x36="1">ปิด</button></div>
+${p.sta ? `<details><summary>ประวัติสถานะ</summary><div>${[p.sta, ...L].map(line).join("<br>")}</div></details>` : ""}`);
+  const draw = () => {
+    document.querySelectorAll(".o36 [data-k]").forEach((b) => { b.classList.toggle("on", b.dataset.k === X.k); b.setAttribute("aria-pressed", b.dataset.k === X.k); });
+    $("#sx36").hidden = X.k === "cu";
+    if (X.k !== "cu") { $("#sl36").textContent = ST36[X.k].dl; $("#sn36").placeholder = ST36[X.k].ph; }
+    const D = dueList().filter((a) => a.p.hn === hn);
+    $("#si36").textContent = X.k === "cu" ? "ผู้ป่วยอยู่ในรายการนัดตามปกติ" : `จะไม่ขึ้นในรายการนัดและปฏิทิน${D.length ? ` (นัดเดิม ${D.map((a) => fmtBE(a.due)).join(", ")})` : ""} ประวัติยังอยู่ครบ และเปลี่ยนกลับได้`;
+    X.ok = ""; $("#se36").innerHTML = "";
+  };
+  draw();
+  document.querySelector(".o36").onclick = (e) => { const k = e.target.dataset.k; if (k) (X.k = k), draw(); };
+  if ($("#sk36")) $("#sk36").onclick = () => { X.k = sk; draw(); };
+  $("#sd36").onchange = () => (X.ok = "");
+  $("#ss36").onclick = async () => {
+    const b = $("#ss36"), d = $("#sd36").value, E = (t) => ($("#se36").innerHTML = `<p class="e">${esc(t)}</p>`);
+    if (X.k !== "cu") {
+      if (!okDay36(d)) return E("ใส่วันที่ให้ครบ");
+      if (d > todayIso()) return E("วันที่ยังมาไม่ถึง ตรวจวันที่อีกครั้ง");
+      const n = S.vis.filter((v) => v.hn === hn && v.st !== VOID20 && given(v) && v.date > d).length + po36(pt36(hn)).filter((x) => x.d > d).length;
+      if (n && X.ok !== X.k + d) { X.ok = X.k + d; return ($("#se36").innerHTML = `<p class="w">มีประวัติได้ยาหลังวันที่นี้ ${n} ครั้ง ตรวจวันที่ ถ้าถูกแล้วกดบันทึกอีกครั้ง</p>`); }
+    }
+    if (b.disabled) return;
+    b.disabled = true;
+    try {
+      await put36(hn, (c) => { const { log = [], ...was } = c.sta || {}; return { sta: { k: X.k, d: X.k === "cu" ? todayIso() : d, note: X.k === "cu" ? "" : $("#sn36").value.trim(), at: Date.now(), by: who36(), log: (c.sta ? [...log, was] : log).slice(-20) } }; });
+      close36(); render(); toast17("บันทึกสถานะแล้ว");
+    } catch (e) { b.disabled = false; E("บันทึกไม่สำเร็จ: " + (e.message || e)); }
+  };
+}
+
+/* ---------- หน้าต่างตั้งวันนัดและเลื่อนนัด · T = [{ hn, po }] หลายราย = เลื่อนทั้งวัน ---------- */
+const WHY36 = ["วันหยุด", "ผลเลือดไม่ผ่าน", "ผู้ป่วยขอเลื่อน", "แพทย์สั่งเลื่อน", "ห้องยาหรือเตียงไม่พร้อม"];
+function cal36(ym, sel, C, min) {
+  const [y, m] = ym.split("-").map(Number), n = new Date(Date.UTC(y, m, 0)).getUTCDate(), sh = (k) => { const t = new Date(Date.UTC(y, m - 1 + k, 1)); return t.toISOString().slice(0, 7); };
+  let h = WDT.map((w, i) => `<div class="cw ${i % 6 ? "" : "we"}">${w}</div>`).join("") + "<div></div>".repeat(wdOf(ym + "-01"));
+  for (let d = 1; d <= n; d++) {
+    const iso = ym + "-" + pad2(d), hl = holOf(iso), k = C.get(iso) || 0;
+    h += `<button type="button" class="cd ${hl ? "hl" : isWE(iso) ? "we" : ""} ${S.hol[iso] ? "hc36" : ""} ${iso === todayIso() ? "td" : ""} ${iso === sel ? "sl" : ""}" data-d36="${iso}" ${iso < min ? "disabled" : ""} aria-label="${esc(fmtFull(iso) + (hl ? " " + hl : "") + (k ? ` นัดแล้ว ${k} ราย` : ""))}"><span>${d}</span>${k ? `<i><u>${k}</u></i>` : ""}</button>`;
+  }
+  return `<div class="t17"><button type="button" class="b s" data-m36="${sh(-1)}" aria-label="เดือนก่อน">‹</button><b>${MTHF[m - 1]} ${y + 543}</b><button type="button" class="b s" data-m36="${sh(1)}" aria-label="เดือนถัดไป">›</button></div><div class="cg">${h}</div>`;
+}
+function appt36(T) {
+  const t = todayIso(), LV = lastVis(), D = dueList(),
+    R = T.map((x) => ({ ...x, p: pt36(x.hn), a: D.find((a) => a.p.hn === x.hn && !!a.po === !!x.po) })).filter((x) => x.p && !st36(x.p));
+  if (!R.length) return;
+  const one = R.length === 1 ? R[0] : null, was = R[0].a ? R[0].a.due : "", base = was && was > t ? was : t,
+    C = new Map(), X = { d: was && was >= t ? was : "", ym: base.slice(0, 7), why: was && holOf(was) ? "วันหยุด" : "", ok: "" },
+    lv = one && !one.po && LV[one.hn], cl = lv && given(lv) ? cyLen(lv.pc) : null, L36 = one && one.po ? poL36(one.p) : [],
+    log = one ? [...(one.po ? L36.flatMap((x) => x.nl || []) : (one.p.ap36 || {}).log || [])].sort((a, b) => b.at - a.at) : [];
+  D.forEach((a) => C.set(a.due, (C.get(a.due) || 0) + 1));
+  open36(`<h2>${was ? "เลื่อนนัด" : "ตั้งวันนัด"}${one ? (one.po ? "รับยากิน" : "") : ` ${R.length} ราย`}</h2>
+<p>${one ? `<b>${esc(one.p.nm)}</b> <span class="m">HN ${esc(one.p.hn)}</span>${lv ? `<br><span class="m">ให้ยาล่าสุด ${fmtBE(lv.date)}${lv.pc ? " · " + esc(lv.pc) : ""}${cl ? ` · รอบละ ${cl} วัน` : ""}</span>` : L36.length ? `<br><span class="m">${esc(L36.map(nm36).join(" + "))} · จ่ายล่าสุด ${fmtBE(L36[0].d)}</span>` : ""}` : R.map((x) => esc(x.p.nm)).join(", ")}</p>
+<p>${was ? `นัดเดิม <b>${fmtFull(was)}</b>${one && one.a.est ? ' <span class="m">(ประมาณจากรอบยา)</span>' : ""}${holTag(was)}` : '<span class="m">ยังไม่มีวันนัด</span>'}</p>
+<div class="q36">${[[1, "+1 วัน"], [7, "+1 สัปดาห์"], [14, "+2 สัปดาห์"], [21, "+3 สัปดาห์"]].map(([n, s]) => `<button type="button" class="b s" data-d36="${addD(base, n)}">${s}</button>`).join("")}</div>
+<div id="ac36"></div><label for="ad36">วันนัดใหม่</label><input type="date" id="ad36" min="${t}" max="${addD(t, 730)}"><div id="ai36" role="status"></div>
+<label>เหตุผล</label><div class="q36" id="aw36">${WHY36.map((w) => `<button type="button" class="b s" data-w36="${w}">${w}</button>`).join("")}</div><input id="ar36" maxlength="200" aria-label="เหตุผล" placeholder="เลือกด้านบน หรือพิมพ์เอง">
+<div id="ae36" role="alert"></div><div class="r"><button class="b" type="button" id="as36">บันทึกวันนัด</button><button class="b s" type="button" data-x36="1">ปิด</button></div>
+${log.length ? `<details><summary>ประวัติการเลื่อนนัด (${log.length})</summary><div>${log.map((x) => `${x.f ? fmtBE(x.f) : "ไม่มีนัด"} → <b>${fmtBE(x.t)}</b> · ${esc(x.why || "-")} <span class="m">${esc(x.by || "")} ${fmtBE(iso26(x.at))}</span>`).join("<br>")}</div></details>` : ""}`);
+  const warn = () => {
+    const o = [], h = holOf(X.d);
+    if (!okDay36(X.d)) return o;
+    if (h) o.push(`ตรงวันหยุด: ${h}`);
+    else if (isWE(X.d)) o.push(`ตรงวัน${WDF[wdOf(X.d)]}`);
+    if (cl && !lv.cd && dDiff(X.d, lv.date) < cl - 3) o.push(`ห่างจากการให้ยาล่าสุดเพียง ${dDiff(X.d, lv.date)} วัน (รอบละ ${cl} วัน)`);
+    if (L36.length) { const e = L36.map(end36).sort()[0], n = dDiff(X.d, e); if (n > 0) o.push(`ยาเดิมหมดก่อนวันนัด ผู้ป่วยจะขาดยา ${n} วัน (ต้องมียาใหม่ ${fmtBE(e)})`); }
+    return o;
+  };
+  const draw = () => {
+    $("#ac36").innerHTML = cal36(X.ym, X.d, C, t);
+    if ($("#ad36").value !== X.d) $("#ad36").value = X.d;
+    const W = warn(), n = (C.get(X.d) || 0) - (X.d === was ? R.length : 0);
+    $("#ai36").innerHTML = okDay36(X.d) ? `<b>${fmtFull(X.d)}</b> <span class="m">อีก ${dDiff(X.d, t)} วัน${n > 0 ? ` · วันนี้มีนัดอื่น ${n} ราย` : ""}</span>${W.map((w) => `<br><span class="w">⚠ ${esc(w)}</span>`).join("")}${off36(X.d) ? `<div class="q36"><button type="button" class="b s" data-d36="${work36(X.d)}">วันทำการถัดไป ${fmtBE(work36(X.d))}</button>${work36(X.d, -1) >= t ? `<button type="button" class="b s" data-d36="${work36(X.d, -1)}">วันทำการก่อนหน้า ${fmtBE(work36(X.d, -1))}</button>` : ""}</div>` : ""}` : "";
+    document.querySelectorAll("#aw36 [data-w36]").forEach((b) => b.classList.toggle("on", b.dataset.w36 === X.why));
+    $("#ae36").innerHTML = ""; $("#as36").textContent = "บันทึกวันนัด"; X.ok = "";
+  };
+  $("#ar36").value = X.why;
+  draw();
+  document.querySelector(".m36").onclick = (e) => {
+    const b = e.target.closest("[data-d36],[data-m36],[data-w36]");
+    if (!b) return;
+    if (b.dataset.m36) X.ym = b.dataset.m36;
+    else if (b.dataset.w36) $("#ar36").value = X.why = b.dataset.w36;
+    else (X.d = b.dataset.d36), (X.ym = X.d.slice(0, 7));
+    draw();
+  };
+  $("#ad36").onchange = (e) => { X.d = e.target.value; if (okDay36(X.d)) X.ym = X.d.slice(0, 7); draw(); };
+  $("#ar36").oninput = (e) => { X.why = e.target.value.trim(); document.querySelectorAll("#aw36 [data-w36]").forEach((b) => b.classList.toggle("on", b.dataset.w36 === X.why)); };
+  $("#as36").onclick = async () => {
+    const b = $("#as36"), E = (s) => ($("#ae36").innerHTML = `<p class="e">${esc(s)}</p>`), W = warn();
+    if (!okDay36(X.d)) return E("เลือกวันนัดใหม่");
+    if (X.d < t) return E("วันนัดต้องเป็นวันนี้หรือหลังจากนี้");
+    if (X.d > addD(t, 730)) return E("วันนัดไกลเกิน 2 ปี ตรวจปีอีกครั้ง");
+    if (was && X.d === was && !(one && one.a.est)) return E("วันนัดยังเป็นวันเดิม");
+    if (was && !X.why) return E("เลือกหรือพิมพ์เหตุผลที่เลื่อน");
+    if (W.length && X.ok !== X.d) { X.ok = X.d; b.textContent = "ยืนยันวันนี้"; return ($("#ae36").innerHTML = `<p class="w">${W.map(esc).join("<br>")}<br>ถ้าต้องการวันนี้จริง กดยืนยันอีกครั้ง</p>`); }
+    if (b.disabled) return;
+    b.disabled = true;
+    let n = 0;
+    try {
+      for (const x of R) { await move36(x, X.d, X.why); n++; }
+      close36(); render(); toast17(R.length > 1 ? `เลื่อนนัดแล้ว ${n} ราย` : "บันทึกวันนัดแล้ว");
+    } catch (e) { b.disabled = false; E(`บันทึกได้ ${n} จาก ${R.length} ราย: ${e.message || e}`); }
+  };
+}
+async function move36({ hn, po, a }, d, why) {
+  const l = (f) => ({ f: f || "", t: d, why, at: Date.now(), by: who36() });
+  await put36(hn, (c) => {
+    if (!po) return { ap36: { d, at: Date.now(), by: who36(), log: [...((c.ap36 && c.ap36.log) || []), l(a && a.due)].slice(-30) } };
+    const G = new Set(poL36(c).map((x) => x.id));
+    return { po: c.po.map((x) => (G.has(x.id) ? { ...x, nx: d, nl: [...(x.nl || []), l(x.nx)].slice(-30) } : x)) };
+  });
+}
+
+/* ---------- หน้าคำนวณยา: สถานะ วันนัด ยากิน และวันนัดของ visit ที่กำลังบันทึก ---------- */
+function bar36() {
+  const el = $("#pt36"), p = pt36(S.hn);
+  if (!el) return;
+  el.hidden = !p;
+  if (!p) return;
+  const k = st36(p), D = dueList().filter((a) => a.p.hn === p.hn), o = D.find((a) => a.po), n = oral36(p) ? o : D.find((a) => !a.po), L = poL36(p), sh = row35(p);
+  el.className = k ? "x" : "";
+  el.innerHTML = `<div class="l36"><b>สถานะ</b> ${chip36(k || "cu")}${k ? ` ${fmtBE(p.sta.d)}${p.sta.note ? " · " + esc(p.sta.note) : ""}` : ""} <button type="button" class="b s" data-st36="${esc(p.hn)}">แก้สถานะ</button></div>
+${k ? '<div class="w">ไม่ขึ้นในรายการนัด ถ้ากลับมารับยา ให้เปลี่ยนเป็นกำลังรักษาก่อน</div>' : `<div class="l36"><b>นัดถัดไป</b> ${n ? `${fmtFull(n.due)}${n.est ? ' <span class="m">(ประมาณ)</span>' : ""}${holTag(n.due)}` : '<span class="m">ยังไม่มี</span>'} <button type="button" class="b s" data-ap36="${esc(p.hn)}">${n ? "เลื่อนนัด" : "ตั้งวันนัด"}</button></div>`}
+<div class="l36"><b>ยากิน</b> ${L.length ? `${L.map((x) => `${esc(nm36(x))} วันละ ${mgd36(x)} mg`).join(" · ")} <span class="m">จ่าย ${fmtBE(L[0].d)}</span>${o ? ` นัดรับยา ${fmtBE(o.due)}` : ""}` : `<span class="m">${p.tp === "po" ? "ใช้ยากินอย่างเดียว ยังไม่ได้บันทึกยา" : "ไม่มีบันทึก"}</span>`} <button type="button" class="b s" data-po36="${esc(p.hn)}">บันทึกยากิน</button></div>
+${sh && sh.k !== "none" && sh.k !== "oth" && sh.k !== k ? `<div class="w">สถานะในแอปไม่ตรงกับชีตของทีม (${esc(sh.st)})</div>` : ""}`;
+}
+/* nd36 ว่าง = ใช้วันตาม protocol (nxDate เดิม) */
+const nxA36 = nxDate;
+nxDate = function () { const e = $("#nd36"); return e && okDay36(e.value) ? e.value : nxA36(); };
+function nd36() {
+  const e = $("#ndh36"), i = $("#nd36");
+  if (!e) return;
+  const a = nxA36(), d = nxDate();
+  e.innerHTML = d ? `${i.value ? "" : '<span class="m">ตามจำนวนวันต่อรอบ:</span> '}<b>${fmtFull(d)}</b>${holTag(d)}${i.value && a && a !== d ? ` <span class="m">protocol ${fmtBE(a)}</span>` : ""}${off36(d) ? ` <button type="button" class="b s" data-n36="${work36(d)}">ใช้วันทำการถัดไป ${fmtBE(work36(d))}</button>` : ""}` : '<span class="m">ยังไม่มีจำนวนวันต่อรอบ เลือกวันเองได้</span>';
+}
+/* บัตรนัดที่พิมพ์: รอบถัดไปนับจากวันนัดที่เลือกเอง ยกเว้นนัดวันถัดไปในรอบเดิม (เช่น D8) */
+function card36(base, iv, k) {
+  const e = $("#nd36"), U = opd19();
+  return !k || !e || !okDay36(e.value) || (U && S.cd19 != null && U.some((x) => x > S.cd19)) ? addD(base, k * iv) : addD(e.value, (k - 1) * iv);
+}
+F26.push("nd36");
+{
+  const _b = bCalc;
+  bCalc = function () {
+    _b.apply(this, arguments);
+    const c = $("#ps") && $("#ps").closest(".card"), sv = $("#sv");
+    if (c) c.insertAdjacentHTML("beforeend", '<div id="pt36" hidden></div>'), bar36();
+    if (!sv) return;
+    sv.closest(".r").insertAdjacentHTML("beforebegin", '<div class="n36"><label for="nd36">วันนัดครั้งถัดไป</label><input type="date" id="nd36"><span id="ndh36"></span></div>');
+    $("#nd36").oninput = () => ap();
+    nd36();
+    const go = sv.onclick;
+    sv.onclick = function () {
+      const d = $("#nd36").value, v = $("#dt").value;
+      if (d && (!okDay36(d) || d <= v || d > addD(v, 730))) return void ($("#sm").innerHTML = '<span class="e">ยังไม่ได้บันทึก: วันนัดครั้งถัดไปต้องอยู่หลังวันที่ให้ยา และไม่เกิน 2 ปี</span>');
+      return go.apply(this, arguments);
+    };
+  };
+  const _a = ap; ap = function () { _a.apply(this, arguments); nd36(); };
+  const _p = po; po = function () { _p.apply(this, arguments); nd36(); };
+  const _s = soft20; soft20 = function () { _s.apply(this, arguments); bar36(); };
+  const _c = calc35; calc35 = function () { _c.apply(this, arguments); bar36(); };
+  /* เตรียมยาให้ผู้ป่วยที่ปิดสถานะแล้ว: เสียชีวิต = หยุด · อื่น ๆ = ต้องยืนยันพร้อมเหตุผล · บันทึกย้อนหลังก่อนวันที่ปิดสถานะได้ตามปกติ */
+  const _g = gate18;
+  gate18 = function () {
+    const G = _g.apply(this, arguments), { p } = ctx(), k = st36(p);
+    if (k && $("#dt") && $("#dt").value > p.sta.d) (k === "dead" ? G.block : G.ask).push(`ผู้ป่วยมีสถานะ${ST36[k].t} ตั้งแต่ ${fmtBE(p.sta.d)}${k === "dead" ? " ตรวจตัวตน ถ้าสถานะผิดให้แก้สถานะก่อน" : " ยืนยันแผนกับแพทย์"}`);
+    return G;
+  };
+}
+
+/* ---------- รายชื่อผู้ป่วย: ป้าย ปุ่ม และตัวกรอง ---------- */
+const FL36 = { "": "ทุกสถานะ", ...Object.fromEntries(Object.entries(ST36).map(([k, x]) => [k, x.t])), po: "ยากินอย่างเดียว" };
+const hit36 = (p, f) => !f || (f === "po" ? only36(p) : (st36(p) || "cu") === f);
+{
+  const _p = plist;
+  plist = function () {
+    const keep = S.pts;
+    let h;
+    try { if (S.f36) S.pts = keep.filter((p) => hit36(p, S.f36)); h = _p.apply(this, arguments); } finally { S.pts = keep; }
+    const K = new Map(keep.map((p) => [esc(p.hn), p]));
+    return h.replace(/(<tr class="cl" data-h="([^"]*)"><td>[^<]*<\/td><td>[^<]*)((?: <span[^>]*>[^<]*<\/span>)?)(<\/td>)/g, (m, a, hn, s, e) => {
+      const p = K.get(hn), k = st36(p), sh = k && row35(p);
+      return p ? `${a}${k ? " " + chip36(k) : ""}${only36(p) ? ' <span class="c36 po">ยากิน</span>' : ""}${sh && sh.k === k ? "" : s}${e}` : m;
+    }).replace(/<button class="b s" data-e="([^"]*)">/g, (m, hn) => `<button type="button" class="b s" data-st36="${hn}">สถานะ</button> ${st36(K.get(hn)) ? "" : `<button type="button" class="b s" data-ap36="${hn}">นัด</button> `}${m}`);
+  };
+  const _b = bPt;
+  bPt = function () {
+    _b.apply(this, arguments);
+    const q = $("#ls26 #q");
+    if (!q) return;
+    q.insertAdjacentHTML("afterend", ` <select id="f36" aria-label="สถานะผู้ป่วย">${Object.entries(FL36).map(([k, t]) => `<option value="${k}" ${(S.f36 || "") === k ? "selected" : ""}>${t} (${S.pts.filter((p) => hit36(p, k)).length})</option>`).join("")}</select>`);
+    $("#f36").onchange = (e) => { S.f36 = e.target.value; fq(); };
+  };
+}
+
+/* ---------- ยากิน ---------- */
+const AD36 = { ok: "กินครบ", miss: "ลืมบางมื้อ", stop: "หยุดยาเองหรือหยุดชั่วคราว" };
+/* ชื่อช่วยพิมพ์เท่านั้น ไม่มีขนาดยาแนะนำ */
+const names36 = () => [...new Set([...DRUGS.filter((d) => isOral14(d)).map((d) => d[0].replace(/\s*\((tab|cap)\)\s*/gi, "").trim()), "Erlotinib", "Imatinib", "Nilotinib", "Dasatinib", "Lenalidomide", "Thalidomide", ...S.pts.flatMap((p) => po36(p).map((x) => x.n))])].sort();
+const key36 = (n) => String(n || "").trim().toLowerCase();
+/* วันประเมินตามแบบฟอร์ม R2: ใช้ใบที่แนบไว้ในหน้าแบบฟอร์มกำกับยาก่อน ไม่มีจึงใช้วันที่กรอกกับการจ่ายยา */
+function r236(p, n) {
+  const N = (Array.isArray(p.naf) ? p.naf : []).filter((x) => key36(x.drug) === key36(n)).sort((a, b) => (a.d < b.d ? 1 : -1))[0];
+  if (N) return { d: N.d, due: N.off ? "" : N.due, naf: 1 };
+  const x = po36(p).find((x) => key36(x.n) === key36(n) && (x.r1 || x.r2));
+  return x ? { d: x.r1, due: x.r2 } : null;
+}
+const r2c36 = (r) => { if (!r || !r.due) return ""; const n = dDiff(r.due, todayIso()); return `<span class="${n < 0 ? "e" : n <= NF_LEAD ? "w" : "m"}">R2 ${n < 0 ? `เลยกำหนด ${-n} วัน` : `ประเมิน ${fmtBE(r.due)}`}</span>`; };
+const ptp36 = () => S.pts.filter((p) => p.tp === "po" || po36(p).length);
+const list36 = () => ptp36().map((p) => ({ p, L: poL36(p), a: due36(p, null, todayIso()).find((a) => a.po) })).sort((x, y) => !!st36(x.p) - !!st36(y.p) || ((x.a ? x.a.due : "9") < (y.a ? y.a.due : "9") ? -1 : 1));
+function vPo36() {
+  const p = pt36(S.hn), t = todayIso(), L = list36(), IV = ivs36(), NO = S.pts.filter((x) => !IV.has(x.hn) && x.tp !== "po" && !po36(x).length),
+    H = p ? [...(Array.isArray(p.po) ? p.po : [])].sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : (b.at || 0) - (a.at || 0))) : [],
+    lst = `<div class="card" id="pl36"><h2>ผู้ป่วยยากิน (${L.length})</h2>${L.map(({ p: q, L, a }) => `<div class="ar cl ${q.hn === S.hn ? "on36" : ""}" data-po36="${esc(q.hn)}" role="button" tabindex="0"><b>${esc(q.nm)}</b> <span class="m">(${esc(q.hn)})</span> ${chip36(st36(q))} ${L.length ? `<span class="pc">${L.map((x) => esc(nm36(x))).join(" + ")}</span>` : '<span class="w">ยังไม่ได้บันทึกยา</span>'} ${a ? `<span class="${a.dd < 0 ? "e" : a.dd <= 7 ? "w" : "m"}">${a.dd < 0 ? `เลยนัดรับยา ${-a.dd} วัน` : a.dd ? `นัดรับยา ${fmtBE(a.due)}` : "นัดรับยาวันนี้"}</span>` : ""} ${st36(q) ? "" : [...new Set(L.map((x) => r2c36(r236(q, x.n))))].join(" ")}</div>`).join("") || '<p class="m">ยังไม่มี เลือกผู้ป่วยแล้วบันทึกการจ่ายยาครั้งแรก</p>'}
+${NO.length ? `<details id="no36"><summary>ผู้ป่วยที่ยังไม่มีประวัติได้ยา (${NO.length})</summary><p class="m">ถ้าใช้ยากินอย่างเดียว เปิดรายชื่อแล้วติ๊ก "ใช้ยากินอย่างเดียว"</p>${NO.slice(0, 200).map((q) => `<div class="ar cl" data-po36="${esc(q.hn)}" role="button" tabindex="0"><b>${esc(q.nm)}</b> <span class="m">(${esc(q.hn)}) ${esc(q.dx || "")}</span></div>`).join("")}</details>` : ""}</div>`,
+    I = (id, l, a = "", h = "") => `<div><label for="${id}">${l}</label><input id="${id}" ${a}>${h}</div>`,
+    N = 'type="number" inputmode="decimal" min="0" step="any"', G = 'type="number" inputmode="numeric" min="0" step="1"',
+    frm = !p ? "" : `<div class="card" id="pw36"><h2>บันทึกการจ่ายยากิน</h2><p><b style="font-size:18px">${esc(p.nm)}</b> <span class="m">HN ${esc(p.hn)}${age(p) != null ? ` · ${age(p)} ปี` : ""}${p.dx ? " · " + esc(p.dx) : ""}</span> ${chip36(st36(p))} <button type="button" class="b s" data-st36="${esc(p.hn)}">แก้สถานะ</button></p>
+<label class="k36"><input type="checkbox" id="tp36" ${p.tp === "po" ? "checked" : ""}> ใช้ยากินอย่างเดียว ไม่มี protocol ยาฉีด</label>${po36(p).length ? '<button type="button" class="b s" id="cp36">ใช้ยาและขนาดจากครั้งก่อน</button> <span class="m">ตรวจกับใบสั่งแพทย์ทุกครั้ง</span>' : ""}
+<h3>ยาและขนาด</h3><div class="g">${I("on36", "ชื่อยา", 'list="ol36" autocomplete="off" maxlength="80"', `<datalist id="ol36">${names36().map((n) => `<option value="${esc(n)}">`).join("")}</datalist>`)}<div><label for="of36">รูปแบบ</label><select id="of36"><option>เม็ด</option><option>แคปซูล</option></select></div>${I("os36", "ความแรงต่อเม็ด (mg)", N)}${I("om36", "ขนาดต่อครั้ง (mg)", N)}${I("ot36", "วันละกี่ครั้ง", G + ' value="1"')}${I("oh36", "วิธีกิน", 'maxlength="120" placeholder="เช่น ก่อนอาหาร 1 ชั่วโมง"')}</div><div id="oc36" role="status"></div>
+<h3>การจ่ายและนัดรับยา</h3><div class="g">${I("od36", "วันที่จ่าย", `type="date" max="${t}" value="${t}"`)}${I("ob36", "วันเริ่มกิน", `type="date" value="${t}"`)}${I("oy36", "จำนวนวันที่กิน", G)}${I("or36", "วันพักยา", G + ' value="0"')}${I("oq36", "จำนวนเม็ดที่จ่าย", G)}${I("ox36", "นัดรับยาครั้งถัดไป", 'type="date"')}</div><div id="oi36" role="status"></div>
+<h3>ติดตามจากครั้งก่อน</h3><div class="g"><div><label for="oa36">การกินยา</label><select id="oa36"><option value="">ไม่ได้ประเมิน</option>${Object.entries(AD36).map(([k, x]) => `<option value="${k}">${x}</option>`).join("")}</select></div>${I("ol236", "เม็ดยาเหลือ", G)}${I("oe36", "ผลข้างเคียง", 'maxlength="300" placeholder="เช่น ผื่น grade 1"')}${I("og36", "ผล lab ที่ดู", 'maxlength="300" placeholder="เช่น AST 30, ALT 28"')}</div>
+<h3>แบบฟอร์ม R2</h3><div id="rb36"></div><div class="g" id="rf36">${I("o136", "ประเมินล่าสุด", `type="date" max="${t}"`)}${I("o236", "ประเมินครั้งถัดไป", 'type="date"')}</div>
+<label for="oo36">หมายเหตุ</label><input id="oo36" maxlength="300">
+<div id="ow36" role="alert"></div><div class="r"><button class="b" type="button" id="oz36">บันทึกการจ่ายยา</button><span class="m">ไม่ตัดยอดในคลังยา</span></div></div>
+<div class="card"><h2>ประวัติการจ่ายยากิน (${H.length})</h2><div class="tw"><table><thead><tr><th>วันที่จ่าย</th><th>ยา</th><th>ขนาด</th><th>เริ่มกิน</th><th>จำนวน</th><th>นัดรับยา</th><th>ติดตาม</th><th></th></tr></thead><tbody>${H.map((x) => `<tr ${x.void ? 'style="opacity:.6"' : ""}><td>${fmtBE(x.d)}<div class="m">${esc(x.by || "")}</div></td><td>${x.void ? `<s>${esc(nm36(x))}</s><div class="w">ยกเลิก: ${esc(x.void.why)} (${esc(x.void.by || "-")})</div>` : `<b>${esc(nm36(x))}</b><div class="m">${esc(x.f)}${x.h ? " · " + esc(x.h) : ""}</div>`}</td><td>ครั้งละ ${x.mg} mg วันละ ${x.t} ครั้ง<div><b>วันละ ${mgd36(x)} mg</b></div>${x.ok ? `<div class="w" style="white-space:normal;max-width:260px">ยืนยัน: ${esc(x.ok.why)}</div>` : ""}</td><td>${fmtBE(x.sd)}<div class="m">กิน ${x.dy} วัน${x.rs ? ` พัก ${x.rs} วัน` : ""}</div></td><td>${x.tb} ${esc(x.f)}</td><td>${x.nx ? fmtBE(x.nx) : "-"}${(x.nl || []).length ? `<div class="m">เลื่อน ${x.nl.length} ครั้ง</div>` : ""}</td><td style="white-space:normal;min-width:160px">${[AD36[x.ad], x.lf != null ? `เหลือ ${x.lf} ${esc(x.f)}` : "", x.ae ? "ผลข้างเคียง: " + esc(x.ae) : "", x.lb ? "Lab: " + esc(x.lb) : "", x.nt ? esc(x.nt) : ""].filter(Boolean).join("<br>") || "-"}</td><td>${x.void ? "" : `<button type="button" class="b s" data-pv36="${esc(x.id)}">ยกเลิก</button>`}</td></tr>`).join("") || '<tr><td colspan="8" class="m">ยังไม่มีประวัติ</td></tr>'}</tbody></table></div></div>`;
+  return `<div class="card"><label for="pp36">ผู้ป่วย</label><input id="pp36" type="search" list="pq36" autocomplete="off" placeholder="พิมพ์ HN หรือชื่อ แล้วเลือก"><datalist id="pq36">${S.pts.map((q) => `<option value="${esc(q.hn)} ${esc(q.nm)}">`).join("")}</datalist><div id="pe36" role="alert"></div></div>${frm}${lst}`;
+}
+/* อ่านฟอร์ม → รายการจ่ายยา + ข้อผิดพลาด (บันทึกไม่ได้) + คำเตือน (ต้องใส่เหตุผล) */
+function read36(p) {
+  const g = (i) => $("#" + i).value.trim(), n = (i) => (g(i) === "" ? null : +g(i)), E = [], W = [], t = todayIso(),
+    x = { d: g("od36"), n: g("on36"), f: g("of36"), s: n("os36"), mg: n("om36"), t: n("ot36"), h: g("oh36"), sd: g("ob36"), dy: n("oy36"), rs: n("or36") || 0, tb: n("oq36"), lf: n("ol236"), nx: g("ox36"), ad: g("oa36"), ae: g("oe36"), lb: g("og36"), nt: g("oo36") },
+    bad = (i) => $("#" + i).validity.badInput, int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b, r = r236(p, x.n);
+  if (!r || !r.naf) Object.assign(x, { r1: g("o136"), r2: g("o236") });
+  if (!/[a-zก-๙]{2}/i.test(x.n)) E.push("ใส่ชื่อยา");
+  if (!(x.s > 0 && x.s <= 5000)) E.push("ความแรงต่อเม็ดต้องมากกว่า 0 mg");
+  if (!(x.mg > 0 && x.mg <= 10000)) E.push("ขนาดต่อครั้งต้องมากกว่า 0 mg");
+  if (!int(x.t, 1, 6)) E.push("วันละกี่ครั้ง ต้องเป็นจำนวนเต็ม 1 ถึง 6");
+  if (!okDay36(x.d)) E.push("ใส่วันที่จ่าย"); else if (x.d > t) E.push("วันที่จ่ายยังมาไม่ถึง");
+  if (!okDay36(x.sd)) E.push("ใส่วันเริ่มกิน"); else if (okDay36(x.d) && Math.abs(dDiff(x.sd, x.d)) > 60) E.push("วันเริ่มกินห่างจากวันที่จ่ายเกิน 60 วัน ตรวจวันที่");
+  if (!int(x.dy, 1, 365)) E.push("จำนวนวันที่กินต้องเป็นจำนวนเต็ม 1 ถึง 365");
+  if (!int(x.rs, 0, 60) || bad("or36")) E.push("วันพักยาต้องเป็นจำนวนเต็ม 0 ถึง 60");
+  if (!int(x.tb, 1, 5000)) E.push("จำนวนเม็ดที่จ่ายต้องเป็นจำนวนเต็มมากกว่า 0");
+  if ((x.lf != null && !int(x.lf, 0, 5000)) || bad("ol236")) E.push("เม็ดยาเหลือต้องเป็นจำนวนเต็ม 0 ขึ้นไป");
+  if (!okDay36(x.nx)) E.push("ใส่วันนัดรับยาครั้งถัดไป"); else if (okDay36(x.sd) && x.nx <= x.sd) E.push("วันนัดรับยาต้องอยู่หลังวันเริ่มกิน"); else if (x.nx > addD(t, 730)) E.push("วันนัดรับยาไกลเกิน 2 ปี ตรวจปีอีกครั้ง");
+  if (x.r1 && x.r1 > t) E.push("วันประเมิน R2 ล่าสุดยังมาไม่ถึง");
+  if (x.r1 && x.r2 && x.r2 <= x.r1) E.push("วันประเมิน R2 ครั้งถัดไปต้องอยู่หลังครั้งล่าสุด");
+  const k = st36(p);
+  if (k && okDay36(x.d) && x.d > p.sta.d) (k === "dead" ? E : W).push(`ผู้ป่วยมีสถานะ${ST36[k].t} ตั้งแต่ ${fmtBE(p.sta.d)}${k === "dead" ? " ถ้าสถานะผิดให้แก้ก่อน" : ""}`);
+  if (E.length) return { x, E, W };
+  const per = x.mg / x.s, need = +(per * x.t * x.dy).toFixed(4), e = end36(x), A = po36(p).filter((y) => key36(y.n) === key36(x.n)), P = A.filter((y) => y.d < x.d), q = P.length ? P.filter((y) => y.d === P[0].d) : [],
+    same = A.filter((y) => y.d === x.d);
+  if (Math.abs(per - Math.round(per)) > 1e-6) W.push(`ครั้งละ ${+per.toFixed(2)} ${x.f} ไม่ลงตัวเต็มเม็ด ตรวจความแรงและขนาดยา`);
+  if (x.tb + (x.lf || 0) < need) W.push(`จำนวนที่จ่ายไม่พอ ต้องใช้ ${need} ${x.f} แต่มี ${x.tb + (x.lf || 0)}`);
+  else if (x.tb > need) W.push(`จ่ายมากกว่าที่ต้องใช้ ${+(x.tb - need).toFixed(1)} ${x.f} (ต้องใช้ ${need})`);
+  if (x.nx > e) W.push(`วันนัดรับยาช้ากว่าวันที่ต้องมียาใหม่ (${fmtBE(e)}) ผู้ป่วยจะขาดยา ${dDiff(x.nx, e)} วัน`);
+  if (same.some((y) => y.s === x.s)) W.push(`วันที่ ${fmtBE(x.d)} บันทึก ${nm36(x)} ไว้แล้ว ตรวจว่าไม่ได้บันทึกซ้ำ`);
+  if (q.length) {
+    const was = q.reduce((a, y) => a + mgd36(y), 0), now = mgd36(x) + same.filter((y) => y.s !== x.s).reduce((a, y) => a + mgd36(y), 0), df = ((now - was) / was) * 100, lim = +S.al.dev || 10;
+    if (Math.abs(df) > lim) W.push(`ขนาดยาวันละ ${+now.toFixed(2)} mg ต่างจากครั้งก่อน ${df > 0 ? "+" : ""}${df.toFixed(0)}% (${+was.toFixed(2)} mg เมื่อ ${fmtBE(q[0].d)})`);
+    const pe = q.map(end36).sort()[0], ov = dDiff(pe, x.sd);
+    if (ov > 7) W.push(`เริ่มยาใหม่ก่อนยาเดิมหมด ${ov} วัน ตรวจว่าไม่ได้จ่ายซ้ำ`);
+    else if (ov < -7) W.push(`เว้นจากยาเดิมหมด ${-ov} วัน ตรวจว่าผู้ป่วยขาดยาหรือแพทย์ให้หยุด`);
+  } else if (po36(p).some((y) => y.d < x.d)) W.push(`เปลี่ยนยาจาก ${[...new Set(poL36({ po: po36(p).filter((y) => y.d < x.d) }).map((y) => y.n))].join(" + ")} เป็น ${x.n}`);
+  return { x, E, W, per, need, e };
+}
+function bPo36() {
+  const pick = (v) => { const s = v.trim().toLowerCase(), q = s && (S.pts.find((p) => `${p.hn} ${p.nm}`.toLowerCase() === s || p.hn === s) || (S.pts.filter((p) => `${p.hn} ${p.nm}`.toLowerCase().includes(s)).length === 1 && S.pts.find((p) => `${p.hn} ${p.nm}`.toLowerCase().includes(s)))); if (q) goPo36(q.hn); else $("#pe36").innerHTML = s ? '<span class="e">ไม่พบ หรือพบหลายราย พิมพ์เพิ่มหรือเลือกจากรายการ</span>' : ""; };
+  $("#pp36").onchange = (e) => pick(e.target.value);
+  const p = pt36(S.hn);
+  if (!p) return;
+  const el = (i) => $("#" + i), v = (i) => +el(i).value, au = { oq36: "", ox36: "" },
+    /* เติมให้เองจนกว่าจะแก้เอง */
+    fill = (i, x) => { const e = el(i); if (e.value === "" || e.value === au[i]) e.value = x; au[i] = x; },
+    draw = () => {
+      const s = v("os36"), m = v("om36"), f = el("of36").value, t = v("ot36"), d = v("oy36"), r = v("or36") || 0, b = el("ob36").value, per = s > 0 && m > 0 ? m / s : 0;
+      el("oc36").innerHTML = per && t > 0 ? `<div class="k">ครั้งละ<b>${+per.toFixed(2)} ${esc(f)}</b></div><div class="k">ขนาดต่อวัน<b>${+(m * t).toFixed(2)} mg</b></div><span class="w">ไม่มีเกณฑ์ขนาดยากินในระบบ ต้องตรวจสอบกับเอกสารอ้างอิง/Monograph ล่าสุด</span>` : "";
+      if (per && t > 0 && d > 0) fill("oq36", String(Math.ceil(per * t * d - 1e-9)));
+      if (okDay36(b) && d > 0 && d <= 365) fill("ox36", addD(b, d + r));
+      const x = el("ox36").value;
+      el("oi36").innerHTML = okDay36(x) ? `นัดรับยา <b>${fmtFull(x)}</b>${holTag(x)}${off36(x) ? ` <button type="button" class="b s" data-ow36="${work36(x, -1)}">ใช้วันทำการก่อนหน้า ${fmtBE(work36(x, -1))}</button>` : ""}` : "";
+      const R = r236(p, el("on36").value), N = R && R.naf;
+      el("rf36").hidden = !!N;
+      el("rb36").innerHTML = N ? `<p>จากใบที่แนบไว้: ${R.d ? "ประเมินหรือเริ่มยา " + fmtBE(R.d) : ""} ${r2c36(R)} <button type="button" class="b s" data-nfgo="${esc(p.hn)}">เปิดแบบฟอร์ม</button></p>` : "";
+      el("ow36").innerHTML = ""; el("oz36").textContent = "บันทึกการจ่ายยา"; delete el("oz36").dataset.ok;
+    };
+  $("#pw36").addEventListener("input", (e) => { if (!/^(tp36|oj36)$/.test(e.target.id)) { if (e.target.id === "od36" && el("ob36").value === au.sd) el("ob36").value = e.target.value; if (e.target.id === "od36") au.sd = e.target.value; draw(); } });
+  au.sd = el("od36").value;
+  $("#pw36").addEventListener("click", (e) => { const d = e.target.dataset.ow36; if (d) { el("ox36").value = d; el("ox36").dispatchEvent(new Event("input", { bubbles: true })); } });
+  el("tp36").onchange = async (e) => { try { await put36(p.hn, () => ({ tp: e.target.checked ? "po" : "" })); done26(VW26, /^#tp36$/); render(); } catch (x) { el("ow36").innerHTML = `<p class="e">${esc(x.message || x)}</p>`; } };
+  if (el("cp36")) el("cp36").onclick = () => { const x = po36(pt36(p.hn))[0]; Object.entries({ on36: x.n, of36: x.f, os36: x.s, om36: x.mg, ot36: x.t, oh36: x.h, oy36: x.dy, or36: x.rs }).forEach(([i, y]) => { el(i).value = y; el(i).dispatchEvent(new Event("input", { bubbles: true })); }); };
+  draw();
+  el("oz36").onclick = async () => {
+    const b = el("oz36"), cur = pt36(p.hn), { x, E, W } = read36(cur), sig = JSON.stringify([x, W]), why = el("oj36") ? el("oj36").value.trim() : "";
+    if (E.length) { el("ow36").innerHTML = `<div class="bx36 e"><b>ยังไม่ได้บันทึก</b><br>${E.map(esc).join("<br>")}</div>`; return; }
+    if (W.length && (b.dataset.ok !== sig || !why)) {
+      if (b.dataset.ok === sig) { el("oj36").focus(); return; }
+      b.dataset.ok = sig; b.textContent = "ยืนยันและบันทึก";
+      el("ow36").innerHTML = `<div class="bx36 w"><b>ตรวจก่อนบันทึก</b><br>${W.map(esc).join("<br>")}<label for="oj36">เหตุผลที่ยืนยัน</label><input id="oj36" maxlength="200" placeholder="เช่น แพทย์สั่งลดขนาด"></div>`;
+      el("oj36").focus();
+      return;
+    }
+    if (b.disabled) return;
+    b.disabled = true;
+    try {
+      const now = Date.now(), iv = S.vis.some((y) => y.hn === p.hn && y.st !== VOID20 && given(y) && (y.orders || []).some((o) => o.dose || o.txt));
+      await put36(p.hn, (c) => ({ ...(c.tp == null && !iv ? { tp: "po" } : {}), po: [...(c.po || []), { id: "o" + now.toString(36) + Math.random().toString(36).slice(2, 6), ...x, ...(W.length ? { ok: { why, list: W } } : {}), at: now, by: who36() }] }));
+      done26(VW26); render(); toast17("บันทึกการจ่ายยาแล้ว");
+    } catch (e) { b.disabled = false; el("ow36").innerHTML = `<p class="e">บันทึกไม่สำเร็จ: ${esc(e.message || e)}</p>`; }
+  };
+}
+function void36(hn, id) {
+  const x = ((pt36(hn) || {}).po || []).find((y) => y.id === id);
+  if (!x || x.void) return;
+  open36(`<h2>ยกเลิกการจ่ายยา ${fmtBE(x.d)}</h2><p>${esc(nm36(x))} ครั้งละ ${x.mg} mg วันละ ${x.t} ครั้ง ${x.tb} ${esc(x.f)}</p><p class="m">รายการยังอยู่ในประวัติ แต่ไม่ใช้เทียบขนาดยาและไม่ขึ้นในรายการนัด</p><label for="vr36">เหตุผล</label><input id="vr36" maxlength="200" placeholder="เช่น บันทึกผิดคน"><div id="ve36" role="alert"></div><div class="r"><button class="b" type="button" id="vg36" style="background:var(--bad)">ยกเลิกรายการนี้</button><button class="b s" type="button" data-x36="1">ปิด</button></div>`);
+  $("#vr36").focus();
+  $("#vg36").onclick = async () => {
+    const why = $("#vr36").value.trim(), b = $("#vg36");
+    if (!why) return ($("#ve36").innerHTML = '<p class="e">ใส่เหตุผล</p>');
+    if (b.disabled) return;
+    b.disabled = true;
+    try { await put36(hn, (c) => ({ po: c.po.map((y) => (y.id === id ? { ...y, void: { why, by: who36(), at: Date.now() } } : y)) })); close36(); render(); toast17("ยกเลิกรายการแล้ว"); } catch (e) { b.disabled = false; $("#ve36").innerHTML = `<p class="e">${esc(e.message || e)}</p>`; }
+  };
+}
+function goPo36(hn) { S.hn = hn; S.tab = "ora"; render(); scrollTo(0, 0); }
+
+/* ---------- ภาพรวม: จำนวนผู้ป่วยแยกชนิดยาและสถานะ ---------- */
+function sum36() {
+  const IV = ivs36(), P = S.pts, iv = P.filter((p) => IV.has(p.hn)).length, po = P.filter((p) => !IV.has(p.hn) && (p.tp === "po" || po36(p).length)).length,
+    R = ptp36().filter((p) => !st36(p) && poL36(p).some((x) => { const r = r236(p, x.n); return r && r.due && dDiff(r.due, todayIso()) <= NF_LEAD; })).length,
+    C = (k) => P.filter((p) => (st36(p) || "cu") === k).length, B = (t, n, a) => `<button type="button" class="u36" ${a}><b>${n}</b><span>${t}</span></button>`;
+  return P.length ? `<div class="card" id="d36"><div class="t17"><h2>ผู้ป่วยในทะเบียน ${P.length} ราย</h2><button class="b s" type="button" data-po36="">เปิดหน้ายากิน</button></div><div class="g36">${B("ได้ยาฉีด", iv, 'data-fl36=""')}${B("ยากินอย่างเดียว", po, 'data-po36=""')}${B("ยังไม่มีประวัติได้ยา", P.length - iv - po, 'data-po36=""')}</div><div class="g36 s">${Object.keys(ST36).map((k) => B(ST36[k].t, C(k), `data-fl36="${k}"`)).join("")}</div>${R ? `<p class="w" style="margin:8px 0 0">ผู้ป่วยยากินที่ต้องประเมินตามแบบฟอร์ม R2 ภายใน ${NF_LEAD} วันหรือเลยกำหนด ${R} ราย</p>` : ""}</div>` : "";
+}
+{
+  const _d = bDash;
+  bDash = function () { _d.apply(this, arguments); const g = $("#app .bn17"), h = g && sum36(); if (h) g.insertAdjacentHTML("afterend", h); };
+  const _i = init;
+  init = async function () {
+    try { setHol36(JSON.parse(localStorage.getItem("arh_holth") || "null")); } catch (e) {}
+    const r = await _i.apply(this, arguments);
+    getHol36(); setInterval(getHol36, 12 * 3600e3);
+    return r;
+  };
+}
+TABS.ora = "ยากิน";
+NM18.ora = "ยากิน";
+NAV18.find((g) => g[0] === "pt")[3].splice(1, 0, "ora");
+/* ปุ่มในแถวที่กดได้ทั้งแถว: ทำงานก่อนและไม่เปิดหน้าของแถว */
+document.addEventListener("click", (e) => {
+  const t = e.target.closest && e.target.closest("[data-st36],[data-ap36],[data-po36],[data-bk36],[data-pv36],[data-n36],[data-fl36],[data-x36],[data-ho36]");
+  if (!t) return;
+  const d = t.dataset;
+  e.stopPropagation();
+  if (d.x36) close36();
+  else if (d.st36 != null) sta36(d.st36);
+  else if (d.ap36 != null) appt36([{ hn: d.ap36, po: !!d.o36 || oral36(pt36(d.ap36)) }]);
+  else if (d.bk36) appt36(dueList().filter((a) => a.due === d.bk36).map((a) => ({ hn: a.p.hn, po: !!a.po })));
+  else if (d.pv36) void36(S.hn, d.pv36);
+  else if (d.n36) { $("#nd36").value = d.n36; ap(); }
+  else if (d.fl36 != null) { S.f36 = d.fl36; S.tab = "pt"; render(); scrollTo(0, 0); }
+  else if (d.ho36) { S.hol = { ...S.hol, [d.ho36]: "" }; v13Set("holidays", "arh_hol", { h: S.hol }).then(render); }
+  else goPo36(d.po36 || (S.tab === "ora" ? S.hn : ""));
+}, true);
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && $("#vsModal").classList.contains("open") && $(".m36")) close36();
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches('.ar[data-po36]')) e.preventDefault(), goPo36(e.target.dataset.po36);
+});
+{
+  const e = document.createElement("style");
+  e.textContent = `.c36{display:inline-block;border-radius:99px;padding:2px 11px;font-size:14px;font-weight:700;white-space:nowrap;border:1.5px solid currentColor;background:var(--card)}.c36.cu{color:var(--ok)}.c36.done{color:#1d5fa8}.c36.off{color:#a34700}.c36.tr{color:#7e22ce}.c36.dead{color:#fff;background:#4b5060;border-color:#4b5060}.c36.po{color:#0b6b7a}
+:root[data-theme="dark"] .c36.done{color:#8ec2ff}:root[data-theme="dark"] .c36.off{color:#ffb27a}:root[data-theme="dark"] .c36.tr{color:#d3b0ff}:root[data-theme="dark"] .c36.po{color:#7fdbe8}@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .c36.done{color:#8ec2ff}:root:not([data-theme="light"]) .c36.off{color:#ffb27a}:root:not([data-theme="light"]) .c36.tr{color:#d3b0ff}:root:not([data-theme="light"]) .c36.po{color:#7fdbe8}}
+#vsModal:has(.m36) .mc{border-color:var(--bd);max-width:560px;max-height:calc(100dvh - 32px);overflow:auto}.m36{font-size:16px}.m36 h2{font-size:20px;margin:0 0 6px}.m36 p{margin:0 0 10px}.m36 label{display:block;margin-top:10px}.m36 details{margin-top:12px;font-size:15px}.m36 .cg{gap:4px;margin:8px 0}.m36 .cd{font:inherit;color:inherit;background:none;min-height:44px;width:100%}.m36 .cd.sl{box-shadow:0 0 0 2px var(--card),0 0 0 5px var(--pr2)}.m36 .cd.sl.hl{background:#c62828}.m36>.r{position:sticky;bottom:-18px;background:var(--card);padding:10px 0;margin:8px 0 0;z-index:2}.m36 .cd:disabled{opacity:.35;cursor:default}
+.o36,.q36{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.o36 button{font:inherit;font-weight:700;padding:9px 16px;min-height:44px;cursor:pointer;opacity:.7}.o36 button.on{opacity:1;box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--pr2)}.q36 .b{padding:8px 14px}
+#pt36{margin-top:10px;padding:8px 12px;border:1px solid var(--bd);border-radius:14px;display:grid;gap:6px;font-size:15px}#pt36[hidden]{display:none}#pt36.x{border:2px solid var(--wn)}.l36{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.l36 .b{padding:6px 13px}
+.n36{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:12px;font-size:15px}.n36 input{width:auto}.n36 .b{padding:6px 13px}
+#f36{width:auto;margin-bottom:8px}#pl .b{padding:6px 12px}.ar .b{margin-left:auto;padding:6px 13px}
+.cd.hl{background:#c62828}.cd.hl>span{color:#fff}.cd.hl i,.cd.hl i u,.cd.hl em{color:#fff}.cd.hc36{background:#b45309}.cg{grid-template-columns:repeat(7,minmax(0,1fr))}.cd.gv:not(.hl):not(.uh):not(.sl),.x.gv{background:color-mix(in srgb,var(--ok) 24%,var(--card))}.cd.gv:not(.hl):not(.sl)>span{color:var(--tx)}.cd.we:not(.hl):not(.uh):not(.sl):not(.gv){background:var(--dim)}.cd.uh.hl{border-color:#ffb020;background:#c62828}.cd.uh.hl.hc36{background:#b45309}.cd.hl.sl{background:var(--pr2)}.cd.sl i u,.cd.sl em{color:#fff!important}.m36 .cd.sl:not(.hl) i u{color:#fff!important}.cd em{display:block;font-style:normal;font-size:11px;line-height:1.5;padding:0 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cd .ob36{color:#1d5fa8}.x.hl{background:#c62828}.x.hc36{background:#b45309}.x.we36{background:var(--dim)}.hd{color:var(--bad);font-size:15px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:3px 0}.hd .b{padding:4px 11px;font-size:13px}
+:root[data-theme="dark"] .cd.hl,:root:not([data-theme="light"]) .cd.hl,:root:not([data-theme="light"]) .x.hl{background:#c62828}:root:not([data-theme="light"]) .cd.hl>span{color:#fff}:root:not([data-theme="light"]) .cd.hl.hc36,:root:not([data-theme="light"]) .x.hc36{background:#b45309}:root[data-theme="dark"] .cd .ob36{color:#8ec2ff}@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .cd .ob36{color:#8ec2ff}}
+@media(max-width:699px){.cal .cd em{display:none}}
+#pw36 h3{font-size:16px;margin:18px 0 6px}#pw36 .g{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}#oc36{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}#oi36{margin-top:8px}#rf36[hidden]{display:none}.k36{display:flex;align-items:center;gap:8px;margin:4px 0 8px;font-size:16px}.k36 input{width:20px;height:20px}.on36{background:var(--pl)}.bx36{border:2px solid currentColor;border-radius:14px;padding:10px 14px;margin-top:12px}.bx36 label{display:block;margin-top:8px;color:var(--tx)}
+.g36{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.g36.s{grid-template-columns:repeat(5,minmax(0,1fr));margin-top:10px}.u36{font:inherit;color:inherit;text-align:left;border:0;border-radius:16px;background:var(--pl);padding:10px 14px;cursor:pointer}.u36 b{display:block;font-size:28px;line-height:1.2;font-variant-numeric:tabular-nums}.u36 span{font-size:15px;color:var(--mu)}.g36.s b{font-size:22px}@media(max-width:699px){.g36.s{grid-template-columns:repeat(2,minmax(0,1fr))}.g36{gap:8px}.u36{padding:9px 11px}}
+@media print{#pt36,.n36{display:none}}`;
   document.head.appendChild(e);
 }
 
