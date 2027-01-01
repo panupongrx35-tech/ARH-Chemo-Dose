@@ -3272,6 +3272,9 @@ function clApi() {
     synced: (c, cb) => db.collection(c).onSnapshot({ includeMetadataChanges: true }, (s) => cb(!s.metadata.fromCache), () => cb(false)),
     listenDoc: (p, cb, er) => ref(p).onSnapshot((s) => cb(s.exists ? s.data() : null), er),
     flushed: () => db.waitForPendingWrites(),
+    now: () => firebase.firestore.FieldValue.serverTimestamp(),
+    /* ลบข้อมูลที่เก็บไว้ใช้ออฟไลน์ในเครื่องนี้ (ทำได้เมื่อไม่มีแท็บอื่นเปิดอยู่) */
+    wipe: () => db.terminate().then(() => db.clearPersistence()),
   };
 }
 
@@ -3361,13 +3364,14 @@ function clGate() {
     });
     const go = async (uid) => {
       if (await clProceed(uid)) {
+        end37();
         clUnscreen();
         done();
       }
     };
     if (u) {
       if (clUnlocked(u.uid)) return go(u.uid);
-      return clUnlockForm(u, clMsg(), () => go(u.uid));
+      return pub37((m) => clUnlockForm(u, m, () => go(u.uid)), clMsg(), true);
     }
     let own;
     try {
@@ -3376,7 +3380,7 @@ function clGate() {
       own = { err: e };
     }
     if (own === null) clSetupForm(go);
-    else clLoginForm(go, clMsg() || (own.err ? clErr(own.err) : ""));
+    else pub37((m) => clLoginForm(go, m), clMsg() || (own.err ? clErr(own.err) : ""));
   });
 }
 function clLoginForm(go, msg) {
@@ -5660,6 +5664,7 @@ function warn17(){const w=$("#wr");if(!w)return;const L=[...w.querySelectorAll("
 
 let last17=null;
 {const _r=render;render=function(){const p=last17;_r.apply(this,arguments);last17=S.tab;nav17(p);if(p!==S.tab)enter17(p)}}
+window.X17={an17,mo17,ic17,NI17,SC17,nz,see17};
 }
 
 /* ===== v23 (2026-12-23): อ่านใบสั่งยาที่แนบแล้วเสนอค่าให้เติม · แนบหลายไฟล์ = หลาย visit =====
@@ -6912,6 +6917,305 @@ document.addEventListener("keydown", (e) => {
 #pw36 h3{font-size:16px;margin:18px 0 6px}#pw36 .g{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}#oc36{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}#oi36{margin-top:8px}#rf36[hidden]{display:none}.k36{display:flex;align-items:center;gap:8px;margin:4px 0 8px;font-size:16px}.k36 input{width:20px;height:20px}.on36{background:var(--pl)}.bx36{border:2px solid currentColor;border-radius:14px;padding:10px 14px;margin-top:12px}.bx36 label{display:block;margin-top:8px;color:var(--tx)}
 .g36{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.g36.s{grid-template-columns:repeat(5,minmax(0,1fr));margin-top:10px}.u36{font:inherit;color:inherit;text-align:left;border:0;border-radius:16px;background:var(--pl);padding:10px 14px;cursor:pointer}.u36 b{display:block;font-size:28px;line-height:1.2;font-variant-numeric:tabular-nums}.u36 span{font-size:15px;color:var(--mu)}.g36.s b{font-size:22px}@media(max-width:699px){.g36.s{grid-template-columns:repeat(2,minmax(0,1fr))}.g36{gap:8px}.u36{padding:9px 11px}}
 @media print{#pt36,.n36{display:none}}`;
+  document.head.appendChild(e);
+}
+
+/* ===== v37 (2027-01-01): ไม่เข้าสู่ระบบเห็นเฉพาะภาพรวม · ตัวอักษรใหญ่ขึ้น · ภาพเคลื่อนไหว =====
+   pub/summary บนคลาวด์เป็นเอกสารเดียวที่เปิดดูได้โดยไม่เข้าสู่ระบบ มีเฉพาะวันที่กับจำนวนนับ (firestore.rules ไม่รับข้อความหรือเลขยาวเท่า HN)
+   ข้อมูลผู้ป่วยยังอ่านได้เฉพาะบัญชีที่ผู้ดูแลออกให้ หน้านี้ไม่ได้โหลดมาแล้วซ่อนไว้
+   เครื่องที่เข้าสู่ระบบและซิงก์ครบแล้วเป็นผู้ส่งยอด ส่งเฉพาะเมื่อยอดต่างจากที่อยู่บนคลาวด์ */
+const { an17, mo17, ic17, NI17, SC17, nz, see17 } = window.X17; /* ตัวช่วยภาพเคลื่อนไหวและไอคอนจาก v17 */
+const PUB37 = "pub/summary",
+  PB37 = { k: "", st: "", at: 0, bad: 0, busy: false },
+  P37 = { open: null, tab: "", tm: 0, from: null };
+function sum37() {
+  const t = todayIso(),
+    M = Array.from({ length: 12 }, (_, i) => new Date(Date.UTC(+t.slice(0, 4), +t.slice(5, 7) - 12 + i, 1)).toISOString().slice(0, 7)),
+    G = S.vis.filter((v) => given(v) && v.date && v.date <= t),
+    mo = G.filter((v) => v.date.slice(0, 7) === M[11]),
+    ty = (v) => v.ty || (PROT[v.pc] || {}).g || "",
+    done = new Set(G.filter((v) => v.date === t).map((v) => v.hn)),
+    DL = dueList(),
+    m = sum34().m,
+    c = (x) => Math.max(0, Math.min(99999, Math.round(+x || 0)));
+  return {
+    v: 1, day: t, dn: c(done.size),
+    dl: c(DL.filter((a) => !a.po && a.dd === 0 && !done.has(a.p.hn)).length),
+    pt: c(new Set(mo.map((v) => v.hn)).size),
+    op: c(mo.filter((v) => ty(v) === "OPD").length),
+    ip: c(mo.filter((v) => ty(v) === "IPD").length),
+    nu: c(DL.filter((a) => a.dd >= 0 && a.dd <= 14).length),
+    mi: c((m[M[11]] || {}).miss),
+    w: Array.from({ length: 7 }, (_, i) => c(G.filter((v) => v.date === addD(t, i - 6)).length)),
+    mv: M.map((k) => c((m[k] || {}).visit)),
+    mb: M.map((k) => c((m[k] || {}).vial)),
+  };
+}
+/* อ่านค่าที่ดึงมา: รูปแบบไม่ตรง = ไม่แสดง */
+function ok37(d) {
+  const n = (x) => Number.isInteger(x) && x >= 0 && x < 100000,
+    L = (a, k) => Array.isArray(a) && a.length === k && a.every(n);
+  return d && d.v === 1 && /^20\d\d-[01]\d-[0-3]\d$/.test(d.day || "") && ["dn", "dl", "pt", "op", "ip", "nu", "mi"].every((k) => n(d[k])) && L(d.w, 7) && L(d.mv, 12) && L(d.mb, 12) ? d : null;
+}
+const KEY37 = ["v", "day", "dn", "dl", "pt", "op", "ip", "nu", "mi", "w", "mv", "mb"],
+  sig37 = (d) => (d ? JSON.stringify(KEY37.map((k) => d[k])) : "");
+async function put37() {
+  if (!CL.on || !CL.ready || V.dead || PB37.busy || !SY34.pt || !SY34.kv || navigator.onLine === false || Date.now() - PB37.bad < 6e5) return;
+  const o = sum37(), k = sig37(o);
+  if (k === PB37.k) return;
+  PB37.busy = true;
+  try {
+    const c = await CL.api.get(PUB37);
+    clQ("r", 1);
+    if (sig37(ok37(c)) !== k) {
+      await CL.api.set(PUB37, { ...o, at: CL.api.now() });
+      clQ("w", 1);
+      PB37.at = Date.now();
+    } else PB37.at = ms37(c.at);
+    PB37.k = k;
+    PB37.st = "ok";
+  } catch (e) {
+    PB37.bad = Date.now();
+    PB37.st = e && e.code === "permission-denied" ? "rules" : "net";
+  }
+  PB37.busy = false;
+  const b = $("#ps37");
+  if (b) b.innerHTML = st37();
+}
+const ms37 = (t) => (t && t.toMillis ? t.toMillis() : +t || 0);
+/* รอให้นิ่งก่อน และสุ่มเวลาเล็กน้อย เครื่องอื่นที่เปิดอยู่จะเห็นว่ายอดตรงแล้วและไม่ส่งซ้ำ */
+function later37() {
+  clearTimeout(PB37.t);
+  PB37.t = setTimeout(put37, 4000 + Math.random() * 6000);
+}
+{
+  const _q = q34;
+  q34 = function () { _q.apply(this, arguments); later37(); };
+  setInterval(() => CL.on && later37(), 30 * 6e4);
+}
+const tm37 = (ms) => (ms ? `${fmtBE(iso26(ms))} ${new Date(ms).toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", hour12: false })} น.` : "");
+
+/* ---------- หน้าภาพรวมก่อนเข้าสู่ระบบ ---------- */
+const bar37 = (L, cls = "") => {
+  const mx = Math.max(1, ...L.map((x) => x.n));
+  return `<div class="wk17 ${cls}">${L.map((x) => `<div class="${x.on ? "td" : ""}" data-tip="${esc(x.t)}|${x.n.toLocaleString("en-US")} ครั้ง"><b>${x.n}</b><i class="${x.on ? "st17" : ""}" style="height:${(x.n / mx) * 74}%"></i>${esc(x.l)}</div>`).join("")}</div>`;
+};
+function vPub37(d, note) {
+  const t = todayIso(), now = d && d.day === t, D = d ? d.day : t, y = +D.slice(0, 4), m = +D.slice(5, 7), mn = `${MTHF[m - 1]} ${y + 543}`,
+    dt = (iso) => fmtBE(iso),
+    kp = (ic, id, v, s) => `<div class="card kp17 s3 lift">${ic17(ic)}<div>${nz("p" + id, v)}<span class="m">${s}</span></div></div>`;
+  const hero = `<div class="he17"><div class="sw17"></div><div><h2>ภาพรวมงานเคมีบำบัด</h2><span>${fmtFull(t)}</span>${d ? `${nz("pgv", d.mv[11])}<span>ครั้งที่เตรียมยา · เดือน${mn}</span>` : note ? "" : '<span class="sk37"></span><span>กำลังโหลดยอดรวม…</span>'}<div class="r"><button type="button" class="b" data-li37="">เข้าสู่ระบบ</button></div></div>${SC17}</div>`;
+  const body = !d ? "" : `<div class="bn17">${kp("pt", "pt", d.pt, `ผู้ป่วยที่ได้ยา · ${MTHF[m - 1]}`)}${kp("vshare", "nv", d.mb[11], `vial ที่ใช้ (โดยประมาณ)${d.mi ? ` · คิดไม่ได้ ${d.mi} ครั้ง` : ""}`)}${kp("cal", "nu", d.nu, `นัดใน 14 วัน${now ? "" : ` นับจาก ${dt(D)}`}`)}${kp("calc", "dn", d.dn, `รายที่เตรียมแล้ว${now ? "วันนี้" : ` ${dt(D)}`}${d.dl ? ` · เหลืออีก ${d.dl} ราย` : ""}`)}
+<div class="card s7"><div class="t17"><h2>7 วันล่าสุด</h2><span class="m">ครั้งที่เตรียมยา${now ? "" : ` · ถึง ${dt(D)}`}</span></div>${bar37(d.w.map((n, i) => { const x = addD(D, i - 6); return { n, t: fmtFull(x), l: now && i === 6 ? "วันนี้" : WDT[wdOf(x)], on: i === 6 }; }))}</div>
+<div class="card s5"><div class="t17"><h2>OPD / IPD</h2><span class="m">${mn}</span></div><div class="oi37">${[["OPD", d.op, 1], ["IPD", d.ip, 2]].map(([k, n, c]) => `<div><b>${n}</b><i class="x" style="background:var(--c${c});vertical-align:-2px"></i> ${k} (ครั้ง)</div>`).join("")}</div><div class="sp17" data-tip="OPD ${d.op} ครั้ง|IPD ${d.ip} ครั้ง">${d.op + d.ip ? [[d.op, 1], [d.ip, 2]].map(([n, c]) => `<i class="st17" style="width:${(n / (d.op + d.ip)) * 100}%;background-color:var(--c${c})"></i>`).join("") : ""}</div></div>
+<div class="card s12"><div class="t17"><h2>เตรียมยารายเดือน</h2><span class="m">ครั้ง · 12 เดือนล่าสุด</span></div>${bar37(d.mv.map((n, i) => { const x = new Date(Date.UTC(y, m - 12 + i, 1)); return { n, t: `${MTHF[x.getUTCMonth()]} ${x.getUTCFullYear() + 543}`, l: MTH[x.getUTCMonth()], on: i === 11 }; }), "mo37")}</div></div>
+<p class="m" style="margin:0 4px 16px">ข้อมูลเมื่อ ${esc(tm37(ms37(d.at)) || dt(D))} · แสดงเฉพาะยอดรวม ไม่มีชื่อ HN หรือข้อมูลรายคน</p>`;
+  const L = { pt: "ทะเบียน นัด ยากิน", calc: "คำนวณและตรวจขนาดยา", drugs: "บัญชียา คลัง Vial Sharing", care: "บริบาลและรายงาน", set: "บัญชีผู้ใช้และข้อมูล" };
+  return `${hero}${note ? `<p class="nt37" role="status">${esc(note)}</p>` : ""}${body}<div class="card"><div class="t17"><h2>เมนูสำหรับผู้มีบัญชี</h2><span class="m">เข้าสู่ระบบก่อนเปิด</span></div><div class="lk37">${NAV18.filter((g) => g[0] !== "home").map((g) => `<button type="button" data-li37="${g[2]}">${ic17(NI17[g[0]])}<span><b>${g[1]}</b><small>${L[g[0]] || ""}</small></span></button>`).join("")}</div></div>`;
+}
+function paint37(d, note) {
+  const s = $("#pub37");
+  if (!s) return;
+  s.innerHTML = vPub37(d, note);
+  float37(s);
+  if (!d) return;
+  s.querySelectorAll(".n17").forEach((b) => count37(b));
+  s.querySelectorAll(".wk17").forEach((w) => see17(w, () => w.querySelectorAll("i").forEach((b, i) => an17(b, [{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }], { duration: 620, delay: i * 45 }))));
+  s.querySelectorAll(".sp17 i").forEach((b, i) => an17(b, [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: 760, delay: i * 120 }));
+  s.querySelectorAll(".bn17>*").forEach((c, i) => an17(c, [{ opacity: 0, transform: "translateY(20px)" }, { opacity: 1, transform: "none" }], { duration: 460, delay: Math.min(i * 50, 320) }));
+}
+function count37(b) {
+  const to = +b.dataset.v;
+  if (!mo17() || !to) return;
+  const T0 = performance.now();
+  b.setAttribute("aria-label", to);
+  const f = (n) => { const k = Math.min(1, Math.max(0, (n - T0) / 800)); b.textContent = Math.round(to * (1 - Math.pow(1 - k, 4))).toLocaleString("en-US"); if (k < 1 && b.isConnected) requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+}
+async function load37(msg) {
+  try {
+    const r = await CL.api.get(PUB37), d = ok37(r);
+    paint37(d, msg || (d ? "" : "ยังไม่มียอดรวมให้แสดง ยอดจะขึ้นเองหลังมีผู้เข้าสู่ระบบและข้อมูลซิงก์ครบ"));
+  } catch (e) {
+    paint37(null, msg || (e && e.code === "permission-denied" ? "ยังไม่เปิดให้ดูภาพรวมก่อนเข้าสู่ระบบ ผู้ดูแลระบบต้องวางกฎชุดใหม่ใน Firebase ก่อน (README หัวข้อ J)" : "โหลดยอดรวมไม่ได้ ตรวจอินเทอร์เน็ตแล้วเปิดหน้าใหม่"));
+  }
+}
+/* form = เปิดแบบฟอร์มเข้าสู่ระบบ · auto = เครื่องนี้จำบัญชีไว้ เปิดแบบฟอร์มให้เลย */
+function pub37(form, msg, auto) {
+  clUnscreen();
+  document.body.classList.add("pub37");
+  P37.open = form;
+  if (!$("#li37")) { const b = document.createElement("button"); b.id = "li37"; b.type = "button"; b.dataset.li37 = ""; b.textContent = "เข้าสู่ระบบ"; $("#th14").before(b); }
+  const s = document.createElement("section");
+  s.id = "pub37";
+  s.className = "noprint";
+  $("#app").before(s);
+  paint37(null, "");
+  load37(auto ? "" : msg);
+  P37.tm = setInterval(() => { if (!document.hidden && !$("#lg")) load37(""); }, 15 * 6e4);
+  if (auto) open37("", msg);
+}
+const on37 = () => document.body.classList.contains("pub37");
+function open37(tab, msg) {
+  if (!P37.open) return;
+  P37.tab = tab;
+  P37.from = document.activeElement;
+  P37.open(msg || "");
+}
+function shut37() {
+  clUnscreen();
+  P37.tab = "";
+  if (P37.from && P37.from.isConnected) P37.from.focus();
+}
+function end37() {
+  clearInterval(P37.tm);
+  P37.open = null;
+  document.body.classList.remove("pub37");
+  ["#pub37", "#li37"].forEach((x) => { const e = $(x); if (e) e.remove(); });
+}
+{
+  const _s = clScreen, _u = clUnscreen;
+  clScreen = function (inner) {
+    const lg = _s.apply(this, arguments), p = $("#lgp"), f = lg.querySelector("form");
+    lg.setAttribute("role", "dialog");
+    lg.setAttribute("aria-modal", "true");
+    lg.setAttribute("aria-label", "เข้าสู่ระบบ");
+    lg.classList.toggle("dlg37", on37());
+    if (on37()) document.querySelectorAll("body>header,#pub37,#ft14").forEach((e) => { e.style.visibility = ""; e.inert = true; });
+    if (p && f) {
+      const l = document.createElement("label");
+      l.className = "sh37";
+      l.innerHTML = '<input type="checkbox"> แสดงรหัสผ่าน';
+      l.firstChild.onchange = (e) => f.querySelectorAll("#lgp,#lgp2").forEach((i) => (i.type = e.target.checked ? "text" : "password"));
+      ($("#lgp2") || p).after(l);
+      if (on37()) { const x = document.createElement("button"); x.type = "button"; x.className = "cl37"; x.setAttribute("aria-label", "ปิด กลับไปหน้าภาพรวม"); x.textContent = "×"; x.onclick = shut37; f.append(x); }
+      const a = f.querySelector("[autofocus]");
+      if (a) a.focus({ preventScroll: true });
+    }
+    return lg;
+  };
+  clUnscreen = function () {
+    _u.apply(this, arguments);
+    document.querySelectorAll("body>header,#pub37,#ft14").forEach((e) => (e.inert = false));
+  };
+  const _i = init;
+  init = async function () {
+    const r = await _i.apply(this, arguments);
+    if (P37.tab && TABS[P37.tab]) { S.tab = P37.tab; render(); }
+    P37.tab = "";
+    return r;
+  };
+}
+document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-li37]"); if (b) open37(b.dataset.li37); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && on37() && $("#lg .cl37")) shut37(); });
+
+/* ออกจากระบบ: ลบสำเนาข้อมูลผู้ป่วยที่ Firebase เก็บไว้ในเครื่องนี้ (ถ้ายังมีรายการค้างส่ง เก็บไว้ก่อน) */
+async function wipe37() {
+  if (CL.pend) return;
+  try { await Promise.race([CL.api.wipe(), sleep(3000)]); } catch (e) {}
+}
+{
+  const _e = clLoginErr;
+  clLoginErr = async function () {
+    if (CL.on) await wipe37();
+    return _e.apply(this, arguments);
+  };
+}
+
+/* ---------- ตั้งค่า: สถานะการส่งยอดรวม ---------- */
+function st37() {
+  return PB37.st === "ok" ? `<span class="o">✓ เปิดใช้แล้ว</span> ยอดล่าสุด ${esc(tm37(PB37.at))}`
+    : PB37.st === "rules" ? '<span class="w">⚠ ยังไม่เปิด</span> ผู้ดูแลระบบต้องคัดลอกไฟล์ firestore.rules ชุดใหม่ไปวางใน Firebase แล้วกด Publish (README หัวข้อ J) ส่วนอื่นของแอปใช้ได้ตามปกติ'
+    : PB37.st === "net" ? '<span class="w">⚠ ส่งยอดไม่สำเร็จ</span> จะลองใหม่เอง' : "กำลังตรวจสอบ…";
+}
+{
+  const _v = vConn;
+  vConn = function () {
+    return _v.apply(this, arguments) + (CL.on ? `<div class="card"><h2>หน้าภาพรวมก่อนเข้าสู่ระบบ</h2><p style="margin:0 0 6px" id="ps37">${st37()}</p><p class="m" style="margin:0">ผู้ที่เปิดลิงก์แอปเห็นเฉพาะจำนวนครั้ง ผู้ป่วย vial นัด และ OPD/IPD แบบยอดรวม ไม่มีชื่อ HN หรือชื่อยา</p></div>` : "");
+  };
+}
+
+/* ---------- ภาพเคลื่อนไหว (ปิดได้ที่ ตั้งค่า > ภาพเคลื่อนไหว) · ขนาดยาและคำเตือนแสดงทันทีเหมือนเดิม ---------- */
+function float37(root) {
+  const h = root.querySelector(".he17");
+  if (!h || h.querySelector(".fl37")) return;
+  const f = document.createElement("div");
+  f.className = "fl37";
+  f.innerHTML = [[6, 34, 0], [22, 62, 5], [38, 22, 9], [52, 46, 2], [67, 28, 12], [81, 70, 7], [93, 36, 14]].map(([l, s, d]) => `<i style="left:${l}%;width:${s}px;height:${s}px;animation-delay:-${d}s"></i>`).join("");
+  h.prepend(f);
+}
+{
+  const _b = bDash;
+  bDash = function () { _b.apply(this, arguments); float37($("#app")); };
+  let was = null;
+  const _r = render;
+  render = function () {
+    _r.apply(this, arguments);
+    if (was !== S.tab) an17($("#nav button.on svg"), [{ transform: "scale(.6) rotate(-12deg)" }, { transform: "scale(1.2) rotate(6deg)" }, { transform: "none" }], { duration: 460 });
+    was = S.tab;
+  };
+}
+{
+  const e = document.createElement("style");
+  e.id = "css37";
+  e.textContent = `@media screen{
+/* ตัวอักษร: เนื้อหา 18 · ป้ายและคำอธิบาย 16 · หัวการ์ด 22 · ขนาดยา 26 (ชุดเดียวกับ ARH Pharmacy Dashboard) เอกสารพิมพ์ .pg และฉลาก .lbl ไม่เปลี่ยน */
+:root{--k1:#7e22ce;--k2:#c0267e;--k3:#0f766e;--k4:#9a5b00}
+:root[data-theme="dark"]{--k1:#c49bf0;--k2:#f59ac8;--k3:#5eead4;--k4:#f0b45a}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--k1:#c49bf0;--k2:#f59ac8;--k3:#5eead4;--k4:#f0b45a}}
+body{font-size:18px}
+.m:where(:not(.pg *,.lbl *)),label:where(:not(.pg *,.lbl *)),small:where(:not(.pg *,.lbl *)),.dr17 td::before,header+.noprint{font-size:16px!important}
+label.b{font-size:17px!important}.b{font-size:17px;min-height:44px}.b.s{font-size:16px;min-height:40px}input,select,textarea{font-size:18px;min-height:46px}input[type=checkbox],input[type=radio]{min-height:0}input[type=checkbox]{width:22px;height:22px;accent-color:var(--pr2)}
+h2{font-size:22px;line-height:1.3}h3{font-size:19px}td:where(:not(.pg *)){font-size:17px}th:where(:not(.pg *)){font-size:16px}
+.card,.kt{padding:22px}.tg,.vs-badge,.c36{font-size:15px}.pc{font-size:16px}
+header h1{font-size:22px}header small{font-size:16px!important}.st{font-size:15px}body #uchip{font-size:15px;padding:5px 6px 5px 14px}body #uchip button{font:inherit;font-weight:700;min-height:34px;padding:4px 14px;color:#633974}#ck17{font-size:18px}
+#nav button{font-size:18px;min-height:50px}#nav svg{width:23px;height:23px}.sg17 button,.sg17 .b.s,#sub18 button{font-size:17px;min-height:42px;padding:8px 17px}
+@media(min-width:1300px) and (max-width:1499px){header{gap:10px}header h1{font-size:20px}#th14 button{padding-inline:10px}}
+@media(min-width:700px) and (max-width:1239px){#nav button{font-size:17px;min-height:64px}#nav svg{width:25px;height:25px}}
+#wr{font-size:18px;line-height:1.6}.k{padding:10px 16px;font-size:17px}.k b{font-size:26px;white-space:nowrap}
+#dr td[data-k="mg"] b{font-size:26px;color:var(--pr);white-space:nowrap}#dr td.vsf,.ct18,.lt24,.sr18,.iv19,.n36,#pt36,.hd{font-size:16px}#dr td[data-k="ml"],#dr td[data-k="vl"]{font-size:19px;font-weight:600}
+.rxdz,.rxi{font-size:16px}.v14,.lg,.cd i{font-size:15px}.cd em{font-size:14px}#kp .k span,#pinfo,#pinfo :where(b,span,li,div){font-size:16px!important;line-height:1.5}.c14t td,.c14t th,body .lgo span{font-size:16px!important}.cw{font-size:16px}.cd{min-height:54px;font-size:18px}.br{font-size:16px}#ft14{font-size:15px}.pd18 input{min-height:42px}.ar{font-size:17px;padding-block:9px}
+.he17 h2{font-size:clamp(28px,3.3vw,44px)}.he17 span,.he17 small{font-size:18px!important}.he17 .n17{font-size:clamp(60px,7vw,92px);line-height:1.05}.he17 .b{font-size:18px;min-height:50px;padding-inline:24px}.n17{font-size:42px}.wk17>div,.dl17,#tip17{font-size:16px}.wk17 b{font-size:19px}.br17 div{font-size:17px}.br17 u{height:12px}#ln17 text{font-size:15px}.u36 b{font-size:36px}.g36.s b{font-size:28px}.u36 span{font-size:16px}#nt26{font-size:17px}
+#vsModal .mc{font-size:18px}.m36{font-size:18px}.m36 h2{font-size:23px}.m36 details{font-size:17px}
+
+/* การ์ดตัวเลข: สีตามเรื่อง มีชื่อกำกับทุกใบ */
+.kp17{position:relative;overflow:hidden;--kc:var(--k1)}.bn17>.kp17:nth-child(2){--kc:var(--k2)}.bn17>.kp17:nth-child(3){--kc:var(--k3)}.bn17>.kp17:nth-child(4){--kc:var(--k4)}
+.kp17>svg{width:60px;height:60px;padding:14px;border-radius:18px;background:color-mix(in srgb,var(--kc) 15%,var(--card));color:var(--kc)}
+.kp17::after{content:"";position:absolute;right:-34px;top:-34px;width:110px;height:110px;border-radius:50%;background:color-mix(in srgb,var(--kc) 9%,transparent);transition:transform .5s cubic-bezier(.2,.8,.3,1);pointer-events:none}
+@media(hover:hover){.kp17:hover::after{transform:scale(1.7)}.kp17:hover>svg{animation:wg37 .6s}.card:has(>.t17):hover{box-shadow:0 14px 34px #3c1e5021}.card{transition:box-shadow .25s}}
+@keyframes wg37{30%{transform:rotate(-9deg) scale(1.08)}65%{transform:rotate(7deg)}}
+.wk17 i{transition:filter .2s}.wk17>div:hover i{filter:brightness(1.12) saturate(1.2)}
+/* ฟองลอยในแบนเนอร์ */
+.fl37{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}.fl37 i{position:absolute;bottom:-90px;border-radius:50%;background:#ffffff14;border:1px solid #ffffff1f;animation:fl37 16s linear infinite}
+@keyframes fl37{0%{transform:translate(0,0)}50%{transform:translate(26px,-280px)}100%{transform:translate(-8px,-580px)}}
+@keyframes pop37{from{opacity:0;transform:translateY(22px) scale(.95)}}@keyframes fd37{from{opacity:0}}
+#vsModal.open .mc{animation:pop37 .3s cubic-bezier(.2,.8,.3,1)}#vsModal.open{animation:fd37 .2s}
+
+/* หน้าเข้าสู่ระบบ: อยู่เหนือทุกหน้าต่าง รวมหน้าต่าง visit (1000) ข้อมูลผู้ป่วยต้องไม่โผล่ตอนล็อก */
+body #lg{z-index:1100;font-family:THSarabunX,Sarabun,"Noto Sans Thai","Leelawadee UI",system-ui,sans-serif;font-size:18px;color:var(--tx)}
+body #lg .lc{background:var(--card);border-radius:28px;width:min(440px,100%);box-shadow:0 24px 70px #2a163540;animation:pop37 .38s cubic-bezier(.2,.8,.3,1);position:relative}
+body #lg h1{font-size:28px}body #lg .sub{font-size:17px;color:var(--mu)}body #lg label{font-size:17px!important;color:var(--tx);margin-top:14px}body #lg input{background:color-mix(in srgb,var(--pl) 45%,var(--card));color:var(--tx);border-color:var(--bd);font-size:19px;min-height:52px}body #lg input:focus{background:var(--card);outline-color:var(--pr)}body #lg form button{font:inherit;font-weight:700;font-size:19px;min-height:54px}body #lg .lk{color:var(--pr);background:none;font-size:17px;font-weight:600;min-height:44px;margin-top:8px}body #lg .info{background:var(--pl);color:var(--tx);font-size:17px}body #lg .er{color:var(--bad);font-size:17px;font-weight:600}body #lg .nt{color:var(--mu);font-size:15px}
+body #lg .sh37{display:flex;align-items:center;gap:10px;font-weight:400;cursor:pointer}body #lg .sh37 input{width:22px;min-height:0;height:22px;margin:0}
+body #lg.dlg37{background:#1d1028a6;backdrop-filter:blur(5px);animation:fd37 .2s}body #lg.dlg37 .nt{color:#fff}body #lg.dlg37 .nt::after{display:none}
+body #lg .cl37{position:absolute;right:14px;top:14px;width:44px;min-height:44px;height:44px;margin:0;padding:0;border-radius:50%;background:var(--pl);color:var(--tx);font-size:24px;line-height:1}
+/* หน้าภาพรวมก่อนเข้าสู่ระบบ */
+body.pub37>#nav,body.pub37>main,body.pub37>#topnote,body.pub37 header .st,body:not(.pub37) #li37{display:none!important}
+#pub37{max-width:1320px;margin:18px auto 0;padding:0 20px 20px}#pub37 .wk17{height:230px}#pub37 .mo37{grid-template-columns:repeat(12,minmax(0,1fr))}#pub37 .wk17>div{white-space:nowrap}
+.oi37{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0 18px}.oi37 b{font-size:56px;line-height:1.1;display:block;font-variant-numeric:tabular-nums}#pub37 .sp17{height:40px;border-radius:16px}
+#li37{order:1;border:0;border-radius:99px;background:#fff;color:#633974;font:inherit;font-weight:700;font-size:17px;padding:8px 20px;min-height:42px;cursor:pointer}
+#pub37 .nt37{border-radius:18px;padding:14px 18px;margin:0 0 16px;background:var(--card);box-shadow:var(--sh)}
+.lk37{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.lk37 button{font:inherit;color:inherit;text-align:left;display:flex;align-items:center;gap:12px;border:0;border-radius:18px;background:var(--pl);padding:14px 16px;min-height:72px;cursor:pointer;transition:transform .2s,box-shadow .2s}.lk37 svg{width:28px;height:28px;flex:none;fill:none;stroke:var(--pr);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.lk37 b{display:block;font-size:19px}.lk37 small{color:var(--mu)}
+@media(hover:hover){.lk37 button:hover{transform:translateY(-3px);box-shadow:0 12px 26px #3c1e5026}}
+.sk37{display:block;height:52px;width:150px;border-radius:14px;background:#ffffff2e;animation:sk37 1.2s ease-in-out infinite alternate;margin:10px 0}@keyframes sk37{to{opacity:.4}}
+@media(max-width:1000px){.dr17 td[data-k="mg"] b{font-size:28px!important}}
+@media(max-width:699px){
+ .card{padding:17px 15px}header h1{font-size:clamp(16px,4.5vw,20px)}header small{font-size:15px!important}.st{font-size:15px}
+ #nav button{font-size:clamp(13px,3.8vw,15px);min-height:60px;letter-spacing:-.01em}#nav svg{width:25px;height:25px}body{padding-bottom:96px}header+.noprint{font-size:15px!important}
+ .sg17 button,.sg17 .b.s{font-size:16px;padding:8px 12px}.he17 .n17{font-size:60px}.he17 .b{padding-inline:20px}.kp17{flex-direction:column;align-items:flex-start;gap:8px}.kp17>svg{width:50px;height:50px;padding:11px}.n17{font-size:38px}
+ body.pub37{padding-bottom:0}#li37{display:none}#pub37{padding:0 14px 14px;margin-top:12px}#pub37 .mo37{gap:4px}#pub37 .mo37>div{font-size:13px;letter-spacing:-.03em}#pub37 .mo37 b{font-size:15px}.lk37{grid-template-columns:1fr 1fr}.lk37 button{flex-direction:column;align-items:flex-start;gap:6px}.wk17{gap:6px}
+ body #lg{padding:12px}body #lg .lc{padding:28px 20px 22px}}
+}
+`;
   document.head.appendChild(e);
 }
 
