@@ -70,6 +70,25 @@ service cloud.firestore {
       allow delete: if active() && (admin() || resource == null || resource.data.by == request.auth.uid);
     }
 
+    // ยอดรวมของหน้าภาพรวมก่อนเข้าสู่ระบบ: ใครก็เปิดดูได้ จึงรับเฉพาะวันที่กับจำนวนนับไม่เกิน 99,999 ตามช่องที่กำหนด
+    // ไม่มีช่องข้อความ และ HN ยาวเกินค่าที่รับ จึงเขียนชื่อ HN หรือข้อมูลรายคนลงเอกสารนี้ไม่ได้
+    match /pub/summary {
+      function n(x) { return x is int && x >= 0 && x < 100000; }
+      function n6(l, i) { return n(l[i]) && n(l[i+1]) && n(l[i+2]) && n(l[i+3]) && n(l[i+4]) && n(l[i+5]); }
+      function validPub() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['v', 'at', 'day', 'dn', 'dl', 'pt', 'op', 'ip', 'nu', 'mi', 'w', 'mv', 'mb'])
+          && d.v == 1 && d.at == request.time && d.day is string && d.day.matches('20[0-9]{2}-[01][0-9]-[0-3][0-9]')
+          && n(d.dn) && n(d.dl) && n(d.pt) && n(d.op) && n(d.ip) && n(d.nu) && n(d.mi)
+          && d.w is list && d.w.size() == 7 && n6(d.w, 0) && n(d.w[6])
+          && d.mv is list && d.mv.size() == 12 && n6(d.mv, 0) && n6(d.mv, 6)
+          && d.mb is list && d.mb.size() == 12 && n6(d.mb, 0) && n6(d.mb, 6);
+      }
+      allow get: if true;
+      allow create, update: if active() && validPub();
+      allow delete: if admin();
+    }
+
     // การตั้งค่าและข้อมูลส่วนกลาง เก็บเป็นข้อความ JSON ใน s
     match /kv/{key} {
       allow read: if active();
