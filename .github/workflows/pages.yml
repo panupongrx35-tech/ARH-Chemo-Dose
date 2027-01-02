@@ -25,6 +25,9 @@ jobs:
       - name: Update Thai holidays
         continue-on-error: true
         run: node tools/holidays-th.mjs holidays-th.json
+      # รหัสของไฟล์ใน lazy/ ต้องตรงกับหน้าเว็บเสมอ แม้มีคนแก้แล้วลืมรันเอง
+      - name: Stamp lazy files
+        run: node tools/lazy.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
