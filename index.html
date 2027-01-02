@@ -4569,7 +4569,7 @@ const NAV18=[["home","ภาพรวม","dash",["dash","cal"]],["pt","ผู�
 const NM18={dash:"ภาพรวม",cal:"ปฏิทินนัด",drug:"บัญชียาและความคงตัว",st:"คลังยา",vshare:"Vial Sharing",guide:"คำแนะนำผู้ป่วย",pc:"บันทึกบริบาล",rp:"รายงาน"};
 const grp18=t=>NAV18.find(g=>g[3].includes(t))||NAV18[0];
 {const _r=render;render=function(){if(S.tab!=="guide"){S.gp18=S.gr18=null;if(document.body.dataset.p==="gd"){document.body.dataset.p="po";setPg()}}
- if(S.tab==="guide"){$("#app").onclick=null;$("#app").innerHTML=vGuide();bGuide()}else if(S.tab==="naf"){$("#app").onclick=null;$("#app").innerHTML=vNf();bNf()}else if(S.tab==="ora"){$("#app").onclick=null;$("#app").innerHTML=vPo36();bPo36()}else if(S.tab==="shs"){$("#app").onclick=null;$("#app").innerHTML=vSh35();bSh35()}else _r.apply(this,arguments);
+ if(S.tab==="guide"){$("#app").onclick=null;$("#app").innerHTML=vGuide();bGuide()}else if(S.tab==="emg39"){$("#app").onclick=null;$("#app").innerHTML=vEmg39();bEmg39()}else if(S.tab==="ho39"){$("#app").onclick=null;$("#app").innerHTML=vHo39();bHo39()}else if(S.tab==="naf"){$("#app").onclick=null;$("#app").innerHTML=vNf();bNf()}else if(S.tab==="ora"){$("#app").onclick=null;$("#app").innerHTML=vPo36();bPo36()}else if(S.tab==="shs"){$("#app").onclick=null;$("#app").innerHTML=vSh35();bSh35()}else _r.apply(this,arguments);
  const g=grp18(S.tab);if(g[3].length>1)$("#app").insertAdjacentHTML("afterbegin",`<div id="sub18" class="noprint"><div class="sg17">${g[3].map(k=>`<button type="button" data-s18="${k}" class="${k===S.tab?"on":""}">${NM18[k]}</button>`).join("")}</div></div>`)}
  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-s18]");if(b){S.tab=b.dataset.s18;render()}})}
 
@@ -7256,6 +7256,278 @@ body.pub37>#nav,body.pub37>main,body.pub37>#topnote,body.pub37 header .st,body:n
  body #lg{padding:12px}body #lg .lc{padding:28px 20px 22px}}
 }
 `;
+  document.head.appendChild(e);
+}
+
+/* ===== v39 (2027-01-02): คู่มือ Extravasation และภาวะฉุกเฉิน · แบบฟอร์มส่งต่อเวร / Group Line =====
+   ที่มา: แอป Chemo-flow ของผู้ใช้ เก็บข้อความเดิมไว้ · จุดที่เอกสารอ้างอิงไม่ตรงกับต้นฉบับอยู่ในช่อง q และแสดงเป็นกล่อง "รอยืนยัน"
+   อย่าแก้คำแนะนำหรือเอา q ออกจนกว่าเภสัชกรจะยืนยัน · หน้าคู่มือไม่ใช้ข้อมูลผู้ป่วย จึงเปิดได้โดยไม่ต้องเข้าสู่ระบบ (OPEN39)
+   แบบฟอร์มส่งต่อ: สร้างข้อความให้คัดลอกหรือแชร์เท่านั้น ไม่ส่งเข้า LINE เอง · ไม่บันทึกลงเครื่องหรือคลาวด์ ล้างเมื่อล็อกหรือออกจากระบบ */
+const SRC39 = {
+  ons: ["ONS/ASCO 2025", "https://doi.org/10.1188/25.CJON.384-399"],
+  alg: ["ONS/ASCO algorithm", "https://www.ons.org/sites/default/files/2026-03/ons-asco-extravasation-guideline-algorithm-3-2026.pdf"],
+  nccp: ["NCCP Ireland 2023", "https://www.hse.ie/eng/services/list/5/cancer/profinfo/medonc/sactguidance/nccp-extravasation-guidance.pdf"],
+  jp: ["แนวทางญี่ปุ่น 2023", "https://pmc.ncbi.nlm.nih.gov/articles/PMC11490930"],
+  us: ["ฉลากยา US FDA", "https://dailymed.nlm.nih.gov/dailymed/"],
+  wao: ["World Allergy Organization", "https://www.worldallergy.org/media/PDFs/Anaphylaxis_Guidelines_Poster.pdf"],
+  asco: ["ASCO (FN)", "https://ace.asco.org/guidelines/9966"],
+  form: ["แบบฟอร์ม รพ.", ""],
+};
+const COLD39 = "ต้นฉบับประคบ 24–48 ชม. แต่ ONS/ASCO 2025 แนะนำ 15–20 นาที วันละ 3–4 ครั้ง นาน 48–72 ชม.",
+  NEU39 = (o) => `ต้นฉบับจัดเป็น Irritant และให้ประคบเย็น แต่ NCCP 2023 จัดเป็น Non-vesicant ไม่ต้องประคบ (หน้าคำนวณยาของแอปนี้ก็ใช้ Non-vesicant)${o || ""}`,
+  WARM39 = "แหล่งขัดกัน: ต้นฉบับให้ประคบอุ่น แต่ ONS/ASCO 2025 ให้ประคบอุ่นเฉพาะเมื่อฉีด Hyaluronidase ร่วมด้วย ถ้าไม่ได้ฉีดให้ประคบเย็น",
+  IRR39 = "Irritant · หยุดยา ดูดออก ยกแขนสูง ติดตามอาการ";
+/* n ชื่อ · a คำค้นอื่น · g กลุ่ม · v ves|irr|non|mab · t cold|warm|none · w ป้ายประคบ · d ข้อความ · q จุดรอยืนยัน · s แหล่ง · add = ไม่มีในต้นฉบับ */
+const EXT39 = [
+  { n: "Doxorubicin", g: "Anthracycline", v: "ves", t: "cold", w: "ประคบเย็น", d: "Vesicant (DNA-binding) · ประคบเย็นแห้ง 15–20 นาที วันละ 4 ครั้ง × 24–48 ชม. · ยาต้านพิษจำเพาะ: Dexrazoxane IV ภายใน 6 ชม. ตามคำสั่งแพทย์ (ห้ามใช้ร่วมกับ DMSO)", q: COLD39 + " และฉลากยาให้ประคบเย็น 3 วัน · ติดตามอย่างน้อย 3 สัปดาห์", s: ["ons", "alg", "us"] },
+  { n: "Mitomycin (Mitomycin C)", a: "mmc", g: "Alkylating / Antibiotic", v: "ves", t: "cold", w: "ประคบเย็น", d: "Vesicant (DNA-binding) · ประคบเย็นแห้ง 15–20 นาที วันละ 4 ครั้ง × 24–48 ชม. · บางแนวทางสากลพิจารณา DMSO เฉพาะที่ (ตรวจสอบแนวทาง รพ. และคำสั่งแพทย์)", q: COLD39 + " · ติดตามอย่างน้อย 3 สัปดาห์ (ฉลากยารายงานแผลเกิดช้าหลายสัปดาห์ถึงหลายเดือน)", s: ["ons", "alg", "nccp", "us"] },
+  { n: "Oxaliplatin", g: "Platinum", v: "ves", t: "warm", w: "ประคบอุ่น ห้ามเย็น", d: "ห้ามประคบเย็น (กระตุ้น cold-induced neurotoxicity / laryngospasm) · ใช้ประคบอุ่นแบบแห้ง · ฤทธิ์ vesicant/irritant ขึ้นกับความเข้มข้นและปริมาณที่รั่ว", q: "ประคบอุ่นตรงกันทุกแหล่ง แต่ระดับความเสี่ยงไม่ตรงกัน: ต้นฉบับและแนวทางญี่ปุ่นเป็น Vesicant ส่วน NCCP และหน้าคำนวณยาของแอปนี้เป็น Irritant", s: ["alg", "nccp", "jp"] },
+  { n: "Cisplatin", a: "cddp", g: "Platinum", v: "ves", t: "cold", w: "เย็น/แห้ง ตามแนวทาง รพ.", d: "ความเข้มข้น ≥ 0.5 mg/mL มีฤทธิ์ vesicant (ต่ำกว่าเป็น irritant) · บางแนวทางใช้ประคบเย็นแห้ง และพิจารณา Sodium thiosulfate กรณีรั่วปริมาณมากตามคำสั่งแพทย์", q: "แหล่งขัดกัน: NCCP ให้ประคบเย็น ส่วน ESMO 2012 ให้ประคบอุ่นในกลุ่ม platinum · Sodium thiosulfate: ONS/ASCO ใช้เมื่อเข้มข้นเกิน 0.5 mg/mL และรั่วเกิน 20 mL", s: ["ons", "nccp", "jp", "us"] },
+  { n: "Paclitaxel", g: "Taxane", v: "ves", t: "warm", hs: 1, w: "ประคบอุ่น (รอยืนยัน)", d: "Vesicant/Irritant · ประคบอุ่นแบบแห้ง (ESMO/EONS) · เฝ้าระวัง Hypersensitivity/IRR (V/S q15 min ×4)", q: WARM39 + " · NCCP ให้ประคบอุ่น", s: ["alg", "nccp"] },
+  { n: "Docetaxel", g: "Taxane", v: "irr", t: "warm", hs: 1, w: "ประคบอุ่น (รอยืนยัน)", d: "Irritant (vesicant-like ที่ความเข้มข้นสูง) · ประคบอุ่นแบบแห้ง · เฝ้าระวัง Hypersensitivity/IRR (V/S q15 min ×4)", q: WARM39 + " · NCCP ให้ประคบเย็น", s: ["alg", "nccp"] },
+  { n: "Etoposide (IV)", a: "vp16", g: "Topoisomerase II", v: "irr", t: "warm", w: "ประคบอุ่น", d: "Irritant · ประคบอุ่นแบบแห้ง (หลีกเลี่ยงประคบเย็น) · หยุดยา ดูดออก ยกแขนสูง และติดตามอาการ", s: ["alg", "nccp"] },
+  { n: "Carboplatin", g: "Platinum", v: "irr", t: "cold", hs: 1, w: "ประคบเย็น/ตามอาการ", d: "Irritant · มักไม่เกิดเนื้อตายรุนแรง ประคบเย็นเพื่อลดปวดบวม · เฝ้าระวัง HSR โดยเฉพาะเมื่อให้หลายรอบ", s: ["nccp", "us"] },
+  { n: "5FU (5-Fluorouracil)", a: "5-fu", g: "Antimetabolite", v: "irr", t: "cold", w: "ประคบเย็น/ตามอาการ", d: "Irritant · หยุดยา ดูดออก ยกแขนสูง เฝ้าระวังผื่นแดง/ปวดตามแนวเส้นเลือด", s: ["alg", "nccp"] },
+  { n: "Irinotecan", a: "cpt11", g: "Topoisomerase I", v: "irr", t: "cold", w: "ประคบเย็น/ตามอาการ", d: "Irritant · หยุดยา ดูดออก ยกแขนสูง · ระวัง Acute cholinergic diarrhea (Day 1) และ Delayed diarrhea (> Day 1)", s: ["nccp", "us"] },
+  { n: "Gemcitabine", g: "Antimetabolite", v: "irr", t: "cold", w: "ประคบเย็น/ตามอาการ", d: "Irritant · หยุดยา ดูดออก ยกแขนสูง ติดตามอาการบวมแดง", q: NEU39(" · ONS/ASCO ให้ประคบเย็นในกลุ่ม antimetabolite"), s: ["alg", "nccp"] },
+  { n: "Methotrexate", a: "mtx", g: "Antimetabolite", v: "irr", t: "cold", w: "ประคบเย็น/ตามอาการ", d: IRR39, q: NEU39(" · ONS/ASCO ให้ประคบเย็นในกลุ่ม antimetabolite"), s: ["alg", "nccp"] },
+  { n: "Pemetrexed", g: "Antimetabolite", v: "irr", t: "cold", w: "ประคบเย็น/ตามอาการ", d: IRR39, q: NEU39(" · ONS/ASCO ให้ประคบเย็นในกลุ่ม antimetabolite"), s: ["alg", "nccp"] },
+  { n: "Cyclophosphamide", g: "Alkylating", v: "irr", t: "cold", w: "ประคบเย็น/ตามอาการ", d: IRR39, q: NEU39(" · ONS/ASCO ให้ประคบเย็นในกลุ่ม alkylating"), s: ["alg", "nccp"] },
+  { n: "Bleomycin", g: "Cytotoxic antibiotic", v: "irr", t: "cold", w: "ประคบเย็น/ตามอาการ", d: "Irritant · หยุดยา ดูดออก ยกแขนสูง · เฝ้าระวังไข้/HSR", q: NEU39(), s: ["nccp"] },
+  { n: "Trastuzumab emtansine (T-DM1)", a: "kadcyla", g: "ADC", v: "mab", t: "none", w: "รอยืนยัน", d: "ต้นฉบับรวมกับ Trastuzumab: ความเสี่ยง extravasation ต่ำ · เน้นเฝ้าระวัง Infusion-related reaction และติดตาม LVEF", q: "ไม่ควรรวมกับ Trastuzumab: ฉลาก Kadcyla รายงานเนื้อเยื่อตายหลังยารั่ว ให้เฝ้าตำแหน่งให้ยาใกล้ชิด และระบุว่ายังไม่มีการรักษาจำเพาะ · NCCP จัดเป็น Irritant ประคบเย็น", s: ["us", "nccp"] },
+  { n: "Eribulin", g: "Microtubule inhibitor", v: "non", t: "none", w: "ไม่ต้องประคบ", d: "Non-vesicant · หยุดยา ดูดออก ยกแขนสูง ติดตามอาการ", q: "ไม่มีในต้นฉบับ เพิ่มเพราะมีใน protocol ของแอป ตาม NCCP 2023", s: ["nccp", "jp"], add: 1 },
+  { n: "Leucovorin", a: "folinic", g: "Folate", v: "non", t: "none", w: "รอยืนยัน", d: "Non-vesicant ตามที่หน้าคำนวณยาของแอปใช้ · หยุดยา ดูดออก ยกแขนสูง ติดตามอาการ", q: "ไม่มีในต้นฉบับ และไม่พบในแนวทาง extravasation ที่ตรวจ ต้องตรวจสอบกับเอกสารอ้างอิง/Monograph ล่าสุด", s: [], add: 1 },
+  { n: "Trastuzumab", a: "herceptin", g: "Targeted (mAb)", v: "mab", t: "none", d: "ความเสี่ยง extravasation ต่ำ · เน้นเฝ้าระวัง Infusion-related reaction และติดตาม LVEF", s: ["nccp"] },
+  { n: "Cetuximab", a: "erbitux", g: "Targeted (mAb)", v: "mab", t: "none", d: "ความเสี่ยง extravasation ต่ำ · เฝ้าระวัง HSR/Anaphylaxis โดยเฉพาะชั่วโมงแรก (V/S q15 min)", s: ["nccp"] },
+  { n: "Panitumumab", g: "Targeted (mAb)", v: "mab", t: "none", d: "ความเสี่ยง extravasation ต่ำ · ใช้ filter 0.22 µm · เฝ้าระวัง IRR", s: ["nccp", "us"] },
+  { n: "Bevacizumab", a: "avastin", g: "Targeted (mAb)", v: "mab", t: "none", d: "ความเสี่ยง extravasation ต่ำ · เฝ้าระวัง IRR / ความดันโลหิตสูง / โปรตีนในปัสสาวะ", s: ["nccp"] },
+  { n: "Pembrolizumab", g: "Immunotherapy", v: "mab", t: "none", d: "Non-vesicant · ใช้ non-PVC line filter 0.22 µm · เฝ้าระวัง IRR และ immune-related AE", s: ["nccp"] },
+  { n: "Nivolumab", g: "Immunotherapy", v: "mab", t: "none", d: "Non-vesicant · ใช้ non-PVC line filter 0.22 µm · เฝ้าระวัง IRR", s: ["nccp", "us"] },
+  { n: "Atezolizumab", g: "Immunotherapy", v: "mab", t: "none", d: "Non-vesicant · ใช้ non-PVC line filter 0.22 µm · เฝ้าระวัง IRR", q: "ฉลากยาระบุว่าใช้หรือไม่ใช้ in-line filter ก็ได้ (0.2–0.22 µm)", s: ["nccp", "us"] },
+  { n: "Durvalumab", g: "Immunotherapy", v: "mab", t: "none", d: "Non-vesicant · ใช้ non-PVC line filter 0.22 µm · เฝ้าระวัง IRR", s: ["nccp", "us"] },
+  { n: "Ipilimumab", g: "Immunotherapy", v: "mab", t: "none", d: "Non-vesicant · ใช้ non-PVC line filter 0.22 µm · เฝ้าระวัง IRR", s: ["nccp", "us"] },
+];
+const STEP39 = [
+  ["หยุดให้ยาทันที (STOP)", "หยุด infusion ทันทีเมื่อผู้ป่วยปวด แสบ บวม แดง ตึง หรือสงสัยยารั่ว <b>ห้ามดึงเข็ม/IV catheter ออกทันที</b>"],
+  ["ปลดสายยา คาเข็มไว้", "ปลดสาย IV ออกจาก catheter (คง catheter ไว้ในตำแหน่งเดิม เพื่อใช้ดูดยาที่ค้างอยู่)"],
+  ["ดูดยาออกเบา ๆ", "ใช้ syringe ปราศจากเชื้อค่อย ๆ ดูดยา/เลือดออก (ประมาณ 3–5 mL) <b>ห้ามกดรีดบริเวณรอยรั่ว</b>", "เพิ่ม: ห้าม flush สาย (ฉลาก Doxorubicin, ONS/ASCO)"],
+  ["ยกแขนสูงและขีดเส้นขอบ", "ยกอวัยวะที่รั่วสูงกว่าระดับหัวใจ ใช้ปากกาขีดรอบขอบเขตบวม/แดง (ถ่ายภาพบันทึกตามนโยบาย รพ. และความยินยอมผู้ป่วย)"],
+  ["ดึงเข็มและแจ้งแพทย์", "ถอด IV catheter ออก (เว้นแต่แพทย์สั่งให้ยาต้านพิษผ่านเส้นเดิม/เป็น central line) และ<b>แจ้งแพทย์ทันที</b>"],
+  ["ประคบให้ถูกประเภทและติดตาม", "เลือกประคบ <b>เย็นหรืออุ่น</b> ตามชนิดยาด้านล่าง · ให้ยาต้านพิษ/แก้ปวดตามคำสั่งแพทย์ · ติดตามซ้ำ 24 ชม., 48 ชม. และ 1 สัปดาห์", "ONS/ASCO 2025: ยา DNA-binding (Doxorubicin, Mitomycin) ติดตามอย่างน้อย 3 สัปดาห์ เพราะแผลเกิดช้าได้"],
+];
+const CARD39 = [
+  { h: "Hypersensitivity / IRR และ Anaphylaxis", m: "พบบ่อยใน: Paclitaxel, Docetaxel, Cetuximab, Oxaliplatin, Carboplatin, mAb", L: ["<b>หยุดให้ยาเคมีทันที</b> และเปลี่ยนเป็นสายน้ำเกลือใหม่ (0.9% NaCl) เพื่อคงเส้น IV", "ประเมิน <b>ABC + V/S</b> (ความดัน, ชีพจร, RR, SpO₂, เสียงหายใจ, ผื่น/บวม)", "<b>แจ้งแพทย์ / ทีมฉุกเฉินทันที</b> ให้ออกซิเจนและจัดท่าตามอาการ", "เตรียมยาตามคำสั่งแพทย์ / แนวทาง Anaphylaxis รพ. (เช่น Epinephrine IM กรณี anaphylaxis, Antihistamine, Steroid)", "เฝ้าระวังซ้ำและบันทึกอาการ/เวลา เพื่อพิจารณาการให้ยาในรอบถัดไป"], q: "WAO: Epinephrine IM ที่ต้นขาด้านหน้าค่อนไปด้านข้าง 0.01 mg/kg (สูงสุด 0.5 mg ในผู้ใหญ่) ซ้ำได้ทุก 5–15 นาที · ให้นอนราบ ห้ามลุกนั่งหรือยืนเร็ว · ต้นฉบับไม่ได้ระบุขนาดและลำดับยา", s: ["wao"] },
+  { h: "Febrile Neutropenia (FN)", m: "เกณฑ์: T ≥ 38.3°C (ครั้งเดียว) หรือ ≥ 38.0°C นาน ≥ 1 ชม. ร่วมกับ ANC < 500 (หรือคาดว่าจะลด < 500 ใน 48 ชม.)", L: ["ถือเป็น<b>ภาวะฉุกเฉินทางมะเร็งวิทยา</b> ต้องประเมินทันที (หรือส่ง ER / แจ้งแพทย์ทันที)", "ประเมินสัญญาณชีพ/Sepsis score เจาะ Blood culture และ Lab พื้นฐาน", "รีบให้ยาปฏิชีวนะทางหลอดเลือดดำ (Empiric IV antibiotics) ตามคำสั่งแพทย์ <b>โดยไม่ชะลอการรักษานาน</b>", "แนะนำผู้ป่วยที่กลับบ้าน: หากมีไข้สูง หนาวสั่น อ่อนเพลียมาก <b>รีบมา รพ.ทันที</b> (งดซื้อยาลดไข้กินเองบังอาการ)"], q: "ต้นฉบับไม่ได้ระบุเวลา · ASCO: ให้ยาปฏิชีวนะครั้งแรกภายใน 1 ชั่วโมงหลังคัดกรอง", s: ["asco"] },
+  { h: "Irinotecan-induced Diarrhea", m: "คัดจากข้อความในแบบฟอร์ม Protocol ของ รพ.อรัญประเทศ", L: ["<b>Acute (ภายใน 24 ชม. / Day 1):</b> ถ่ายเหลว ปวดเกร็งท้อง น้ำตาไหล → ตามฟอร์มระบุ <i>Atropine 0.3 mg subcut prn q 1–2 hr</i> (ตามคำสั่งแพทย์)", "<b>Delayed (หลัง Day 1):</b> ตามฟอร์มระบุ <i>Loperamide (2 mg) / Imodium 2 caps po stat และ prn q 2 hr</i> (ตามคำสั่งแพทย์)", "เฝ้าระวังภาวะขาดน้ำ เกลือแร่ผิดปกติ และไข้ หากมีไข้/ถ่ายเป็นมูกเลือด/ไม่ดีขึ้น ให้แจ้งแพทย์ทันที"], q: "แบบฟอร์ม รพ. ไม่ตรงกัน: FOLFIRI เขียน Imodium 2 caps stat และ prn q2h (ไม่ระบุจำนวนต่อครั้งถัดไป) ส่วน XELIRI เขียน Loperamide(2) 1 เม็ด prn q4h · ฉลากยา: 4 mg ครั้งแรก แล้ว 2 mg ทุก 2 ชม. จนไม่ถ่าย 12 ชม. ไม่เกิน 48 ชม. ต่อเนื่อง", s: ["form", "us"] },
+  { h: "Cytotoxic Spill / การสัมผัสยาเคมีบำบัด", m: "ความปลอดภัยสำหรับบุคลากร", L: ["<b>โดนผิวหนัง:</b> ถอดเสื้อผ้าที่เปื้อน ล้างบริเวณที่สัมผัสด้วยสบู่และน้ำสะอาดปริมาณมากทันที", "<b>กระเด็นเข้าตา:</b> ล้างตาด้วยน้ำสะอาดหรือ 0.9% NaCl ปริมาณมากต่อเนื่อง <b>อย่างน้อย 15 นาที</b> และพบแพทย์ทันที", "<b>ยาหกพื้น/แตก:</b> กันพื้นที่ไม่ให้ผู้อื่นเข้าใกล้ สวม PPE และจัดการด้วย <b>Spill kit</b> ตามแนวทางของหน่วยเภสัชกรรม/โรงพยาบาล"] },
+];
+const VL39 = { ves: ["Vesicant", "e"], irr: ["Irritant", "a"], non: ["Non-vesicant", "n"], mab: ["mAb / IO / ADC", "n"] },
+  FL39 = [["all", "ทั้งหมด"], ["ves", "Vesicant"], ["cold", "ประคบเย็น"], ["warm", "ประคบอุ่น"], ["irr", "Irritant"], ["mab", "เฝ้าระวัง IRR / mAb"], ["q", "รอยืนยัน"]],
+  EM39 = { c: "all", q: "" };
+window.OPEN39 = ["emg39"];
+const nz39 = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9ก-๙]/g, "");
+const sr39 = (L) => (L && L.length ? `<small class="sr39">อ้างอิง: ${L.map((k) => (SRC39[k][1] ? `<a href="${SRC39[k][1]}" target="_blank" rel="noopener noreferrer">${SRC39[k][0]}</a>` : SRC39[k][0])).join(" · ")}</small>` : "");
+const q39 = (t) => (t ? `<p class="q39"><b>รอยืนยัน</b> ${t}</p>` : "");
+const list39 = () => EXT39.filter((d) => {
+  const c = EM39.c, k = nz39(EM39.q);
+  return (c === "all" || c === d.v || c === d.t || (c === "mab" && d.hs) || (c === "q" && d.q)) && (!EM39.q.trim() || (k && nz39([d.n, d.a, d.g].join(" ")).includes(k)));
+});
+function grid39() {
+  const L = list39();
+  $("#eg39").innerHTML = L.length
+    ? L.map((d) => `<article class="x39 ${d.t}"><div class="h39"><h3>${d.n}</h3><span class="v39 ${VL39[d.v][1]}">${VL39[d.v][0]}</span><span class="t39 ${d.t}">${d.w || "ตามอาการ (เน้น IRR)"}</span></div><small class="m">${d.g}</small><p>${d.d}</p>${q39(d.q)}${sr39(d.s)}</article>`).join("")
+    : `<p class="w">ไม่พบ "${esc(EM39.q)}" ในรายการนี้ ให้ทำ 6 ขั้นตอนด้านบน แจ้งแพทย์และเภสัชกร แล้วเปิด Monograph ของยา อย่าเดาว่าประคบเย็นหรืออุ่น</p>`;
+  document.querySelectorAll("[data-c39]").forEach((b) => { b.classList.toggle("on", b.dataset.c39 === EM39.c); b.setAttribute("aria-pressed", b.dataset.c39 === EM39.c); });
+}
+function vEmg39() {
+  const n = EXT39.filter((d) => d.q).length + CARD39.filter((c) => c.q).length + STEP39.filter((s) => s[2]).length;
+  return `<div class="card r39"><div><h2>สงสัยยารั่วหรือผู้ป่วยมีอาการผิดปกติระหว่างให้ยา</h2><p>หยุดยาเคมีบำบัดทันที · ประเมินผู้ป่วยและแจ้งแพทย์ทันที · บันทึกเหตุการณ์และเวลาที่เกิดเหตุ</p></div><button type="button" class="b" data-rn39>สร้างข้อความแจ้งเตือนด่วน</button></div>
+<p class="n39"><b>ไม่ใช่คำสั่งการรักษา</b> ใช้ร่วมกับแนวทางของโรงพยาบาลและคำสั่งแพทย์ทุกครั้ง · กล่อง "รอยืนยัน" ${n} จุด คือข้อที่เอกสารอ้างอิงไม่ตรงกับคู่มือเดิมหรือเพิ่มเข้ามา ต้องให้เภสัชกรตรวจก่อนยึดใช้</p>
+<div class="card"><h2>6 ขั้นตอนเมื่อสงสัย Extravasation</h2><ol class="s39">${STEP39.map((s) => `<li><h3>${s[0]}</h3><p>${s[1]}</p>${q39(s[2])}</li>`).join("")}</ol></div>
+<div class="card"><h2>ประคบเย็นหรืออุ่น และระดับความเสี่ยง</h2><input id="eq39" type="search" autocomplete="off" value="${esc(EM39.q)}" placeholder="ค้นหาชื่อยา เช่น Oxaliplatin, Doxorubicin" aria-label="ค้นหาชื่อยา"><div class="f39">${FL39.map(([k, t]) => `<button type="button" class="b s" data-c39="${k}">${t}</button>`).join("")}</div><div class="g39" id="eg39" aria-live="polite"></div></div>
+<div class="card"><h2>ภาวะฉุกเฉินอื่นระหว่างและหลังให้ยา</h2><div class="g39 two">${CARD39.map((c) => `<article class="x39"><h3>${c.h}</h3><small class="m">${esc(c.m)}</small><ul>${c.L.map((x) => `<li>${x}</li>`).join("")}</ul>${q39(c.q)}${sr39(c.s)}</article>`).join("")}</div></div>`;
+}
+function bEmg39() {
+  grid39();
+  $("#eq39").oninput = (e) => { EM39.q = e.target.value; grid39(); };
+  document.querySelectorAll("[data-c39]").forEach((b) => (b.onclick = () => { EM39.c = b.dataset.c39; grid39(); }));
+  $("[data-rn39]").onclick = () => { HO39.m = "renotify"; HO39.ok = ""; S.tab = "ho39"; render(); scrollTo(0, 0); };
+}
+
+/* ---------- แบบฟอร์มส่งต่อเวร ---------- */
+const HM39 = { new: ["รายใหม่", "📩 แจ้งส่งต่อผู้ป่วยรายใหม่"], old: ["รายเก่า (ต่อเนื่อง)", "📩 แจ้งส่งต่อผู้ป่วยรายเก่า"], adm: ["ผู้ป่วยใน (Admit)", "🏥 แจ้งผู้ป่วยใน (Admit เคมีบำบัด)"], renotify: ["แจ้งเตือนด่วน / Renotify", "🚨 แจ้งเตือนด่วน / Renotify แพทย์"] };
+const NS39 = "ยังไม่ระบุ ⚠", RT39 = [NS39, "ตาม Protocol", "OCPA (ข้าราชการ)", "Out of protocol (สปสช.)", "Self pay (ชำระเงินเอง)"], OC39 = [NS39, "อนุมัติแล้ว ✓", "รอตรวจสอบผลอนุมัติ", "ยังไม่อนุมัติ ⚠"], CN39 = [NS39, "ลงนามแล้ว ✓", "ยังไม่ลงนาม ⚠", "ใช้ใบเดิม"],
+  TG39 = ["เปิดเส้นแล้ว", "พร้อมผลิตยา", "ผลเลือดผ่านเกณฑ์", "ต้องใช้ Non-PVC / Filter 0.22 µm", "ระวัง Vesicant / Extravasation", "V/S q15 min ×4", "Re-check OCPA ก่อนผลิต", "สงสัย Extravasation หยุดยาแล้ว"];
+const new39 = (m) => ({ m: m || "new", id: "", ward: "", rt: NS39, oc: NS39, cn: NS39, cy: "", reg: "", lab: "", vs: "", note: "", pt: "", ps: "", ok: "" });
+let HO39 = new39();
+const dg39 = (s) => String(s).replace(/[๐-๙]/g, (c) => "๐๑๒๓๔๕๖๗๘๙".indexOf(c));
+/* HN ย่อ: 4 หลักท้าย เพิ่มหลักจนไม่ซ้ำกับผู้ป่วยรายอื่นในทะเบียน แต่ไม่แสดงครบทั้งเลข */
+function hn39(hn) {
+  const d = String(hn).replace(/\D/g, ""), O = S.pts.filter((p) => p.hn !== hn).map((p) => String(p.hn).replace(/\D/g, ""));
+  let n = Math.min(4, Math.max(1, d.length - 1));
+  while (n < d.length - 1 && O.some((x) => x.endsWith(d.slice(-n)))) n++;
+  return "HN xxx" + d.slice(-n);
+}
+function today39() {
+  const t = todayIso(), H = new Map();
+  S.vis.filter((v) => v.date === t && given(v)).forEach((v) => H.set(v.hn, 1));
+  dueList().filter((a) => a.due === t).forEach((a) => H.set(a.p.hn, 1));
+  return [...H.keys()].map(pt36).filter(Boolean);
+}
+function fill39(hn) {
+  const p = pt36(hn), t = todayIso();
+  if (!p) return;
+  const V = S.vis.filter((v) => v.hn === hn && given(v) && v.date <= t).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : (b.at || 0) - (a.at || 0))), v = V[0], now = v && v.date === t, k = st36(p), N = [], W = [];
+  const o = new39(), cy = v && String(v.cy || "").replace(/^c/i, "").trim();
+  o.id = hn39(hn);
+  o.pt = p.hn;
+  o.reg = (now && v.pc) || p.pc || (v && v.pc) || "";
+  if (now && cy) o.cy = "C" + cy + (v.cd ? "D" + v.cd : "");
+  o.m = HO39.m === "renotify" ? "renotify" : ty39(now ? v : null, o.reg) === "IPD" ? "adm" : now ? (cy === "1" ? "new" : "old") : V.length ? "old" : "new";
+  if (o.m === "adm") o.ward = "ห้องเบอร์ 16 / ตึกผู้ป่วยใน";
+  if (v) {
+    const L = [], f = (x, d) => (x != null && x !== "" && isFinite(x) ? (+x).toLocaleString("en-US", { maximumFractionDigits: d }) : "");
+    [["ANC ", f(v.anc, 0), ""], ["Plt ", f(v.plt, 0), ""], ["BSA ", f(v.bsa, 2), " m²"], ["CrCl ", f(v.crcl, 1), " mL/min"]].forEach((x) => x[1] && L.push(x.join("")));
+    if (L.length) o.lab = `${L.join(" / ")} (${now ? "visit วันนี้" : "visit " + fmtBE(v.date)})`;
+    if (!now) W.push(`ไม่มี visit ของวันนี้ ค่า Lab เป็นของ ${fmtBE(v.date)} ให้กรอก Cycle และ Lab รอบนี้เอง`);
+  } else W.push("ยังไม่มี visit ในแอป ให้กรอก Cycle และ Lab เอง");
+  const D = now && v.orders && v.orders.length ? v.orders.filter((x) => x.on !== false) : [], nm = (x) => String(x.n || (DRUGS[x.di] || [""])[0]).replace(/\s+[\d.,]+.*$/, ""), un = (F) => [...new Set(D.filter(F).map(nm))].join(", ");
+  const ve = un((x) => (RX14[gk(nm(x))] || {}).ves === "Vesicant"), fi = un((x) => /filter/i.test(x.rt || "")), ox = un((x) => /^oxaliplatin/i.test(nm(x)));
+  if (ve) N.push("ระวัง Vesicant: " + ve);
+  if (fi) N.push("ใช้ filter: " + fi);
+  if (ox) N.push("Oxaliplatin ใช้ D5W เท่านั้น ห้าม NSS");
+  o.note = N.join(" · ");
+  if (k) W.push(`สถานะผู้ป่วยในแอป: ${ST36[k].t} ตรวจสอบก่อนส่ง`);
+  o.ps = W.join(" · ");
+  HO39 = o;
+  render();
+}
+const ty39 = (v, reg) => (v && v.ty) || (PROT[reg] || {}).g || "";
+const c39 = (s) => String(s || "").replace(/\s+/g, " ").trim();
+function msg39() {
+  const h = HO39, hm = hm26(Date.now()), L = [`${HM39[h.m][1]} (${hm})`, "หน่วยเคมีบำบัด รพ.อรัญประเทศ", "-------------------------"];
+  L.push("• อ้างอิง: " + (c39(h.id) || "(ระบุรหัสย่อ/เตียง)") + (c39(h.ward) ? " | " + c39(h.ward) : ""));
+  L.push("• สิทธิ: " + h.rt + (/OCPA/.test(h.rt) ? " — ผลอนุมัติ: " + h.oc : ""));
+  if (c39(h.reg) || c39(h.cy)) L.push(`• สูตรยา: ${c39(h.reg) || "-"}${c39(h.cy) ? ` (${c39(h.cy)})` : ""}`);
+  if (h.m !== "renotify") L.push("• Inform consent: " + h.cn);
+  if (c39(h.lab)) L.push("• Lab/คำนวณ: " + c39(h.lab));
+  if (c39(h.vs)) L.push("• V/S และสถานะ: " + c39(h.vs));
+  if (c39(h.note)) L.push("• หมายเหตุ: " + c39(h.note));
+  if (h.m === "renotify") L.push("⚠ กรุณาประเมิน/ตอบกลับด่วน");
+  L.push("-------------------------", "(โปรดตรวจสอบกับ Doctor order และต้นฉบับก่อนดำเนินการ)");
+  return L.join("\n");
+}
+/* e = ต้องแก้ก่อนคัดลอก · w = เตือน กดซ้ำเพื่อยืนยัน */
+function chk39() {
+  const h = HO39, e = [], w = [], T = dg39(["id", "ward", "reg", "cy", "lab", "vs", "note"].map((k) => c39(h[k])).join(" | ")), lo = T.toLowerCase();
+  if (!c39(h.id)) e.push("ใส่รหัสย่อ HN หรือเตียง");
+  if (h.m === "renotify" ? !c39(h.note) : !c39(h.reg)) e.push(h.m === "renotify" ? "ใส่เหตุการณ์ที่ต้องแจ้งในหมายเหตุ" : "ใส่สูตรยา");
+  const R = (T.match(/\d[\d -]*\d/g) || []).map((x) => x.replace(/\D/g, "")), H = new Set(S.pts.map((p) => hk23(p.hn)).filter((x) => x.length > 4));
+  if (R.some((x) => x.length === 13)) e.push("มีเลข 13 หลักคล้ายเลขบัตรประชาชน ให้ลบออก");
+  if (R.some((x) => H.has(hk23(x)))) e.push("มี HN เต็มของผู้ป่วยในทะเบียน ให้ใช้ HN ย่อ");
+  const bare = (s) => String(s || "").toLowerCase().replace(/^(นางสาว|น\.\s?ส\.|นาง|นาย|ด\.\s?[ชญ]\.|เด็กชาย|เด็กหญิง|คุณ)\s*/, "").trim().split(/\s+/).filter((x) => x.length > 1);
+  if (S.pts.some((p) => { const n = bare(p.nm); return n.length > 1 && n.every((x) => lo.includes(x)); })) e.push("มีชื่อ-นามสกุลของผู้ป่วยในทะเบียน ให้ลบออก");
+  else if (/(นางสาว|น\.\s?ส\.|นาย|นาง|ด\.\s?[ชญ]\.|คุณ)\s*(?!แพทย์|พยาบาล|หมอ|ภาพ)[ก-๙]{2,}/.test(T)) w.push("อาจมีชื่อบุคคลในข้อความ");
+  if (h.m !== "renotify" && !c39(h.cy)) w.push("ยังไม่ได้ใส่ Cycle/Day");
+  if (h.m !== "renotify" && (h.rt === NS39 || h.cn === NS39 || (/OCPA/.test(h.rt) && h.oc === NS39))) w.push("สิทธิ ผลอนุมัติ หรือ Inform consent ยังไม่ระบุ");
+  return { e, w };
+}
+function prev39() {
+  if (!$("#hp39")) return;
+  $("#hp39").textContent = msg39();
+  $("#ho39 [data-o39]").hidden = !/OCPA/.test(HO39.rt);
+  if (HO39.ok && HO39.ok !== sig39()) { HO39.ok = ""; $("#he39").innerHTML = ""; }
+}
+const sig39 = () => JSON.stringify([HO39.m, HO39.id, HO39.ward, HO39.rt, HO39.oc, HO39.cn, HO39.cy, HO39.reg, HO39.lab, HO39.vs, HO39.note]);
+/* ผ่านการตรวจแล้วคืน true · คำเตือนต้องกดซ้ำ และต้องกดใหม่ถ้าแก้ข้อความ */
+function pass39() {
+  const { e, w } = chk39();
+  if (e.length) { HO39.ok = ""; $("#he39").innerHTML = `<p class="e">ยังคัดลอกไม่ได้: ${e.join(" · ")}</p>`; return false; }
+  if (w.length && HO39.ok !== sig39()) { HO39.ok = sig39(); $("#he39").innerHTML = `<p class="w">${w.join(" · ")} ถ้าตรวจแล้วและต้องการใช้ตามนี้ กดอีกครั้ง</p>`; return false; }
+  $("#he39").innerHTML = "";
+  return true;
+}
+async function copy39() {
+  prev39();
+  if (!pass39()) return;
+  const t = msg39();
+  let ok = false;
+  try { await navigator.clipboard.writeText(t); ok = true; } catch (x) {
+    const a = document.createElement("textarea");
+    a.value = t; a.style.cssText = "position:fixed;left:-9999px"; document.body.appendChild(a); a.select();
+    try { ok = document.execCommand("copy"); } catch (y) {}
+    a.remove();
+  }
+  if (ok) toast17("คัดลอกแล้ว วางในกลุ่ม LINE และตรวจอีกครั้งก่อนส่ง");
+  else $("#he39").innerHTML = '<p class="e">เบราว์เซอร์ไม่ให้คัดลอก ให้ลากเลือกข้อความด้านบนแล้วคัดลอกเอง</p>';
+}
+function find39() {
+  const q = $("#hq39").value.trim(), L = q ? pts38(q).slice(0, 8) : [];
+  $("#hr39").innerHTML = q ? (L.length ? L.map((p) => `<button type="button" class="b s" data-h39="${esc(p.hn)}">${esc(p.nm)} · HN ${esc(p.hn)}</button>`).join("") : '<span class="m">ไม่พบผู้ป่วย กรอกเองด้านล่างได้</span>') : "";
+}
+function vHo39() {
+  const h = HO39, T = today39(), sel = (k, L) => `<select data-f39="${k}" id="h39${k}">${L.map((x) => `<option${x === h[k] ? " selected" : ""}>${x}</option>`).join("")}</select>`, inp = (k, l, ph, x = "") => `<div class="${x}"><label for="h39${k}">${l}</label><input id="h39${k}" data-f39="${k}" maxlength="200" autocomplete="off" value="${esc(h[k])}" placeholder="${ph}"${k === "reg" ? ' list="hl39"' : ""}></div>`;
+  return `<div class="o39" id="ho39"><div class="card"><div class="t17"><h2>แบบฟอร์มส่งต่อเวร</h2><button type="button" class="b s" id="hc39">ล้างฟอร์ม (รายถัดไป)</button></div>
+<p class="n39">ไม่บันทึกข้อความลงเครื่องหรือคลาวด์ · ใช้ HN ย่อหรือเลขเตียง ห้ามใส่ชื่อ-นามสกุลหรือเลขบัตรประชาชน</p>
+<label for="hq39">ดึงข้อมูลจากผู้ป่วยในแอป</label><input id="hq39" type="search" autocomplete="off" placeholder="พิมพ์ชื่อหรือ HN"><div class="f39" id="hr39"></div>
+${T.length ? `<small class="m">ผู้ป่วยวันนี้</small><div class="f39">${T.map((p) => `<button type="button" class="b s${p.hn === h.pt ? " on" : ""}" data-h39="${esc(p.hn)}">${esc(p.nm)}</button>`).join("")}</div>` : ""}
+${h.ps ? `<p class="w" id="hw39">${esc(h.ps)}</p>` : ""}
+<label>ประเภทข้อความ</label><div class="f39">${Object.entries(HM39).map(([k, v]) => `<button type="button" class="b s${k === h.m ? " on" : ""}" aria-pressed="${k === h.m}" data-m39="${k}">${v[0]}</button>`).join("")}</div>
+<div class="i39">${inp("id", "รหัสย่อ HN / เตียง", "เช่น เตียง 2 / HN xxx1234")}${inp("ward", "หน่วยงาน / จุดส่งต่อ", "เช่น OPD Med Onco / ห้องเบอร์ 16")}
+<div><label for="h39rt">สิทธิ์การรักษา</label>${sel("rt", RT39)}</div><div data-o39><label for="h39oc">ผลอนุมัติ OCPA</label>${sel("oc", OC39)}</div><div><label for="h39cn">Inform consent</label>${sel("cn", CN39)}</div>
+${inp("cy", "Cycle / Day", "เช่น C1D1")}${inp("reg", "สูตรยา (Regimen)", "เช่น mFOLFOX6, AC", "full")}${inp("lab", "ผล Lab / ค่าคำนวณ", "เช่น ANC 2,400 / Plt 180,000 / BSA 1.66 m²", "full")}${inp("vs", "V/S และสถานะผู้ป่วย", "เช่น V/S ปกติ · เปิดเส้นแล้ว", "full")}
+<div class="full"><label for="h39note">หมายเหตุ${h.m === "renotify" ? " (เหตุการณ์และเวลาที่เกิด)" : ""}</label><textarea id="h39note" data-f39="note" rows="3" maxlength="600">${esc(h.note)}</textarea><div class="f39">${TG39.map((t) => `<button type="button" class="b s" data-g39="${t}">+ ${t}</button>`).join("")}</div></div></div>
+<datalist id="hl39">${Object.keys(PROT).filter((k) => !/แบบฟอร์มว่าง/.test(k)).map((k) => `<option value="${esc(k)}">`).join("")}</datalist></div>
+<div class="card p39"><h2>ข้อความสำหรับ Group LINE</h2><pre id="hp39"></pre><div id="he39" role="status" aria-live="polite"></div><div class="f39"><button type="button" class="b" id="hy39">คัดลอกข้อความ</button><button type="button" class="b s" id="hs39">แชร์</button></div>
+<p class="m">แอปไม่ได้ส่งเข้า LINE ให้เอง ต้องวางในกลุ่มและกดส่งเอง เวลาในข้อความมาจากนาฬิกาเครื่อง</p></div></div>`;
+}
+function bHo39() {
+  const r = $("#ho39");
+  prev39();
+  r.querySelectorAll("[data-f39]").forEach((e) => (e.oninput = e.onchange = () => { HO39[e.dataset.f39] = e.value; prev39(); }));
+  $("#hq39").oninput = find39;
+  r.onclick = (v) => {
+    const b = v.target.closest("button");
+    if (!b) return;
+    const d = b.dataset;
+    if (d.h39) fill39(d.h39);
+    else if (d.m39) { HO39.m = d.m39; render(); }
+    else if (d.g39) { const n = $("#h39note"); if (!n.value.includes(d.g39)) { n.value = (n.value.trim() ? n.value.trim() + " · " : "") + d.g39; HO39.note = n.value; prev39(); } }
+    else if (b.id === "hc39") { HO39 = new39(HO39.m === "renotify" ? "new" : HO39.m); render(); toast17("ล้างฟอร์มแล้ว พร้อมกรอกรายถัดไป"); }
+    else if (b.id === "hy39") copy39();
+    else if (b.id === "hs39") { prev39(); if (navigator.share) { if (pass39()) navigator.share({ text: msg39() }).catch(() => {}); } else copy39(); }
+  };
+}
+TABS.emg39 = NM18.emg39 = "คู่มือฉุกเฉิน";
+TABS.ho39 = NM18.ho39 = "ส่งต่อเวร";
+NAV18.find((g) => g[0] === "care")[3].unshift("emg39", "ho39");
+{
+  const _d = bDash;
+  bDash = function () {
+    _d.apply(this, arguments);
+    const g = $("#app .bn17");
+    if (g) g.insertAdjacentHTML("beforebegin", '<div class="d39 noprint"><button type="button" class="b er39" data-s18="emg39">ฉุกเฉิน: ยารั่ว แพ้ยา ไข้</button><button type="button" class="b s" data-s18="ho39">ส่งต่อเวร / Group LINE</button></div>');
+  };
+  /* ข้อมูลใหม่จากเครื่องอื่นไม่วาดหน้าทับระหว่างพิมพ์ */
+  const _s = snap20;
+  snap20 = function () { const a = document.activeElement; if ((S.tab === "ho39" || S.tab === "emg39") && a && a.matches && a.matches("#app input,#app textarea,#app select")) return; return _s.apply(this, arguments); };
+  const clear39 = () => { HO39 = new39(); const f = $("#ho39"); if (f) f.remove(); };
+  const _c = clScreen;
+  clScreen = function () { clear39(); return _c.apply(this, arguments); };
+  const _l = lockNow;
+  lockNow = async function () { clear39(); return _l.apply(this, arguments); };
+  const e = document.createElement("style");
+  e.id = "css39";
+  e.textContent = `@media screen{.r39{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between;border:2px solid var(--bad)}.r39 h2{color:var(--bad);margin:0}.r39 p{margin:4px 0 0}.r39 .b,.d39 .er39{background:#b3261e;color:#fff}
+.n39{font-size:16px;margin:0 2px 14px;color:var(--mu)}.n39 b{color:var(--tx)}.card .n39{margin:0 0 12px}
+.s39{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.s39 li{counter-increment:s;background:var(--pl);border-radius:16px;padding:14px 16px}.s39 h3{margin:0;font-size:18px}.s39 h3::before{content:counter(s);display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:#b3261e;color:#fff;margin-right:9px}.s39 p{margin:8px 0 0}
+.f39{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.f39:empty{display:none}.f39 .b{min-height:40px;text-align:left}#eq39,#hq39{width:100%}
+.g39{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}.g39.two{grid-template-columns:repeat(2,minmax(0,1fr))}.x39{border:1px solid var(--bd);border-radius:16px;padding:14px 16px;min-width:0;overflow-wrap:anywhere}.x39 h3{margin:0;font-size:19px}.x39 p{margin:6px 0 0}.x39 ul{margin:8px 0 0;padding-left:20px}.x39 li{margin-bottom:6px}.h39{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}.h39 h3{flex:1 1 100%}
+.v39,.t39{border-radius:99px;padding:3px 12px;font-size:16px;font-weight:700}.v39{border:1.5px solid currentColor}.v39.e{color:var(--bad)}.v39.a{color:var(--wn)}.v39.n{color:var(--mu)}.t39.cold{background:#1d5fa8;color:#fff}.t39.warm{background:#a8420a;color:#fff}.t39.none{background:var(--pl);color:var(--tx)}
+.q39{border:1.5px dashed var(--wn);border-radius:12px;padding:8px 12px;font-size:16px}.q39 b{color:var(--wn)}.sr39{display:block;margin-top:8px;color:var(--mu)}.sr39 a{color:var(--pr)}
+.o39{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}.o39>.card{margin:0}.p39{position:sticky;top:12px}.i39{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}.i39 .full{grid-column:1/-1}.i39 input,.i39 select,.i39 textarea{width:100%;box-sizing:border-box}.i39 textarea{font:inherit;border:1px solid var(--bd);border-radius:12px;padding:9px 11px;background:var(--card);color:var(--tx)}.i39 [hidden]{display:none}
+#hp39{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:var(--pl);border-radius:16px;padding:14px 16px;margin:0 0 10px;user-select:text}.d39{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+@media(max-width:1100px){.s39,.g39{grid-template-columns:repeat(2,minmax(0,1fr))}.o39{grid-template-columns:minmax(0,1fr)}.p39{position:static}}@media(max-width:699px){.s39,.g39,.g39.two,.i39{grid-template-columns:minmax(0,1fr)}}}`;
   document.head.appendChild(e);
 }
 
