@@ -4569,7 +4569,7 @@ const NAV18=[["home","ภาพรวม","dash",["dash","cal"]],["pt","ผู�
 const NM18={dash:"ภาพรวม",cal:"ปฏิทินนัด",drug:"บัญชียาและความคงตัว",st:"คลังยา",vshare:"Vial Sharing",guide:"คำแนะนำผู้ป่วย",pc:"บันทึกบริบาล",rp:"รายงาน"};
 const grp18=t=>NAV18.find(g=>g[3].includes(t))||NAV18[0];
 {const _r=render;render=function(){if(S.tab!=="guide"){S.gp18=S.gr18=null;if(document.body.dataset.p==="gd"){document.body.dataset.p="po";setPg()}}
- if(S.tab==="guide"){$("#app").onclick=null;$("#app").innerHTML=vGuide();bGuide()}else if(S.tab==="naf"){$("#app").onclick=null;$("#app").innerHTML=vNf();bNf()}else if(S.tab==="ora"){$("#app").onclick=null;$("#app").innerHTML=vPo36();bPo36()}else if(S.tab==="shs"){$("#app").onclick=null;$("#app").innerHTML=vSh35();bSh35()}else _r.apply(this,arguments);
+ if(S.tab==="guide"){$("#app").onclick=null;$("#app").innerHTML=vGuide();bGuide()}else if(S.tab==="emg39"){$("#app").onclick=null;$("#app").innerHTML=vEmg39();bEmg39()}else if(S.tab==="ho39"){$("#app").onclick=null;$("#app").innerHTML=vHo39();bHo39()}else if(S.tab==="naf"){$("#app").onclick=null;$("#app").innerHTML=vNf();bNf()}else if(S.tab==="ora"){$("#app").onclick=null;$("#app").innerHTML=vPo36();bPo36()}else if(S.tab==="shs"){$("#app").onclick=null;$("#app").innerHTML=vSh35();bSh35()}else _r.apply(this,arguments);
  const g=grp18(S.tab);if(g[3].length>1)$("#app").insertAdjacentHTML("afterbegin",`<div id="sub18" class="noprint"><div class="sg17">${g[3].map(k=>`<button type="button" data-s18="${k}" class="${k===S.tab?"on":""}">${NM18[k]}</button>`).join("")}</div></div>`)}
  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-s18]");if(b){S.tab=b.dataset.s18;render()}})}
 
@@ -7239,7 +7239,7 @@ body #lg .sh37{display:flex;align-items:center;gap:10px;font-weight:400;cursor:p
 body #lg.dlg37{background:#1d1028a6;backdrop-filter:blur(5px);animation:fd37 .2s}body #lg.dlg37 .nt{color:#fff}body #lg.dlg37 .nt::after{display:none}
 body #lg .cl37{position:absolute;right:14px;top:14px;width:44px;min-height:44px;height:44px;margin:0;padding:0;border-radius:50%;background:var(--pl);color:var(--tx);font-size:24px;line-height:1}
 /* หน้าภาพรวมก่อนเข้าสู่ระบบ */
-body.pub37>#nav,body.pub37>main,body.pub37>#topnote,body.pub37 header .st,body:not(.pub37) #li37{display:none!important}
+body.pub37>#topnote,body.pub37 header .st,body:not(.pub37) #li37{display:none!important}
 #pub37{max-width:1320px;margin:18px auto 0;padding:0 20px 20px}#pub37 .wk17{height:230px}#pub37 .mo37{grid-template-columns:repeat(12,minmax(0,1fr))}#pub37 .wk17>div{white-space:nowrap}
 .oi37{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0 18px}.oi37 b{font-size:56px;line-height:1.1;display:block;font-variant-numeric:tabular-nums}#pub37 .sp17{height:40px;border-radius:16px}
 #li37{order:1;border:0;border-radius:99px;background:#fff;color:#633974;font:inherit;font-weight:700;font-size:17px;padding:8px 20px;min-height:42px;cursor:pointer}
@@ -7252,10 +7252,294 @@ body.pub37>#nav,body.pub37>main,body.pub37>#topnote,body.pub37 header .st,body:n
  .card{padding:17px 15px}header h1{font-size:clamp(16px,4.5vw,20px)}header small{font-size:15px!important}.st{font-size:15px}
  #nav button{font-size:clamp(13px,3.8vw,15px);min-height:60px;letter-spacing:-.01em}#nav svg{width:25px;height:25px}body{padding-bottom:96px}header+.noprint{font-size:15px!important}
  .sg17 button,.sg17 .b.s{font-size:16px;padding:8px 12px}.he17 .n17{font-size:60px}.he17 .b{padding-inline:20px}.kp17{flex-direction:column;align-items:flex-start;gap:8px}.kp17>svg{width:50px;height:50px;padding:11px}.n17{font-size:38px}
- body.pub37{padding-bottom:0}#li37{display:none}#pub37{padding:0 14px 14px;margin-top:12px}#pub37 .mo37{gap:4px}#pub37 .mo37>div{font-size:13px;letter-spacing:-.03em}#pub37 .mo37 b{font-size:15px}.lk37{grid-template-columns:1fr 1fr}.lk37 button{flex-direction:column;align-items:flex-start;gap:6px}.wk17{gap:6px}
+ #pub37{padding:0 14px 14px;margin-top:12px}#pub37 .mo37{gap:4px}#pub37 .mo37>div{font-size:13px;letter-spacing:-.03em}#pub37 .mo37 b{font-size:15px}.lk37{grid-template-columns:1fr 1fr}.lk37 button{flex-direction:column;align-items:flex-start;gap:6px}.wk17{gap:6px}
  body #lg{padding:12px}body #lg .lc{padding:28px 20px 22px}}
 }
 `;
+  document.head.appendChild(e);
+}
+
+/* ===== v39 (2027-01-02): คู่มือ Extravasation และภาวะฉุกเฉิน · แบบฟอร์มส่งต่อเวร / Group Line =====
+   ที่มา: แอป Chemo-flow ของผู้ใช้ เก็บข้อความเดิมไว้ · จุดที่เอกสารอ้างอิงไม่ตรงกับต้นฉบับอยู่ในช่อง q และแสดงเป็นกล่อง "รอยืนยัน"
+   อย่าแก้คำแนะนำหรือเอา q ออกจนกว่าเภสัชกรจะยืนยัน · หน้าคู่มือไม่ใช้ข้อมูลผู้ป่วย จึงเปิดได้โดยไม่ต้องเข้าสู่ระบบ (OPEN39)
+   แบบฟอร์มส่งต่อ: สร้างข้อความให้คัดลอกหรือแชร์เท่านั้น ไม่ส่งเข้า LINE เอง · ไม่บันทึกลงเครื่องหรือคลาวด์ ล้างเมื่อล็อกหรือออกจากระบบ */
+/* อ้างเฉพาะเอกสารที่เปิดอ่านจริง (2 ม.ค. 2570) · [ชื่อย่อ, ลิงก์, ชื่อเต็ม, หมายเหตุ] · us = ฉลากยา US FDA ของยานั้น ตามรหัส LB39 */
+const SRC39 = {
+  alg: ["ONS/ASCO ขั้นตอน", "https://www.ons.org/sites/default/files/2026-03/ons-asco-extravasation-guideline-algorithm-3-2026.pdf", "ONS/ASCO Extravasation Guideline: Algorithm (มี.ค. 2026)", 'ฉบับเต็ม <a href="https://doi.org/10.1188/25.CJON.384-399" target="_blank" rel="noopener noreferrer">Clin J Oncol Nurs 2025;29(5):384-399</a> ยังเปิดอ่านไม่ได้'],
+  ons: ["ONS/ASCO สรุป", "https://www.ons.org/publications-research/voice/news-views/10-2025/new-extravasation-guidelines-provide-recommendations", "ONS Voice: New Extravasation Guidelines Provide Recommendations (ต.ค. 2025)"],
+  eviq: ["eviQ", "https://www.eviq.org.au/clinical-resources/extravasation/4156-extravasation-management-clinical-procedure", "eviQ 4156 Extravasation management, Cancer Institute NSW ออสเตรเลีย"],
+  nccp: ["NCCP 2023", "https://www.hse.ie/eng/services/list/5/cancer/profinfo/medonc/sactguidance/nccp-extravasation-guidance.pdf", "NCCP Extravasation Guidance ฉบับที่ 1 ไอร์แลนด์ (พ.ค. 2023)", "ครบกำหนดทบทวน 12 พ.ค. 2026"],
+  jp: ["ญี่ปุ่น 2023", "https://pmc.ncbi.nlm.nih.gov/articles/PMC11490930", "แนวทาง extravasation ของญี่ปุ่น ฉบับ 2023 (PMC11490930)", "ใช้อ้างแนวทาง ESMO-EONS 2012 ด้วย เพราะเปิดฉบับเต็มของ ESMO ไม่ได้"],
+  us: ["ฉลากยา US FDA", "", "ฉลากยา US FDA (DailyMed) เปิดจากลิงก์ใต้ยาแต่ละตัว", "อาจต่างจากเอกสารกำกับยาของยี่ห้อที่ รพ. ใช้"],
+  wao: ["WAO", "https://www.worldallergy.org/media/PDFs/Anaphylaxis_Guidelines_Poster.pdf", "World Allergy Organization: Anaphylaxis Guidelines Poster"],
+  cn: ["แนวทาง Anaphylaxis 2020", "https://pmc.ncbi.nlm.nih.gov/articles/PMC8996305", "A Clinical Practice Guideline for the Emergency Management of Anaphylaxis (2020)"],
+  asco: ["ASCO (FN)", "https://ace.asco.org/guidelines/9966", "ASCO: Outpatient Management of Fever and Neutropenia"],
+  fnt: ["นิยาม FN", "https://pmc.ncbi.nlm.nih.gov/articles/PMC10453099/table/curroncol-30-00531-t004", "Current Oncology 2023;30 ตารางนิยาม Febrile neutropenia (PMC10453099)"],
+  sp: ["StatPearls FN", "https://www.ncbi.nlm.nih.gov/books/NBK541102/", "StatPearls: Febrile Neutropenia"],
+  msu: ["MSU EHS", "https://ehs.msu.edu/lab-clinic/chem/hazardous-drugs/index.html", "Michigan State University EHS: Hazardous Drugs"],
+  form: ["แบบฟอร์ม รพ.", "", "แบบฟอร์ม Chemotherapy Order ของ รพ.อรัญประเทศ (FOLFIRI, XELIRI, IFL, Immunotherapy, Paclitaxel, Docetaxel)"],
+};
+const LB39 = { Doxorubicin: "00634b2b-4e48-4178-8877-28582af894ad", Mitomycin: "0171a1c8-c474-4ec1-a11d-6b93a21ca460", Oxaliplatin: "11377169-7986-45b1-8298-6f0533efa3c3", Cisplatin: "00396546-6a80-4b9f-a5f8-c22c1d1bb173", Paclitaxel: "0c12c77c-5fd4-48dc-a318-e96892233992", Docetaxel: "00c61d11-d6b7-4618-b6f6-2592dbcc8af7", Etoposide: "0dddbe44-b4f4-431f-9011-8a54abbd4cbf", Carboplatin: "1c275825-0275-4c73-b650-e4c1519f13b8", Irinotecan: "4f98e9ed-f7b1-5346-af72-fccb0abf3f4b", Bleomycin: "640602f9-a7df-46f0-a9b1-19c471008bee", "Trastuzumab emtansine": "23f3c1f4-0fc8-4804-a9e3-04cf25dd302e", Trastuzumab: "492dbdb2-077e-4064-bff3-372d6af0a7a2", Cetuximab: "8bc6397e-4bd8-4d37-a007-a327e4da34d9", Panitumumab: "e0fa4bca-f245-4d92-ae29-b0c630a315c2", Bevacizumab: "939b5d1f-9fb2-4499-80ef-0607aa6b114e", Pembrolizumab: "9333c79b-d487-4538-a9f0-71b91a02b287", Nivolumab: "f570b9c4-6846-4de2-abfa-4d0a4ae4e394", Atezolizumab: "6fa682c9-a312-4932-9831-f286908660ee", Durvalumab: "8baba4ea-2855-42fa-9bd9-5a7548d4cec3", Ipilimumab: "2265ef30-253e-11df-8a39-0800200c9a66" };
+const COLD39 = "ต้นฉบับประคบ 24–48 ชม. แต่ ONS/ASCO 2025 แนะนำ 15–20 นาที วันละ 3–4 ครั้ง นาน 48–72 ชม.",
+  NEU39 = (o) => `ต้นฉบับจัดเป็น Irritant และให้ประคบเย็น แต่ NCCP 2023 จัดเป็น Non-vesicant ไม่ต้องประคบ (หน้าคำนวณยาของแอปนี้ก็ใช้ Non-vesicant)${o || ""}`,
+  IRR39 = "Irritant · หยุดยา ดูดออก ยกแขนสูง ติดตามอาการ";
+/* n ชื่อ · a คำค้นอื่น · g กลุ่ม · v ves|irr|non|mab · t cold|warm|none · w ป้ายประคบ · d ข้อความ · q จุดรอยืนยัน · s แหล่ง · add = ไม่มีในต้นฉบับ */
+const EXT39 = [
+  { n: "Doxorubicin", g: "Anthracycline", v: "ves", t: "cold", w: "ประคบเย็น", d: "Vesicant (DNA-binding) · ประคบเย็นแห้ง 15–20 นาที วันละ 4 ครั้ง × 24–48 ชม. · ยาต้านพิษจำเพาะ: Dexrazoxane IV ภายใน 6 ชม. ตามคำสั่งแพทย์ (ห้ามใช้ร่วมกับ DMSO)", q: COLD39 + " และฉลากยาให้ประคบเย็น 3 วัน · ติดตามอย่างน้อย 3 สัปดาห์", s: ["alg", "ons", "eviq", "nccp", "us"] },
+  { n: "Mitomycin (Mitomycin C)", a: "mmc", g: "Alkylating / Antibiotic", v: "ves", t: "cold", w: "ประคบเย็น", d: "Vesicant (DNA-binding) · ประคบเย็นแห้ง 15–20 นาที วันละ 4 ครั้ง × 24–48 ชม. · บางแนวทางสากลพิจารณา DMSO เฉพาะที่ (ตรวจสอบแนวทาง รพ. และคำสั่งแพทย์)", q: COLD39 + " · ติดตามอย่างน้อย 3 สัปดาห์ (ฉลากยารายงานแผลเกิดช้าหลายสัปดาห์ถึงหลายเดือน)", s: ["alg", "ons", "nccp", "us"] },
+  { n: "Oxaliplatin", g: "Platinum", v: "ves", t: "warm", w: "ประคบอุ่น ห้ามเย็น", d: "ห้ามประคบเย็น (กระตุ้น cold-induced neurotoxicity / laryngospasm) · ใช้ประคบอุ่นแบบแห้ง · ฤทธิ์ vesicant/irritant ขึ้นกับความเข้มข้นและปริมาณที่รั่ว", q: "ประคบอุ่นตรงกันทุกแหล่ง แต่ระดับความเสี่ยงไม่ตรงกัน: ต้นฉบับและแนวทางญี่ปุ่นเป็น Vesicant ส่วน NCCP และหน้าคำนวณยาของแอปนี้เป็น Irritant", s: ["alg", "eviq", "nccp", "jp", "us"] },
+  { n: "Cisplatin", a: "cddp", g: "Platinum", v: "ves", t: "cold", w: "เย็น/แห้ง ตามแนวทาง รพ.", d: "ความเข้มข้น ≥ 0.5 mg/mL มีฤทธิ์ vesicant (ต่ำกว่าเป็น irritant) · บางแนวทางใช้ประคบเย็นแห้ง และพิจารณา Sodium thiosulfate กรณีรั่วปริมาณมากตามคำสั่งแพทย์", q: "แหล่งขัดกัน: NCCP ให้ประคบเย็น ส่วน ESMO 2012 ให้ประคบอุ่นในกลุ่ม platinum · Sodium thiosulfate: ONS/ASCO ใช้เมื่อเข้มข้นเกิน 0.5 mg/mL และรั่วเกิน 20 mL", s: ["ons", "eviq", "nccp", "jp", "us"] },
+  { n: "Paclitaxel", g: "Taxane", v: "ves", t: "cold", hs: 1, w: "ประคบเย็น ถ้าไม่ได้ฉีด Hyaluronidase", d: "Vesicant/Irritant · ไม่ได้ฉีด Hyaluronidase: ประคบเย็น (ONS/ASCO, eviQ) · เฝ้าระวัง Hypersensitivity/IRR (V/S q15 min ×4)", q: "ถ้าฉีด Hyaluronidase แหล่งขัดกัน: ONS/ASCO ให้ประคบอุ่น แต่ eviQ และ NCCP ไม่ให้ประคบ · ถ้าไม่ได้ฉีด NCCP ให้ประคบอุ่น", s: ["alg", "eviq", "nccp", "us", "form"] }, /* ผู้ใช้ยืนยัน 2 ม.ค. 2570 */
+  { n: "Docetaxel", g: "Taxane", v: "irr", t: "cold", hs: 1, w: "ประคบเย็น ถ้าไม่ได้ฉีด Hyaluronidase", d: "Irritant (vesicant-like ที่ความเข้มข้นสูง) · ไม่ได้ฉีด Hyaluronidase: ประคบเย็น (ONS/ASCO, eviQ) · เฝ้าระวัง Hypersensitivity/IRR (V/S q15 min ×4)", q: "ถ้าฉีด Hyaluronidase แหล่งขัดกัน: ONS/ASCO ให้ประคบอุ่น แต่ eviQ และ NCCP ไม่ให้ประคบ", s: ["alg", "eviq", "nccp", "us", "form"] }, /* ผู้ใช้ยืนยัน 2 ม.ค. 2570 */
+  { n: "Etoposide (IV)", a: "vp16", g: "Topoisomerase II", v: "irr", t: "warm", w: "ประคบอุ่น", d: "Irritant · ประคบอุ่นแบบแห้ง (หลีกเลี่ยงประคบเย็น) · หยุดยา ดูดออก ยกแขนสูง และติดตามอาการ", s: ["alg", "nccp", "us"] },
+  { n: "Carboplatin", g: "Platinum", v: "irr", t: "cold", hs: 1, w: "ประคบเย็น/ตามอาการ", d: "Irritant · มักไม่เกิดเนื้อตายรุนแรง ประคบเย็นเพื่อลดปวดบวม · เฝ้าระวัง HSR โดยเฉพาะเมื่อให้หลายรอบ", q: "ต้นฉบับเขียนว่ามักไม่เกิดเนื้อตายรุนแรง แต่ฉลากยามีรายงานเนื้อตายหลังยารั่ว", s: ["nccp", "us"] },
+  { n: "5FU (5-Fluorouracil)", a: "5-fu", g: "Antimetabolite", v: "irr", t: "cold", w: "ประคบเย็น/ตามอาการ", d: "Irritant · หยุดยา ดูดออก ยกแขนสูง เฝ้าระวังผื่นแดง/ปวดตามแนวเส้นเลือด", u: "อาการผื่นแดง/ปวดตามแนวเส้นเลือด", s: ["alg", "nccp"] },
+  { n: "Irinotecan", a: "cpt11", g: "Topoisomerase I", v: "irr", t: "cold", w: "ประคบเย็น/ตามอาการ", d: "Irritant · หยุดยา ดูดออก ยกแขนสูง · ระวัง Acute cholinergic diarrhea (Day 1) และ Delayed diarrhea (> Day 1)", s: ["nccp", "us"] },
+  { n: "Gemcitabine", g: "Antimetabolite", v: "irr", t: "cold", w: "ประคบเย็น/ตามอาการ", d: "Irritant · หยุดยา ดูดออก ยกแขนสูง ติดตามอาการบวมแดง", q: NEU39(" · ONS/ASCO ให้ประคบเย็นในกลุ่ม antimetabolite"), s: ["alg", "nccp"] },
+  { n: "Methotrexate", a: "mtx", g: "Antimetabolite", v: "irr", t: "cold", w: "ประคบเย็น/ตามอาการ", d: IRR39, q: NEU39(" · ONS/ASCO ให้ประคบเย็นในกลุ่ม antimetabolite"), s: ["alg", "nccp"] },
+  { n: "Pemetrexed", g: "Antimetabolite", v: "irr", t: "cold", w: "ประคบเย็น/ตามอาการ", d: IRR39, q: NEU39(" · ONS/ASCO ให้ประคบเย็นในกลุ่ม antimetabolite"), s: ["alg", "nccp"] },
+  { n: "Cyclophosphamide", g: "Alkylating", v: "irr", t: "cold", w: "ประคบเย็น/ตามอาการ", d: IRR39, q: NEU39(" · ONS/ASCO ให้ประคบเย็นในกลุ่ม alkylating"), s: ["alg", "nccp"] },
+  { n: "Bleomycin", g: "Cytotoxic antibiotic", v: "irr", t: "cold", w: "ประคบเย็น/ตามอาการ", d: "Irritant · หยุดยา ดูดออก ยกแขนสูง · เฝ้าระวังไข้/HSR", q: NEU39(), s: ["nccp", "us"] },
+  { n: "Trastuzumab emtansine (T-DM1)", a: "kadcyla", g: "ADC", v: "mab", t: "none", w: "รอยืนยัน", d: "ต้นฉบับรวมกับ Trastuzumab: ความเสี่ยง extravasation ต่ำ · เน้นเฝ้าระวัง Infusion-related reaction และติดตาม LVEF", q: "ไม่ควรรวมกับ Trastuzumab: ฉลาก Kadcyla รายงานเนื้อเยื่อตายหลังยารั่ว ให้เฝ้าตำแหน่งให้ยาใกล้ชิด และระบุว่ายังไม่มีการรักษาจำเพาะ · NCCP จัดเป็น Irritant ประคบเย็น", s: ["us", "nccp"] },
+  { n: "Eribulin", g: "Microtubule inhibitor", v: "non", t: "none", w: "ไม่ต้องประคบ", d: "Non-vesicant · หยุดยา ดูดออก ยกแขนสูง ติดตามอาการ", q: "ไม่มีในต้นฉบับ เพิ่มเพราะมีใน protocol ของแอป ตาม NCCP 2023", s: ["nccp", "jp"], add: 1 },
+  { n: "Leucovorin", a: "folinic", g: "Folate", v: "non", t: "none", w: "รอยืนยัน", d: "Non-vesicant ตามที่หน้าคำนวณยาของแอปใช้ · หยุดยา ดูดออก ยกแขนสูง ติดตามอาการ", q: "ไม่มีในต้นฉบับ และไม่พบในแนวทาง extravasation ที่ตรวจ ต้องตรวจสอบกับเอกสารอ้างอิง/Monograph ล่าสุด", s: [], add: 1 },
+  { n: "Trastuzumab", a: "herceptin", g: "Targeted (mAb)", v: "mab", t: "none", d: "ความเสี่ยง extravasation ต่ำ · เน้นเฝ้าระวัง Infusion-related reaction และติดตาม LVEF", s: ["nccp", "us"] },
+  { n: "Cetuximab", a: "erbitux", g: "Targeted (mAb)", v: "mab", t: "none", d: "ความเสี่ยง extravasation ต่ำ · เฝ้าระวัง HSR/Anaphylaxis โดยเฉพาะชั่วโมงแรก (V/S q15 min)", s: ["nccp", "us"] },
+  { n: "Panitumumab", g: "Targeted (mAb)", v: "mab", t: "none", d: "ความเสี่ยง extravasation ต่ำ · ใช้ filter 0.22 µm · เฝ้าระวัง IRR", s: ["nccp", "us"] },
+  { n: "Bevacizumab", a: "avastin", g: "Targeted (mAb)", v: "mab", t: "none", d: "ความเสี่ยง extravasation ต่ำ · เฝ้าระวัง IRR / ความดันโลหิตสูง / โปรตีนในปัสสาวะ", s: ["nccp", "us"] },
+  { n: "Pembrolizumab", g: "Immunotherapy", v: "mab", t: "none", d: "Non-vesicant · ใช้ non-PVC line filter 0.22 µm · เฝ้าระวัง IRR และ immune-related AE", s: ["nccp", "us", "form"] },
+  { n: "Nivolumab", g: "Immunotherapy", v: "mab", t: "none", d: "Non-vesicant · ใช้ non-PVC line filter 0.22 µm · เฝ้าระวัง IRR", s: ["nccp", "us", "form"] },
+  { n: "Atezolizumab", g: "Immunotherapy", v: "mab", t: "none", d: "Non-vesicant · ใช้ non-PVC line filter 0.22 µm · เฝ้าระวัง IRR", q: "ฉลากยาระบุว่าใช้หรือไม่ใช้ in-line filter ก็ได้ (0.2–0.22 µm) และใช้ถุง PVC ได้ ส่วนแบบฟอร์ม รพ. ให้ใช้ non-PVC line filter 0.22 µm", s: ["nccp", "us", "form"] },
+  { n: "Durvalumab", g: "Immunotherapy", v: "mab", t: "none", d: "Non-vesicant · ใช้ non-PVC line filter 0.22 µm · เฝ้าระวัง IRR", s: ["nccp", "us", "form"] },
+  { n: "Ipilimumab", g: "Immunotherapy", v: "mab", t: "none", d: "Non-vesicant · ใช้ non-PVC line filter 0.22 µm · เฝ้าระวัง IRR", s: ["nccp", "us", "form"] },
+];
+const STEP39 = [
+  ["หยุดให้ยาทันที (STOP)", "หยุด infusion ทันทีเมื่อผู้ป่วยปวด แสบ บวม แดง ตึง หรือสงสัยยารั่ว <b>ห้ามดึงเข็ม/IV catheter ออกทันที</b>", "", ["nccp", "us:Doxorubicin"]],
+  ["ปลดสายยา คาเข็มไว้", "ปลดสาย IV ออกจาก catheter (คง catheter ไว้ในตำแหน่งเดิม เพื่อใช้ดูดยาที่ค้างอยู่)", "", ["nccp"]],
+  ["ดูดยาออกเบา ๆ", "ใช้ syringe ปราศจากเชื้อค่อย ๆ ดูดยา/เลือดออก (ประมาณ 3–5 mL) <b>ห้ามกดรีดบริเวณรอยรั่ว</b>", "เพิ่ม: ห้าม flush สาย (ฉลาก Doxorubicin, ONS/ASCO, eviQ)", ["alg", "eviq", "nccp", "us:Doxorubicin"], "ปริมาตร 3–5 mL (เอกสารให้ดูดออกให้มากที่สุด)"],
+  ["ยกแขนสูงและขีดเส้นขอบ", "ยกอวัยวะที่รั่วสูงกว่าระดับหัวใจ ใช้ปากกาขีดรอบขอบเขตบวม/แดง (ถ่ายภาพบันทึกตามนโยบาย รพ. และความยินยอมผู้ป่วย)", "", ["eviq", "nccp"], "การยกให้สูงกว่าระดับหัวใจ (เอกสารให้ยกแขน แต่ไม่ระบุระดับ)"],
+  ["ดึงเข็มและแจ้งแพทย์", "ถอด IV catheter ออก (เว้นแต่แพทย์สั่งให้ยาต้านพิษผ่านเส้นเดิม/เป็น central line) และ<b>แจ้งแพทย์ทันที</b>", "", ["eviq", "nccp"]],
+  ["ประคบให้ถูกประเภทและติดตาม", "เลือกประคบ <b>เย็นหรืออุ่น</b> ตามชนิดยาด้านล่าง · ให้ยาต้านพิษ/แก้ปวดตามคำสั่งแพทย์ · ติดตามซ้ำ 24 ชม., 48 ชม. และ 1 สัปดาห์", "กำหนดติดตามในต้นฉบับไม่ตรงกับเอกสาร: eviQ ตรวจทุกวันหรือวันเว้นวันในสัปดาห์แรก แล้วทุกสัปดาห์จนหาย · ONS/ASCO: Doxorubicin และ Mitomycin ติดตามอย่างน้อย 3 สัปดาห์ เพราะแผลเกิดช้าได้", ["alg", "eviq"]],
+];
+const CARD39 = [
+  { h: "Hypersensitivity / IRR และ Anaphylaxis", m: "พบบ่อยใน: Paclitaxel, Docetaxel, Cetuximab, Oxaliplatin, Carboplatin, mAb", L: ["<b>หยุดให้ยาเคมีทันที</b> และเปลี่ยนเป็นสายน้ำเกลือใหม่ (0.9% NaCl) เพื่อคงเส้น IV", "ประเมิน <b>ABC + V/S</b> (ความดัน, ชีพจร, RR, SpO₂, เสียงหายใจ, ผื่น/บวม)", "<b>แจ้งแพทย์ / ทีมฉุกเฉินทันที</b> ให้ออกซิเจนและจัดท่าตามอาการ", "เตรียมยาตามคำสั่งแพทย์ / แนวทาง Anaphylaxis รพ. (เช่น Epinephrine IM กรณี anaphylaxis, Antihistamine, Steroid)", "เฝ้าระวังซ้ำและบันทึกอาการ/เวลา เพื่อพิจารณาการให้ยาในรอบถัดไป"], q: "WAO: Epinephrine IM ที่ต้นขาด้านหน้าค่อนไปด้านข้าง 0.01 mg/kg (สูงสุด 0.5 mg ในผู้ใหญ่) ซ้ำได้ทุก 5–15 นาที · ให้นอนราบ ห้ามลุกนั่งหรือยืนเร็ว · ต้นฉบับไม่ได้ระบุขนาดและลำดับยา · Antihistamine และ Steroid เป็นยาลำดับรอง", u: "การเปลี่ยนเป็นสายน้ำเกลือเส้นใหม่", s: ["wao", "cn"] },
+  { h: "Febrile Neutropenia (FN)", m: "เกณฑ์: T ≥ 38.3°C (ครั้งเดียว) หรือ ≥ 38.0°C นาน ≥ 1 ชม. ร่วมกับ ANC < 500 (หรือคาดว่าจะลด < 500 ใน 48 ชม.)", L: ["ถือเป็น<b>ภาวะฉุกเฉินทางมะเร็งวิทยา</b> ต้องประเมินทันที (หรือส่ง ER / แจ้งแพทย์ทันที)", "ประเมินสัญญาณชีพ/Sepsis score เจาะ Blood culture และ Lab พื้นฐาน", "รีบให้ยาปฏิชีวนะทางหลอดเลือดดำ (Empiric IV antibiotics) ตามคำสั่งแพทย์ <b>โดยไม่ชะลอการรักษานาน</b>", "แนะนำผู้ป่วยที่กลับบ้าน: หากมีไข้สูง หนาวสั่น อ่อนเพลียมาก <b>รีบมา รพ.ทันที</b> (งดซื้อยาลดไข้กินเองบังอาการ)"], q: "ต้นฉบับไม่ได้ระบุเวลา · ASCO: ให้ยาปฏิชีวนะครั้งแรกภายใน 1 ชั่วโมงหลังคัดกรอง", u: "คำแนะนำให้งดซื้อยาลดไข้กินเอง", s: ["asco", "fnt", "sp"] },
+  { h: "Irinotecan-induced Diarrhea", m: "คัดจากข้อความในแบบฟอร์ม Protocol ของ รพ.อรัญประเทศ", L: ["<b>Acute (ภายใน 24 ชม. / Day 1):</b> ถ่ายเหลว ปวดเกร็งท้อง น้ำตาไหล → ตามฟอร์มระบุ <i>Atropine 0.3 mg subcut prn q 1–2 hr</i> (ตามคำสั่งแพทย์)", "<b>Delayed (หลัง Day 1):</b> ตามฟอร์มระบุ <i>Loperamide (2 mg) / Imodium 2 caps po stat และ prn q 2 hr</i> (ตามคำสั่งแพทย์)", "เฝ้าระวังภาวะขาดน้ำ เกลือแร่ผิดปกติ และไข้ หากมีไข้/ถ่ายเป็นมูกเลือด/ไม่ดีขึ้น ให้แจ้งแพทย์ทันที"], q: "แบบฟอร์ม รพ. ไม่ตรงกัน: FOLFIRI เขียน Imodium 2 caps stat และ prn q2h (ไม่ระบุจำนวนต่อครั้งถัดไป) ส่วน XELIRI เขียน Loperamide(2) 1 เม็ด prn q4h · ฉลากยา: 4 mg ครั้งแรก แล้ว 2 mg ทุก 2 ชม. จนไม่ถ่าย 12 ชม. ไม่เกิน 48 ชม. ต่อเนื่อง", s: ["form", "us:Irinotecan"] },
+  { h: "Cytotoxic Spill / การสัมผัสยาเคมีบำบัด", m: "ความปลอดภัยสำหรับบุคลากร", L: ["<b>โดนผิวหนัง:</b> ถอดเสื้อผ้าที่เปื้อน ล้างบริเวณที่สัมผัสด้วยสบู่และน้ำสะอาดปริมาณมากทันที", "<b>กระเด็นเข้าตา:</b> ล้างตาด้วยน้ำสะอาดหรือ 0.9% NaCl ปริมาณมากต่อเนื่อง <b>อย่างน้อย 15 นาที</b> และพบแพทย์ทันที", "<b>ยาหกพื้น/แตก:</b> กันพื้นที่ไม่ให้ผู้อื่นเข้าใกล้ สวม PPE และจัดการด้วย <b>Spill kit</b> ตามแนวทางของหน่วยเภสัชกรรม/โรงพยาบาล"], u: "การกันพื้นที่ไม่ให้ผู้อื่นเข้าใกล้", s: ["msu", "us:Doxorubicin"] },
+];
+const VL39 = { ves: ["Vesicant", "e"], irr: ["Irritant", "a"], non: ["Non-vesicant", "n"], mab: ["mAb / IO / ADC", "n"] },
+  FL39 = [["all", "ทั้งหมด"], ["ves", "Vesicant"], ["cold", "ประคบเย็น"], ["warm", "ประคบอุ่น"], ["irr", "Irritant"], ["mab", "เฝ้าระวัง IRR / mAb"], ["q", "รอยืนยัน"]],
+  EM39 = { c: "all", q: "" };
+window.OPEN39 = ["emg39"];
+const nz39 = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9ก-๙]/g, "");
+const a39 = (t, u) => (u ? `<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>` : t);
+/* "us" ใช้ฉลากของยา n · "us:ชื่อยา" ระบุยาเอง */
+const sr39 = (L, n) => (L && L.length ? `<small class="sr39">อ้างอิง: ${L.map((k) => { const [c, d] = k.split(":"), m = c === "us" && (d || Object.keys(LB39).filter((x) => (n || "").startsWith(x)).sort((a, b) => b.length - a.length)[0]); return m ? a39("ฉลาก " + m, "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=" + LB39[m]) : a39(SRC39[c][0], SRC39[c][1]); }).join(" · ")}</small>` : "");
+const u39 = (t) => (t ? `<small class="u39">ไม่พบแหล่งอ้างอิง: ${t}</small>` : "");
+const q39 = (t) => (t ? `<p class="q39"><b>รอยืนยัน</b> ${t}</p>` : "");
+const list39 = () => EXT39.filter((d) => {
+  const c = EM39.c, k = nz39(EM39.q);
+  return (c === "all" || c === d.v || c === d.t || (c === "mab" && d.hs) || (c === "q" && d.q)) && (!EM39.q.trim() || (k && nz39([d.n, d.a, d.g].join(" ")).includes(k)));
+});
+function grid39() {
+  const L = list39();
+  $("#eg39").innerHTML = L.length
+    ? L.map((d) => `<article class="x39 ${d.t}"><div class="h39"><h3>${d.n}</h3><span class="v39 ${VL39[d.v][1]}">${VL39[d.v][0]}</span><span class="t39 ${d.t}">${d.w || "ตามอาการ (เน้น IRR)"}</span></div><small class="m">${d.g}</small><p>${d.d}</p>${q39(d.q)}${sr39(d.s, d.n)}${u39(d.u)}</article>`).join("")
+    : `<p class="w">ไม่พบ "${esc(EM39.q)}" ในรายการนี้ ให้ทำ 6 ขั้นตอนด้านบน แจ้งแพทย์และเภสัชกร แล้วเปิด Monograph ของยา อย่าเดาว่าประคบเย็นหรืออุ่น</p>`;
+  document.querySelectorAll("[data-c39]").forEach((b) => { b.classList.toggle("on", b.dataset.c39 === EM39.c); b.setAttribute("aria-pressed", b.dataset.c39 === EM39.c); });
+}
+function vEmg39() {
+  const n = EXT39.filter((d) => d.q).length + CARD39.filter((c) => c.q).length + STEP39.filter((s) => s[2]).length;
+  return `<div class="card r39"><div><h2>สงสัยยารั่วหรือผู้ป่วยมีอาการผิดปกติระหว่างให้ยา</h2><p>หยุดยาเคมีบำบัดทันที · ประเมินผู้ป่วยและแจ้งแพทย์ทันที · บันทึกเหตุการณ์และเวลาที่เกิดเหตุ</p></div><button type="button" class="b" data-rn39>สร้างข้อความแจ้งเตือนด่วน</button></div>
+<p class="n39"><b>ไม่ใช่คำสั่งการรักษา</b> ใช้ร่วมกับแนวทางของโรงพยาบาลและคำสั่งแพทย์ทุกครั้ง · กล่อง "รอยืนยัน" ${n} จุด คือข้อที่เอกสารอ้างอิงไม่ตรงกับคู่มือเดิมหรือเพิ่มเข้ามา ต้องให้เภสัชกรตรวจก่อนยึดใช้</p>
+<div class="card"><h2>6 ขั้นตอนเมื่อสงสัย Extravasation</h2><ol class="s39">${STEP39.map((s) => `<li><h3>${s[0]}</h3><p>${s[1]}</p>${q39(s[2])}${sr39(s[3])}${u39(s[4])}</li>`).join("")}</ol></div>
+<div class="card"><h2>ประคบเย็นหรืออุ่น และระดับความเสี่ยง</h2><input id="eq39" type="search" autocomplete="off" value="${esc(EM39.q)}" placeholder="ค้นหาชื่อยา เช่น Oxaliplatin, Doxorubicin" aria-label="ค้นหาชื่อยา"><div class="f39">${FL39.map(([k, t]) => `<button type="button" class="b s" data-c39="${k}">${t}</button>`).join("")}</div><div class="g39" id="eg39" aria-live="polite"></div></div>
+<div class="card"><h2>ภาวะฉุกเฉินอื่นระหว่างและหลังให้ยา</h2><div class="g39 two">${CARD39.map((c) => `<article class="x39"><h3>${c.h}</h3><small class="m">${esc(c.m)}</small><ul>${c.L.map((x) => `<li>${x}</li>`).join("")}</ul>${q39(c.q)}${sr39(c.s)}${u39(c.u)}</article>`).join("")}</div></div>
+<div class="card" id="rf39"><h2>เอกสารอ้างอิง</h2><p class="n39">เปิดอ่านเมื่อ 2 ม.ค. 2570 · ข้อที่ขึ้น "ไม่พบแหล่งอ้างอิง" มาจากต้นฉบับ แต่ไม่พบในเอกสารเหล่านี้</p><ol>${Object.values(SRC39).map((x) => `<li>${a39(x[2], x[1])}${x[3] ? ` <span class="m">(${x[3]})</span>` : ""}</li>`).join("")}</ol></div>`;
+}
+function bEmg39() {
+  grid39();
+  $("#eq39").oninput = (e) => { EM39.q = e.target.value; grid39(); };
+  document.querySelectorAll("[data-c39]").forEach((b) => (b.onclick = () => { EM39.c = b.dataset.c39; grid39(); }));
+  $("[data-rn39]").onclick = () => { HO39.m = "renotify"; HO39.ok = HO39.er = ""; S.tab = "ho39"; render(); scrollTo(0, 0); };
+}
+
+/* ---------- แบบฟอร์มส่งต่อเวร ---------- */
+const HM39 = { new: ["รายใหม่", "📩 แจ้งส่งต่อผู้ป่วยรายใหม่"], old: ["รายเก่า (ต่อเนื่อง)", "📩 แจ้งส่งต่อผู้ป่วยรายเก่า"], adm: ["ผู้ป่วยใน (Admit)", "🏥 แจ้งผู้ป่วยใน (Admit เคมีบำบัด)"], renotify: ["แจ้งเตือนด่วน / Renotify", "🚨 แจ้งเตือนด่วน / Renotify แพทย์"] };
+const NS39 = "ยังไม่ระบุ ⚠", RT39 = [NS39, "ตาม Protocol", "OCPA (ข้าราชการ)", "Out of protocol (สปสช.)", "Self pay (ชำระเงินเอง)"], OC39 = [NS39, "อนุมัติแล้ว ✓", "รอตรวจสอบผลอนุมัติ", "ยังไม่อนุมัติ ⚠"], CN39 = [NS39, "ลงนามแล้ว ✓", "ยังไม่ลงนาม ⚠", "ใช้ใบเดิม"],
+  TG39 = ["เปิดเส้นแล้ว", "พร้อมผลิตยา", "ผลเลือดผ่านเกณฑ์", "ต้องใช้ Non-PVC / Filter 0.22 µm", "ระวัง Vesicant / Extravasation", "V/S q15 min ×4", "Re-check OCPA ก่อนผลิต", "สงสัย Extravasation หยุดยาแล้ว"];
+const new39 = (m) => ({ m: m || "new", id: "", ward: "", rt: NS39, oc: NS39, cn: NS39, cy: "", reg: "", lab: "", vs: "", note: "", pt: "", ps: "", ok: "", er: "" });
+let HO39 = new39();
+const dg39 = (s) => String(s).replace(/[๐-๙]/g, (c) => "๐๑๒๓๔๕๖๗๘๙".indexOf(c));
+/* HN ย่อ: 4 หลักท้าย เพิ่มหลักจนไม่ซ้ำกับผู้ป่วยรายอื่นในทะเบียน แต่ไม่แสดงครบทั้งเลข */
+function hn39(hn) {
+  const d = String(hn).replace(/\D/g, ""), O = S.pts.filter((p) => p.hn !== hn).map((p) => String(p.hn).replace(/\D/g, ""));
+  let n = Math.min(4, Math.max(1, d.length - 1));
+  while (n < d.length - 1 && O.some((x) => x.endsWith(d.slice(-n)))) n++;
+  return "HN xxx" + d.slice(-n);
+}
+function today39() {
+  const t = todayIso(), H = new Map();
+  S.vis.filter((v) => v.date === t && given(v)).forEach((v) => H.set(v.hn, 1));
+  dueList().filter((a) => a.due === t).forEach((a) => H.set(a.p.hn, 1));
+  return [...H.keys()].map(pt36).filter(Boolean);
+}
+function fill39(hn) {
+  const p = pt36(hn), t = todayIso();
+  if (!p) return;
+  const V = S.vis.filter((v) => v.hn === hn && given(v) && v.date <= t).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : (b.at || 0) - (a.at || 0))), v = V[0], now = v && v.date === t, k = st36(p), N = [], W = [];
+  const o = new39(), cy = v && String(v.cy || "").replace(/^c/i, "").trim();
+  o.id = hn39(hn);
+  o.pt = p.hn;
+  o.reg = (now && v.pc) || p.pc || (v && v.pc) || "";
+  if (now && cy) o.cy = "C" + cy + (v.cd ? "D" + v.cd : "");
+  o.m = HO39.m === "renotify" ? "renotify" : ty39(now ? v : null, o.reg) === "IPD" ? "adm" : now ? (cy === "1" ? "new" : "old") : V.length ? "old" : "new";
+  if (o.m === "adm") o.ward = "ห้องเบอร์ 16 / ตึกผู้ป่วยใน";
+  if (v) {
+    const L = [], f = (x, d) => (x != null && x !== "" && isFinite(x) ? (+x).toLocaleString("en-US", { maximumFractionDigits: d }) : "");
+    [["ANC ", f(v.anc, 0), ""], ["Plt ", f(v.plt, 0), ""], ["BSA ", f(v.bsa, 2), " m²"], ["CrCl ", f(v.crcl, 1), " mL/min"]].forEach((x) => x[1] && L.push(x.join("")));
+    if (L.length) o.lab = `${L.join(" / ")} (${now ? "visit วันนี้" : "visit " + fmtBE(v.date)})`;
+    if (!now) W.push(`ไม่มี visit ของวันนี้ ค่า Lab เป็นของ ${fmtBE(v.date)} ให้กรอก Cycle และ Lab รอบนี้เอง`);
+  } else W.push("ยังไม่มี visit ในแอป ให้กรอก Cycle และ Lab เอง");
+  const D = now && v.orders && v.orders.length ? v.orders.filter((x) => x.on !== false) : [], nm = (x) => String(x.n || (DRUGS[x.di] || [""])[0]).replace(/\s+[\d.,]+.*$/, ""), un = (F) => [...new Set(D.filter(F).map(nm))].join(", ");
+  const ve = un((x) => (RX14[gk(nm(x))] || {}).ves === "Vesicant"), fi = un((x) => /filter/i.test(x.rt || "")), ox = un((x) => /^oxaliplatin/i.test(nm(x)));
+  if (ve) N.push("ระวัง Vesicant: " + ve);
+  if (fi) N.push("ใช้ filter: " + fi);
+  if (ox) N.push("Oxaliplatin ใช้ D5W เท่านั้น ห้าม NSS");
+  o.note = N.join(" · ");
+  if (k) W.push(`สถานะผู้ป่วยในแอป: ${ST36[k].t} ตรวจสอบก่อนส่ง`);
+  o.ps = W.join(" · ");
+  HO39 = o;
+  render();
+}
+const ty39 = (v, reg) => (v && v.ty) || (PROT[reg] || {}).g || "";
+const c39 = (s) => String(s || "").replace(/\s+/g, " ").trim();
+function msg39() {
+  const h = HO39, hm = hm26(Date.now()), L = [`${HM39[h.m][1]} (${hm})`, "หน่วยเคมีบำบัด รพ.อรัญประเทศ", "-------------------------"];
+  L.push("• อ้างอิง: " + (c39(h.id) || "(ระบุรหัสย่อ/เตียง)") + (c39(h.ward) ? " | " + c39(h.ward) : ""));
+  L.push("• สิทธิ: " + h.rt + (/OCPA/.test(h.rt) ? " — ผลอนุมัติ: " + h.oc : ""));
+  if (c39(h.reg) || c39(h.cy)) L.push(`• สูตรยา: ${c39(h.reg) || "-"}${c39(h.cy) ? ` (${c39(h.cy)})` : ""}`);
+  if (h.m !== "renotify") L.push("• Inform consent: " + h.cn);
+  if (c39(h.lab)) L.push("• Lab/คำนวณ: " + c39(h.lab));
+  if (c39(h.vs)) L.push("• V/S และสถานะ: " + c39(h.vs));
+  if (c39(h.note)) L.push("• หมายเหตุ: " + c39(h.note));
+  if (h.m === "renotify") L.push("⚠ กรุณาประเมิน/ตอบกลับด่วน");
+  L.push("-------------------------", "(โปรดตรวจสอบกับ Doctor order และต้นฉบับก่อนดำเนินการ)");
+  return L.join("\n");
+}
+/* e = ต้องแก้ก่อนคัดลอก · w = เตือน กดซ้ำเพื่อยืนยัน */
+function chk39() {
+  const h = HO39, e = [], w = [], T = dg39(["id", "ward", "reg", "cy", "lab", "vs", "note"].map((k) => c39(h[k])).join(" | ")), lo = T.toLowerCase();
+  if (!c39(h.id)) e.push("ใส่รหัสย่อ HN หรือเตียง");
+  if (h.m === "renotify" ? !c39(h.note) : !c39(h.reg)) e.push(h.m === "renotify" ? "ใส่เหตุการณ์ที่ต้องแจ้งในหมายเหตุ" : "ใส่สูตรยา");
+  const R = (T.match(/\d[\d -]*\d/g) || []).map((x) => x.replace(/\D/g, "")), H = new Set(S.pts.map((p) => hk23(p.hn)).filter((x) => x.length > 4));
+  if (R.some((x) => x.length === 13)) e.push("มีเลข 13 หลักคล้ายเลขบัตรประชาชน ให้ลบออก");
+  if (R.some((x) => H.has(hk23(x)))) e.push("มี HN เต็มของผู้ป่วยในทะเบียน ให้ใช้ HN ย่อ");
+  const bare = (s) => String(s || "").toLowerCase().replace(/^(นางสาว|น\.\s?ส\.|นาง|นาย|ด\.\s?[ชญ]\.|เด็กชาย|เด็กหญิง|คุณ)\s*/, "").trim().split(/\s+/).filter((x) => x.length > 1);
+  if (S.pts.some((p) => { const n = bare(p.nm); return n.length > 1 && n.every((x) => lo.includes(x)); })) e.push("มีชื่อ-นามสกุลของผู้ป่วยในทะเบียน ให้ลบออก");
+  else if (/(นางสาว|น\.\s?ส\.|นาย|นาง|ด\.\s?[ชญ]\.|คุณ)\s*(?!แพทย์|พยาบาล|หมอ|ภาพ)[ก-๙]{2,}/.test(T)) w.push("อาจมีชื่อบุคคลในข้อความ");
+  if (h.m !== "renotify" && !c39(h.cy)) w.push("ยังไม่ได้ใส่ Cycle/Day");
+  if (h.m !== "renotify" && (h.rt === NS39 || h.cn === NS39 || (/OCPA/.test(h.rt) && h.oc === NS39))) w.push("สิทธิ ผลอนุมัติ หรือ Inform consent ยังไม่ระบุ");
+  return { e, w };
+}
+function prev39() {
+  if (!$("#hp39")) return;
+  $("#hp39").textContent = msg39();
+  $("#ho39 [data-o39]").hidden = !/OCPA/.test(HO39.rt);
+  if (HO39.ok && HO39.ok !== sig39()) { HO39.ok = ""; say39(""); }
+}
+/* เก็บข้อความเตือนไว้ใน HO39 เพื่อไม่ให้หายเมื่อหน้าถูกวาดใหม่จากการซิงก์ */
+const say39 = (t) => { HO39.er = t; const e = $("#he39"); if (e) e.innerHTML = t; };
+const sig39 = () => JSON.stringify([HO39.m, HO39.id, HO39.ward, HO39.rt, HO39.oc, HO39.cn, HO39.cy, HO39.reg, HO39.lab, HO39.vs, HO39.note]);
+/* ผ่านการตรวจแล้วคืน true · คำเตือนต้องกดซ้ำ และต้องกดใหม่ถ้าแก้ข้อความ */
+function pass39() {
+  const { e, w } = chk39();
+  if (e.length) { HO39.ok = ""; say39(`<p class="e">ยังคัดลอกไม่ได้: ${e.join(" · ")}</p>`); return false; }
+  if (w.length && HO39.ok !== sig39()) { HO39.ok = sig39(); say39(`<p class="w">${w.join(" · ")} ถ้าตรวจแล้วและต้องการใช้ตามนี้ กดอีกครั้ง</p>`); return false; }
+  say39("");
+  return true;
+}
+async function copy39() {
+  prev39();
+  if (!pass39()) return;
+  const t = msg39();
+  let ok = false;
+  try { await navigator.clipboard.writeText(t); ok = true; } catch (x) {
+    const a = document.createElement("textarea");
+    a.value = t; a.style.cssText = "position:fixed;left:-9999px"; document.body.appendChild(a); a.select();
+    try { ok = document.execCommand("copy"); } catch (y) {}
+    a.remove();
+  }
+  if (ok) toast17("คัดลอกแล้ว วางในกลุ่ม LINE และตรวจอีกครั้งก่อนส่ง");
+  else say39('<p class="e">เบราว์เซอร์ไม่ให้คัดลอก ให้ลากเลือกข้อความด้านบนแล้วคัดลอกเอง</p>');
+}
+function find39() {
+  const q = $("#hq39").value.trim(), L = q ? pts38(q).slice(0, 8) : [];
+  $("#hr39").innerHTML = q ? (L.length ? L.map((p) => `<button type="button" class="b s" data-h39="${esc(p.hn)}">${esc(p.nm)} · HN ${esc(p.hn)}</button>`).join("") : '<span class="m">ไม่พบผู้ป่วย กรอกเองด้านล่างได้</span>') : "";
+}
+function vHo39() {
+  const h = HO39, T = today39(), sel = (k, L) => `<select data-f39="${k}" id="h39${k}">${L.map((x) => `<option${x === h[k] ? " selected" : ""}>${x}</option>`).join("")}</select>`, inp = (k, l, ph, x = "") => `<div class="${x}"><label for="h39${k}">${l}</label><input id="h39${k}" data-f39="${k}" maxlength="200" autocomplete="off" value="${esc(h[k])}" placeholder="${ph}"${k === "reg" ? ' list="hl39"' : ""}></div>`;
+  return `<div class="o39" id="ho39"><div class="card"><div class="t17"><h2>แบบฟอร์มส่งต่อเวร</h2><button type="button" class="b s" id="hc39">ล้างฟอร์ม (รายถัดไป)</button></div>
+<p class="n39">ไม่บันทึกข้อความลงเครื่องหรือคลาวด์ · ใช้ HN ย่อหรือเลขเตียง ห้ามใส่ชื่อ-นามสกุลหรือเลขบัตรประชาชน</p>
+<label for="hq39">ดึงข้อมูลจากผู้ป่วยในแอป</label><input id="hq39" type="search" autocomplete="off" placeholder="พิมพ์ชื่อหรือ HN"><div class="f39" id="hr39"></div>
+${T.length ? `<small class="m">ผู้ป่วยวันนี้</small><div class="f39">${T.map((p) => `<button type="button" class="b s${p.hn === h.pt ? " on" : ""}" data-h39="${esc(p.hn)}">${esc(p.nm)}</button>`).join("")}</div>` : ""}
+${h.ps ? `<p class="w" id="hw39">${esc(h.ps)}</p>` : ""}
+<label>ประเภทข้อความ</label><div class="f39">${Object.entries(HM39).map(([k, v]) => `<button type="button" class="b s${k === h.m ? " on" : ""}" aria-pressed="${k === h.m}" data-m39="${k}">${v[0]}</button>`).join("")}</div>
+<div class="i39">${inp("id", "รหัสย่อ HN / เตียง", "เช่น เตียง 2 / HN xxx1234")}${inp("ward", "หน่วยงาน / จุดส่งต่อ", "เช่น OPD Med Onco / ห้องเบอร์ 16")}
+<div><label for="h39rt">สิทธิ์การรักษา</label>${sel("rt", RT39)}</div><div data-o39><label for="h39oc">ผลอนุมัติ OCPA</label>${sel("oc", OC39)}</div><div><label for="h39cn">Inform consent</label>${sel("cn", CN39)}</div>
+${inp("cy", "Cycle / Day", "เช่น C1D1")}${inp("reg", "สูตรยา (Regimen)", "เช่น mFOLFOX6, AC", "full")}${inp("lab", "ผล Lab / ค่าคำนวณ", "เช่น ANC 2,400 / Plt 180,000 / BSA 1.66 m²", "full")}${inp("vs", "V/S และสถานะผู้ป่วย", "เช่น V/S ปกติ · เปิดเส้นแล้ว", "full")}
+<div class="full"><label for="h39note">หมายเหตุ${h.m === "renotify" ? " (เหตุการณ์และเวลาที่เกิด)" : ""}</label><textarea id="h39note" data-f39="note" rows="3" maxlength="600">${esc(h.note)}</textarea><div class="f39">${TG39.map((t) => `<button type="button" class="b s" data-g39="${t}">+ ${t}</button>`).join("")}</div></div></div>
+<datalist id="hl39">${Object.keys(PROT).filter((k) => !/แบบฟอร์มว่าง/.test(k)).map((k) => `<option value="${esc(k)}">`).join("")}</datalist></div>
+<div class="card p39"><h2>ข้อความสำหรับ Group LINE</h2><pre id="hp39"></pre><div id="he39" role="status" aria-live="polite">${h.er}</div><div class="f39"><button type="button" class="b" id="hy39">คัดลอกข้อความ</button><button type="button" class="b s" id="hs39">แชร์</button></div>
+<p class="m">แอปไม่ได้ส่งเข้า LINE ให้เอง ต้องวางในกลุ่มและกดส่งเอง เวลาในข้อความมาจากนาฬิกาเครื่อง</p></div></div>`;
+}
+function bHo39() {
+  const r = $("#ho39");
+  prev39();
+  r.querySelectorAll("[data-f39]").forEach((e) => (e.oninput = e.onchange = () => { HO39[e.dataset.f39] = e.value; prev39(); }));
+  $("#hq39").oninput = find39;
+  r.onclick = (v) => {
+    const b = v.target.closest("button");
+    if (!b) return;
+    const d = b.dataset;
+    if (d.h39) fill39(d.h39);
+    else if (d.m39) { HO39.m = d.m39; HO39.ok = HO39.er = ""; render(); }
+    else if (d.g39) { const n = $("#h39note"); if (!n.value.includes(d.g39)) { n.value = (n.value.trim() ? n.value.trim() + " · " : "") + d.g39; HO39.note = n.value; prev39(); } }
+    else if (b.id === "hc39") { HO39 = new39(HO39.m === "renotify" ? "new" : HO39.m); render(); toast17("ล้างฟอร์มแล้ว พร้อมกรอกรายถัดไป"); }
+    else if (b.id === "hy39") copy39();
+    else if (b.id === "hs39") { prev39(); if (navigator.share) { if (pass39()) navigator.share({ text: msg39() }).catch(() => {}); } else copy39(); }
+  };
+}
+TABS.emg39 = NM18.emg39 = "คู่มือฉุกเฉิน";
+TABS.ho39 = NM18.ho39 = "ส่งต่อเวร";
+NAV18.find((g) => g[0] === "care")[3].unshift("emg39", "ho39");
+{
+  const _d = bDash;
+  bDash = function () {
+    _d.apply(this, arguments);
+    const g = $("#app .bn17");
+    if (g) g.insertAdjacentHTML("beforebegin", '<div class="d39 noprint"><button type="button" class="b er39" data-s18="emg39">ฉุกเฉิน: ยารั่ว แพ้ยา ไข้</button><button type="button" class="b s" data-s18="ho39">ส่งต่อเวร / Group LINE</button></div>');
+  };
+  /* ข้อมูลใหม่จากเครื่องอื่นไม่วาดหน้าทับระหว่างพิมพ์ */
+  const _s = snap20;
+  snap20 = function () { const a = document.activeElement; if ((S.tab === "ho39" || S.tab === "emg39") && a && a.matches && a.matches("#app input,#app textarea,#app select")) return; return _s.apply(this, arguments); };
+  const clear39 = () => { HO39 = new39(); const f = $("#ho39"); if (f) f.remove(); };
+  const _c = clScreen;
+  clScreen = function () { clear39(); return _c.apply(this, arguments); };
+  const _l = lockNow;
+  lockNow = async function () { clear39(); return _l.apply(this, arguments); };
+  const e = document.createElement("style");
+  e.id = "css39";
+  e.textContent = `@media screen{.r39{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between;border:2px solid var(--bad)}.r39 h2{color:var(--bad);margin:0}.r39 p{margin:4px 0 0}.r39 .b,.d39 .er39{background:#b3261e;color:#fff}
+.n39{font-size:16px;margin:0 2px 14px;color:var(--mu)}.n39 b{color:var(--tx)}.card .n39{margin:0 0 12px}
+.s39{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.s39 li{counter-increment:s;background:var(--pl);border-radius:16px;padding:14px 16px}.s39 h3{margin:0;font-size:18px}.s39 h3::before{content:counter(s);display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:#b3261e;color:#fff;margin-right:9px}.s39 p{margin:8px 0 0}
+.f39{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.f39:empty{display:none}.f39 .b{min-height:40px;text-align:left}#eq39,#hq39{width:100%}
+.g39{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}.g39.two{grid-template-columns:repeat(2,minmax(0,1fr))}.x39{border:1px solid var(--bd);border-radius:16px;padding:14px 16px;min-width:0;overflow-wrap:anywhere}.x39 h3{margin:0;font-size:19px}.x39 p{margin:6px 0 0}.x39 ul{margin:8px 0 0;padding-left:20px}.x39 li{margin-bottom:6px}.h39{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}.h39 h3{flex:1 1 100%}
+.v39,.t39{border-radius:99px;padding:3px 12px;font-size:16px;font-weight:700}.v39{border:1.5px solid currentColor}.v39.e{color:var(--bad)}.v39.a{color:var(--wn)}.v39.n{color:var(--mu)}.t39.cold{background:#1d5fa8;color:#fff}.t39.warm{background:#a8420a;color:#fff}.t39.none{background:var(--pl);color:var(--tx)}
+.q39{border:1.5px dashed var(--wn);border-radius:12px;padding:8px 12px;font-size:16px}.q39 b{color:var(--wn)}.sr39{display:block;margin-top:8px;color:var(--mu)}.sr39 a,#rf39 a{color:var(--pr)}.u39{display:block;margin-top:6px;color:var(--wn);font-weight:600}#rf39 ol{margin:0;padding-left:24px}#rf39 li{margin-bottom:8px;overflow-wrap:anywhere}
+.o39{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}.o39>.card{margin:0}.p39{position:sticky;top:12px}.i39{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}.i39 .full{grid-column:1/-1}.i39 input,.i39 select,.i39 textarea{width:100%;box-sizing:border-box}.i39 textarea{font:inherit;border:1px solid var(--bd);border-radius:12px;padding:9px 11px;background:var(--card);color:var(--tx)}.i39 [hidden]{display:none}
+#hp39{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:var(--pl);border-radius:16px;padding:14px 16px;margin:0 0 10px;user-select:text}.d39{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+@media(max-width:1100px){.s39,.g39{grid-template-columns:repeat(2,minmax(0,1fr))}.o39{grid-template-columns:minmax(0,1fr)}.p39{position:static}}@media(max-width:699px){.s39,.g39,.g39.two,.i39{grid-template-columns:minmax(0,1fr)}}}`;
   document.head.appendChild(e);
 }
 
@@ -7617,6 +7901,441 @@ function make38() {
 .bt38{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.bt38.hi .b{background:#633974;color:#fff}.pr38{margin-top:8px;border-top:1px solid var(--bd);padding-top:10px}.ls38{display:grid;gap:8px}.ls38 button{font:inherit;color:inherit;text-align:left;border:0;border-radius:14px;background:var(--pl);padding:10px 14px;cursor:pointer}.ls38 small{display:block;color:var(--mu)}.nm38{font:inherit;font-weight:700;color:var(--pr);background:none;border:0;padding:4px 0;text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 #bw38 form{display:flex;gap:8px;padding:12px;background:var(--card);border-top:1px solid var(--bd)}#bi38{flex:1;min-width:0}
 @media(max-width:699px){#bot38{right:10px;bottom:calc(88px + env(safe-area-inset-bottom,0px))}#bb38 svg{width:56px;height:56px}#bb38 span{font-size:14px;padding:0 9px}#bw38{height:calc(100dvh - 200px)}body:has(#bw38:not([hidden])) #bb38{display:none}#bw38:not([hidden]){height:calc(100dvh - 120px)}}}`;
+  document.head.appendChild(e);
+}
+
+/* ===== v40 (2027-01-02): ใช้แอปก่อนแล้วค่อยเข้าสู่ระบบ (แบบ ARH Pharmacy Dashboard) · เมนูใหญ่และหนาขึ้น · น้องพร้อมหน้าตาเดียวกับ Dashboard ตอบเป็นกราฟ ตาราง และปุ่ม =====
+   ก่อนเข้าสู่ระบบ: init ยังไม่ทำงาน S ไม่มีข้อมูลผู้ป่วย และไม่อ่านหรือเขียนที่เก็บข้อมูลใด (LS ใช้หน่วยความจำชั่วคราว) ฟังก์ชันบันทึกทุกตัวพาไปเข้าสู่ระบบ
+   หน้าที่มีข้อมูลผู้ป่วยหรือบันทึกที่ใช้ร่วมกันแสดงการ์ดเข้าสู่ระบบแทน · เมื่อเข้าสู่ระบบ ค่าที่กรอกไว้ก่อนหน้าถูกล้างทั้งหมด กันค่าไปติดผู้ป่วยผิดคน */
+const OPEN40 = new Set(["dash", "calc", "drug", "guide"]); /* หน้าที่เปิดได้ก่อนเข้าสู่ระบบ · บล็อกอื่นเพิ่มได้ทาง window.OPEN39 */
+const G40 = { on: false, m: new Map(), snap: null, d: null, note: "", want: null };
+const can40 = (t) => !G40.on || OPEN40.has(t) || (Array.isArray(window.OPEN39) && window.OPEN39.includes(t));
+const KEY40 = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.500" width="14" height="9.500" rx="2.500"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500M12 14.500v2"/></svg>';
+
+/* ---------- ที่เก็บข้อมูลก่อนเข้าสู่ระบบ: หน่วยความจำของหน้านี้เท่านั้น ---------- */
+{
+  const { getItem: g, setItem: s, removeItem: r } = LS;
+  LS.getItem = function (k) { return G40.on ? (G40.m.has(k) ? G40.m.get(k) : null) : g.apply(LS, arguments); };
+  LS.setItem = function (k, v) { return G40.on ? void G40.m.set(k, String(v)) : s.apply(LS, arguments); };
+  LS.removeItem = function (k) { return G40.on ? void G40.m.delete(k) : r.apply(LS, arguments); };
+}
+const no40 = (f) => function () { if (!G40.on) return f.apply(this, arguments); ask40(S.tab); return Promise.reject(new Error("ต้องเข้าสู่ระบบก่อนบันทึก")); };
+savePt = no40(savePt); saveVis = no40(saveVis); savePc = no40(savePc); saveSt = no40(saveSt); v13Set = no40(v13Set); vsSave = no40(vsSave); vsBudSave = no40(vsBudSave); printDoc = no40(printDoc); saveFile = no40(saveFile);
+
+function guest40() {
+  if (G40.on) return;
+  G40.snap = structuredClone(S);
+  G40.on = true;
+  document.body.classList.add("pub37", "g40");
+  if (!$("#li37")) { const b = document.createElement("button"); b.id = "li37"; b.type = "button"; b.dataset.li37 = ""; b.textContent = "เข้าสู่ระบบ"; $("#th14").before(b); }
+  S.tab = "dash";
+  padSt();
+  make38();
+  render();
+}
+function leave40() {
+  if (!G40.on) return;
+  const t = S.tab;
+  clear38();
+  G40.on = false;
+  G40.m.clear();
+  Object.keys(S).forEach((k) => delete S[k]);
+  Object.assign(S, G40.snap);
+  G40.snap = G40.d = null;
+  DR26.clear();
+  VW26 = LG26 = null;
+  PN26 = {};
+  $("#app").onclick = null;
+  $("#app").innerHTML = "";
+  document.body.classList.remove("g40");
+  if (!P37.tab) P37.tab = t; /* กลับมาหน้าที่เปิดค้างไว้ */
+}
+/* เปิดแบบฟอร์มเข้าสู่ระบบ ถ้าฐานข้อมูลยังเชื่อมไม่เสร็จ จะเปิดให้เองเมื่อพร้อม */
+function ask40(tab) {
+  if (P37.open) return open37(tab || "");
+  G40.want = tab || "";
+  clScreen('<p class="info">กำลังเชื่อมต่อฐานข้อมูล…</p><form hidden></form>');
+}
+const lock40 = (t) => `<div class="card lk40"><span class="ic40">${KEY40}</span><h2>${esc((t === "pt" && "ผู้ป่วย") || NM18[t] || TABS[t] || "")}</h2><p>${{ pt: "รายชื่อ วันนัด ยากิน และเอกสารผู้ป่วย", ho39: "แบบฟอร์มส่งต่อเวร ใช้ข้อมูลผู้ป่วย", shs: "สถานะและสิทธิของผู้ป่วย", ora: "รายการจ่ายยากิน", naf: "เอกสารผู้ป่วย", cal: "นัดของผู้ป่วย", st: "ยอดคงเหลือและ Lot ที่ใช้ร่วมกันทุกเครื่อง", vshare: "ขวดยาที่เปิดอยู่ ใช้ร่วมกันทุกเครื่อง", pc: "บันทึกบริบาลของผู้ป่วย", rp: "รายงานการใช้ยาและ Intervention", conn: "บัญชีผู้ใช้ เกณฑ์เตือน และการสำรองข้อมูล" }[t] || "ข้อมูลที่ใช้ร่วมกันทุกเครื่อง"}</p><p class="m">เข้าสู่ระบบเพื่อดูข้อมูลที่ใช้ร่วมกันทุกเครื่อง</p><button type="button" class="b" data-li37="${esc(t)}">เข้าสู่ระบบ</button></div>`;
+const tip40 = { calc: "ทดลองคำนวณได้โดยไม่บันทึกและไม่พิมพ์ ใช้ขนาดขวดและเกณฑ์เตือนตั้งต้น ไม่ได้เทียบกับ cycle ก่อน และไม่คำนวณ CrCl กับ AUC เพราะต้องใช้อายุและเพศ <b>ก่อนเตรียมยาจริงต้องเข้าสู่ระบบ</b>", drug: "ตารางนี้เป็นค่าตั้งต้นของแอป ค่าที่ รพ. แก้ไว้จะแสดงหลังเข้าสู่ระบบ" };
+{
+  const _r = render;
+  render = function () {
+    if (!G40.on) return _r.apply(this, arguments);
+    S.hn = "";
+    _r.apply(this, arguments);
+    const a = $("#app"), t = S.tab, sub = $("#sub18");
+    document.body.dataset.t40 = t;
+    if (!can40(t) || t === "dash") {
+      a.onclick = null;
+      a.innerHTML = t === "dash" ? '<section id="pub37" class="noprint"></section>' : lock40(t);
+      if (sub) a.prepend(sub);
+      if (t === "dash") draw40();
+    } else {
+      if (tip40[t]) { const e = document.createElement("div"); e.className = "gs40 noprint"; e.innerHTML = `<span>${tip40[t]}</span><button type="button" class="b" data-li37="${t}">เข้าสู่ระบบ</button>`; sub ? sub.after(e) : a.prepend(e); }
+      if (t === "calc") { const h = a.querySelector(".card h2"), i = $("#lab14"); if (h) h.textContent = "วันที่และสูตร BSA"; if (i && /เลือกผู้ป่วย/.test(i.textContent)) i.hidden = true; }
+      if (t === "drug") a.querySelectorAll("input:not([type=search]),select,textarea").forEach((e) => (e.disabled = true));
+    }
+  };
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-tb40]"); if (b) { S.tab = b.dataset.tb40; render(); scrollTo(0, 0); } });
+}
+
+/* ---------- หน้าภาพรวมก่อนเข้าสู่ระบบ: อยู่ในหน้า "ภาพรวม" ของเมนูปกติ ---------- */
+{
+  const _v = vPub37;
+  vPub37 = function () {
+    const h = _v.apply(this, arguments), i = h.indexOf('<div class="card"><div class="t17"><h2>เมนูสำหรับผู้มีบัญชี'),
+      L = [["calc", "คำนวณยา", "ทดลองคำนวณขนาดยา"], ["drug", "บัญชียาและความคงตัว", "ขนาดขวด สารน้ำ อายุหลังผสม"], ["guide", "คำแนะนำผู้ป่วย", "พิมพ์ให้ผู้ป่วยได้"], ...(TABS.emg39 ? [["emg39", "คู่มือฉุกเฉิน", "ยารั่ว แพ้ยา ไข้"]] : []), ["pt", "ผู้ป่วยและนัด", ""], ["st", "คลังยา", ""], ["pc", "บันทึกบริบาล", ""]];
+    return `${i < 0 ? h : h.slice(0, i)}<div class="card"><div class="t17"><h2>เมนูที่ใช้บ่อย</h2></div><div class="lk37">${L.map(([t, n, s]) => `<button type="button" data-tb40="${t}">${can40(t) ? ic17(NI17[grp18(t)[0]] || "calc") : KEY40}<span><b>${n}</b><small>${can40(t) ? s : "ต้องเข้าสู่ระบบ"}</small></span></button>`).join("")}</div></div>`;
+  };
+  const _p = paint37;
+  paint37 = function (d, note) { if (d || note) G40.ld = 1; G40.d = d; G40.note = note; if ($("#pub37")) draw40(1); };
+  var draw40 = (go) => { _p(G40.d, G40.note || ""); if (!go && !G40.d && !G40.note && G40.ld) _p(null, "โหลดยอดรวมไม่ได้"); };
+}
+/* ล็อกเพราะไม่มีการใช้งาน (เครื่องจำบัญชีไว้) = เปิดแบบฟอร์มให้เลย · ออกจากระบบเอง = บอกในหน้าภาพรวม */
+pub37 = function (form, msg, auto) {
+  clUnscreen();
+  P37.open = form;
+  guest40();
+  load37(auto ? "" : msg);
+  clearInterval(P37.tm);
+  P37.tm = setInterval(() => { if (!document.hidden && !$("#lg")) load37(""); }, 15 * 6e4);
+  if (G40.want != null) { const t = G40.want; G40.want = null; open37(t); }
+  else if (msg && auto) open37("", msg);
+};
+const in40 = ["body>header", "#nav", "#app", "#ft14", "#topnote"].join(",");
+{
+  const _s = clScreen, _u = clUnscreen;
+  clScreen = function () {
+    const l = _s.apply(this, arguments);
+    if (G40.on) {
+      l.classList.add("dlg37");
+      document.querySelectorAll(in40).forEach((e) => { e.style.visibility = ""; e.inert = true; });
+      if (!l.querySelector(".cl37")) { const x = document.createElement("button"); x.type = "button"; x.className = "cl37"; x.setAttribute("aria-label", "ปิด กลับไปใช้ต่อโดยไม่เข้าสู่ระบบ"); x.textContent = "×"; x.onclick = shut37; l.querySelector(".lc").append(x); }
+    }
+    return l;
+  };
+  clUnscreen = function () { _u.apply(this, arguments); document.querySelectorAll(in40).forEach((e) => (e.inert = false)); };
+  const _h = shut37;
+  shut37 = function () { G40.want = null; return _h.apply(this, arguments); };
+  const _o = open37;
+  open37 = function (tab) { if (G40.on && !P37.open) return ask40(tab); return _o.apply(this, arguments); };
+}
+/* เปิดแอปให้ใช้ทันที แล้วเชื่อมฐานข้อมูลอยู่เบื้องหลัง · เครื่องที่เพิ่งเข้าสู่ระบบและโหลดหน้าใหม่ เข้าต่อได้เลยเหมือนเดิม */
+clGate = function () {
+  return new Promise(async (done) => {
+    let back = false;
+    try { back = !!sessionStorage.getItem("arh_cloud_ok"); } catch (e) {}
+    if (back) clScreen('<p class="info">กำลังเชื่อมต่อฐานข้อมูลคลาวด์…</p>');
+    else guest40();
+    try {
+      await clLoadSdk();
+      CL.api = clApi();
+      await CL.api.ready;
+    } catch (e) {
+      const er = (m) => { clScreen(`<p class="er">${esc(m || clErr(e))}</p><button id="lgr">ลองใหม่</button>`); $("#lgr").onclick = () => location.reload(); };
+      if (back) return er();
+      P37.open = er;
+      paint37(null, `เชื่อมต่อฐานข้อมูลไม่ได้ (${clErr(e)}) หน้าที่ไม่ใช้ข้อมูลผู้ป่วยยังใช้ได้`);
+      if (G40.want != null) { G40.want = null; er(); }
+      return;
+    }
+    const u = await new Promise((ok) => { const off = CL.api.onUser((x) => { off(); ok(x); }); });
+    const go = async (uid) => {
+      leave40();
+      if (await clProceed(uid)) { end37(); clUnscreen(); done(); }
+    };
+    if (u) return clUnlocked(u.uid) ? go(u.uid) : pub37((m) => clUnlockForm(u, m, () => go(u.uid)), clMsg(), true);
+    let own;
+    try { own = await CL.api.get("meta/owner"); } catch (e) { own = { err: e }; }
+    if (own === null) { leave40(); end37(); P37.tab = ""; clSetupForm(go); }
+    else pub37((m) => clLoginForm(go, m), clMsg() || (own.err ? clErr(own.err) : ""));
+  });
+};
+
+/* ===== น้องพร้อม: ตัวละคร หน้าต่าง และรูปแบบคำตอบชุดเดียวกับ ARH Pharmacy Dashboard (chat.js) =====
+   คำตอบ 1 ข้อ = { m: สีหน้า, s: คำพูด, g: การ์ดกราฟ, h: การ์ดตาราง, x: ปุ่มในการ์ด, b: ปุ่มถามต่อ, t: หัวข้อพิมพ์, pii } */
+const boy40 = (m, hand = 1) => `<svg class="pm40" data-m="${m}" viewBox="0 0 120 120" aria-hidden="true">
+<path d="M20 121c0-20 15-32 40-32s40 12 40 32z" fill="#fff"/><path d="M46 90h28l-14 19z" fill="#7e22ce"/><path d="M46 89 36 95l15 22 9-9zM74 89l10 6-15 22-9-9z" fill="#efe6f7"/><rect x="72" y="106" width="15" height="9" rx="2.500" fill="#db2777"/><path d="M76 110.500h7" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+<path d="M51 76h18v13q-9 8-18 0z" fill="#efb98f"/><circle cx="27.500" cy="55" r="7" fill="#f5c49c"/><circle cx="92.500" cy="55" r="7" fill="#f5c49c"/>
+<path d="M29 46c0-18 13-29 31-29s31 11 31 29v9c0 17-13 28-31 28S29 72 29 55z" fill="#fbd3ae"/>
+<path d="M26 53C19 25 36 8 60 8c26 0 41 17 34 45-4-3-6-8-7-13-9 1-17-2-23-7-7 6-17 9-28 8-1 5-5 10-10 12z" fill="#2d1f38"/><path d="M56 10c-3-5 0-9 6-9-3 2-3 5 0 8z" fill="#2d1f38"/><path d="M44 17c5-3 12-4 18-3" stroke="#6b4b80" stroke-width="3" stroke-linecap="round" fill="none"/>
+<g class="ey"><g class="v hi warn sorry"><ellipse cx="47" cy="56" rx="4.800" ry="6" fill="#2d1f38"/><ellipse cx="73" cy="56" rx="4.800" ry="6" fill="#2d1f38"/><circle cx="48.800" cy="53.500" r="1.800" fill="#fff"/><circle cx="74.800" cy="53.500" r="1.800" fill="#fff"/></g><g class="v think"><ellipse cx="49" cy="53" rx="4.800" ry="6" fill="#2d1f38"/><ellipse cx="75" cy="53" rx="4.800" ry="6" fill="#2d1f38"/><circle cx="51" cy="50.500" r="1.800" fill="#fff"/><circle cx="77" cy="50.500" r="1.800" fill="#fff"/></g></g>
+<g fill="none" stroke="#2d1f38" stroke-width="2.600" stroke-linecap="round"><path class="v hi think" d="M42 46q5-3 10-1M68 45q5-2 10 1"/><path class="v warn" d="M42 43q5-3 10 0M68 43q5-3 10 0"/><path class="v sorry" d="M42 47q5-1 9-4M69 43q4 3 9 4"/></g>
+<ellipse cx="38.500" cy="66" rx="5" ry="3.200" fill="#f59ba7" opacity=".6"/><ellipse cx="81.500" cy="66" rx="5" ry="3.200" fill="#f59ba7" opacity=".6"/>
+<g class="v hi"><path d="M50 66q10 3 20 0-1 11-10 11t-10-11z" fill="#8f2545"/><path d="M54 74q6-4 12 0-3 3-6 3t-6-3z" fill="#f58ba0"/></g><ellipse class="v warn" cx="60" cy="71" rx="4" ry="4.800" fill="#8f2545"/><path class="v think" d="M55 71q5-2 9 0" stroke="#8f2545" stroke-width="2.600" stroke-linecap="round" fill="none"/><path class="v sorry" d="M53 73q7-5 14 0" stroke="#8f2545" stroke-width="2.600" stroke-linecap="round" fill="none"/>
+${hand ? '<g class="wv v hi"><path d="M97 121c4-10 6-17 7-24" stroke="#efe6f7" stroke-width="15" stroke-linecap="round"/><circle cx="105" cy="85" r="8.500" fill="#fbd3ae"/><path d="M99 82l-3-7M103 77l-1-8M108 77l2-8M112 81l5-6" stroke="#fbd3ae" stroke-width="4.600" stroke-linecap="round"/></g>' : ""}</svg>`;
+
+/* ---------- กราฟ: สีเดียวบอกจำนวน มีตัวเลขกำกับ · ตารางอยู่การ์ดถัดไปเสมอ · ไม่พิมพ์กราฟ พิมพ์ตาราง ---------- */
+const n40 = (x) => (+x || 0).toLocaleString("en-US");
+/* แท่งตั้ง L = [{ n, l: ป้ายสั้น, t: ชื่อเต็ม, on: เน้น, q: ถามต่อเมื่อกด }] */
+function col40(h, sub, L, u) {
+  const mx = Math.max(1, ...L.map((x) => x.n)), many = L.length > 14, ev = many ? Math.ceil(L.length / 7) : L.length > 8 ? 2 : 1, z = L.length - 1;
+  return `<h4>${h}</h4>${sub ? `<p class="sb40">${sub}</p>` : ""}<div class="co40${many ? " mn" : ""}" role="img" aria-label="${esc(`${h} ${L.map((x) => `${x.t} ${x.n}`).join(", ")}`)}">${L.map((x, i) => {
+    const s = `<b>${!x.n || (many && x.n !== mx) ? "" : n40(x.n)}</b><i style="height:${(x.n / mx) * 100}%"></i><span>${(z - i) % ev ? "" : esc(x.l)}</span>`, a = `class="${x.on ? "on" : ""}" data-tip="${esc(x.t)}|${n40(x.n)} ${u}"`;
+    return x.q && x.n ? `<button type="button" ${a} data-q38="${esc(x.q)}" aria-label="${esc(`${x.t} ${x.n} ${u}`)}">${s}</button>` : `<div ${a}>${s}</div>`;
+  }).join("")}</div>`;
+}
+/* แท่งนอน L = [[ชื่อ, จำนวน, ถามต่อ]] */
+function bar40(h, L, u, top = 8) {
+  const mx = Math.max(1, ...L.map((x) => x[1])), R = L.slice(top), o = R.reduce((a, x) => a + x[1], 0);
+  return `<h4>${h}</h4><div class="ba40">${[...L.slice(0, top), ...(R.length ? [[`อื่น ๆ ${R.length} รายการ`, o]] : [])].map(([k, n, q]) => `<div data-tip="${esc(k)}|${n40(Math.round(n))} ${u}"><span>${q ? `<button type="button" class="nm38" data-q38="${esc(q)}">${esc(k)}</button>` : esc(k)}</span><b>${n40(Math.round(n))}</b><u><i style="width:${Math.min(100, (n / Math.max(mx, o)) * 100)}%"></i></u></div>`).join("")}</div>`;
+}
+const spl40 = (a, b) => (a + b ? `<h4>OPD / IPD</h4><div class="sp40" data-tip="OPD ${a} ครั้ง|IPD ${b} ครั้ง">${[[a, 1], [b, 2]].filter((x) => x[0]).map(([n, c]) => `<i style="flex:${n};background:var(--c${c})"></i>`).join("")}</div><div class="lg40"><span><i style="background:var(--c1)"></i>OPD <b>${a}</b> ครั้ง</span><span><i style="background:var(--c2)"></i>IPD <b>${b}</b> ครั้ง</span></div>` : "");
+const kpi40 = (L) => `<div class="kp40">${L.map(([n, u, s]) => `<div><b>${n40(n)}</b><span>${u}</span>${s ? `<small>${s}</small>` : ""}</div>`).join("")}</div>`;
+const q40 = (L) => L.map((x) => (Array.isArray(x) ? ask38b(x[1], esc(x[0])) : ask38b(x))).join("");
+const go40 = (t, n) => B38(n, `data-tb40="${t}"`);
+const li40 = (t) => `<button type="button" class="b" data-li37="${t || ""}">เข้าสู่ระบบ</button>`;
+const ymL40 = (ym) => `${MTHF[+ym.slice(5, 7) - 1]} ${+ym.slice(0, 4) + 543}`;
+const ymA40 = (ym, k) => new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7) - 1 + k, 1)).toISOString().slice(0, 7);
+
+/* ---------- เติมกราฟ คำพูด และปุ่มให้คำตอบเดิม (ตัวเลขมาจากฟังก์ชันเดิมทุกค่า) ---------- */
+{
+  const _m = aMon38;
+  aMon38 = function (r) {
+    const o = _m.apply(this, arguments), t = todayIso(), ym = r ? r.m : t.slice(0, 7);
+    if (!ym || ym > t.slice(0, 7)) return { ...o, m: "think", s: ym ? "เดือนนั้นยังมาไม่ถึงครับ" : "ผมสรุปให้ได้ทีละเดือนครับ" };
+    const b = q40([["เดือนก่อนหน้า", `สรุปเดือน${ymL40(ymA40(ym, -1))}`], ...(ym < t.slice(0, 7) ? ["สรุปเดือนนี้"] : []), "สถานะผู้ป่วย", "นัด 7 วัน"]) + go40("rp", "เปิดหน้ารายงาน");
+    if (!o.t) return { ...o, m: "sorry", s: "เดือนนี้ไม่มีงานบันทึกไว้ครับ", b };
+    const d = mon38d(ym), M = Array.from({ length: 6 }, (_, i) => ymA40(ym, i - 5)), srt = (x) => Object.entries(x).sort((a, c) => c[1] - a[1] || (a[0] < c[0] ? -1 : 1)), P = srt(d.pc), D = srt(d.dr);
+    return {
+      ...o, b, s: `เดือน${ymL40(ym)} เตรียมยา <strong>${n40(d.n)} ครั้ง</strong> ให้ผู้ป่วย <strong>${n40(d.pt)} ราย</strong>ครับ`,
+      g: kpi40([[d.n, "ครั้งที่เตรียมยา"], [d.pt, "ผู้ป่วย (ราย)"], [d.vi, "vial ที่ใช้", d.est ? "มีค่าประมาณ" : ""]])
+        + col40("เตรียมยา 6 เดือน", "ครั้ง · กดแท่งเพื่อดูเดือนนั้น", M.map((k) => ({ n: mon38d(k).n, l: MTH[+k.slice(5) - 1], t: ymL40(k), on: k === ym, q: k === ym ? "" : `สรุปเดือน${ymL40(k)}` })), "ครั้ง")
+        + spl40(d.op, d.ip) + (P.length ? bar40("แยกตาม protocol (ครั้ง)", P.map(([k, n]) => [k, n, PROT[k] ? "protocol " + k : ""]), "ครั้ง") : "") + (D.length ? bar40("vial ที่ใช้มากที่สุด", D, "vial") : ""),
+    };
+  };
+  const _d = vDue38;
+  vDue38 = function (L, l, none) {
+    const o = _d.apply(this, arguments), b = q40(["นัดวันนี้", "นัดพรุ่งนี้", "นัด 7 วัน", "นัดเดือนนี้", "เลยนัด"]) + go40("cal", "เปิดปฏิทินนัด");
+    if (!L.length) return { ...o, b, s: `${esc(l)} ${/เลยนัด/.test(l) ? "ไม่มีผู้ป่วยเลยนัด" : "ไม่มีนัด"}ครับ` };
+    const A = L[0].due, Z = L[L.length - 1].due, [f, z] = A < Z ? [A, Z] : [Z, A], n = dDiff(z, f) + 1, C = {};
+    L.forEach((a) => (C[a.due] = (C[a.due] || 0) + 1));
+    return {
+      ...o, b, m: /เลยนัด/.test(l) ? "warn" : "hi", s: `${esc(l)} มี <strong>${L.length} ราย</strong>ครับ${/เลยนัด/.test(l) ? " ควรติดตามตามแนวทางของหน่วยงาน" : ""}`,
+      g: n > 1 && n <= 31 ? col40("จำนวนนัดรายวัน", "ราย · กดแท่งเพื่อดูรายชื่อวันนั้น", Array.from({ length: n }, (_, i) => { const x = addD(f, i); return { n: C[x] || 0, l: n > 10 ? String(+x.slice(8)) : `${WDT[wdOf(x)]} ${+x.slice(8)}`, t: fmtFull(x), on: x === todayIso(), q: /เลยนัด/.test(l) ? "" : `นัด ${+x.slice(8)}/${+x.slice(5, 7)}/${+x.slice(0, 4) + 543}` }; }), "ราย") : "",
+    };
+  };
+  const _p = vProt38;
+  vProt38 = function (n) {
+    const o = _p.apply(this, arguments), P = PROT[n], ds = [...new Set(P.rows.map((r) => DRUGS[r.d] && DRUGS[r.d][0]).filter((x) => x && ST18.some((t) => t.n === x)))];
+    return { ...o, g: plan40(P), s: `protocol <strong>${esc(n)}</strong> ตามที่บันทึกในแอปครับ ผมไม่ได้คิดขนาดให้รายคน`, b: q40(ds.slice(0, 4).map((x) => ["BUD " + x, "BUD " + x])) + go40("calc", "ไปหน้าคำนวณยา") };
+  };
+  const _a = aDoc38;
+  aDoc38 = function () { const o = _a.apply(this, arguments); return { ...o, m: o.t ? "warn" : "hi", s: o.t ? "แบบฟอร์มที่ต้องทำมีตามนี้ครับ" : "ไม่มีแบบฟอร์มค้างครับ", b: q40(["นัดวันนี้", "สถานะผู้ป่วย"]) }; };
+  const _s = aSta38;
+  aSta38 = function (k) { const o = _s.apply(this, arguments), n = S.pts.filter((p) => (st36(p) || "cu") === k).length; return { ...o, s: n ? `สถานะ${ST36[k].t} มี <strong>${n} ราย</strong>ครับ` : `ไม่มีผู้ป่วยสถานะ${ST36[k].t}ครับ`, b: q40(["สถานะผู้ป่วย"]) + go40("pt", "เปิดทะเบียนผู้ป่วย") }; };
+  const _u = aUse38;
+  aUse38 = function () { const o = _u.apply(this, arguments); return o && { ...o, s: "ผู้ป่วยที่ใช้สูตรนี้มีตามนี้ครับ" }; };
+  const _v = vPt38;
+  vPt38 = function (p) { return { ..._v.apply(this, arguments), g: wt40(p), s: "เจอผู้ป่วยแล้วครับ ตรวจชื่อกับ HN ให้ตรงก่อนใช้นะครับ" }; };
+  const _l = aPts38;
+  aPts38 = function (L) { const o = _l.apply(this, arguments); return L.length === 1 ? o : { ...o, m: "think", s: "ชื่อใกล้เคียงกันหลายราย พี่เลือกเองนะครับ" }; };
+  const _n = no38;
+  var aNo40 = (s) => ({ ..._n(s), m: "sorry", s: "ผมหาไม่เจอครับ และไม่เดาให้", b: q40(G40.on ? ["protocol AC", "BUD Oxaliplatin"] : ["นัดวันนี้", "สรุปเดือนนี้", "สถานะผู้ป่วย"]) });
+}
+/* แผนวันให้ยา: วาดเฉพาะเมื่ออ่านวันที่ให้ได้ครบทุกแถว */
+function plan40(P) {
+  const day = (s) => { const t = String(s || "").trim(); if (!/^D\d+(\s*[–-]\s*\d+)?(\s*,\s*D\d+(\s*[–-]\s*\d+)?)*$/.test(t)) return null; const o = new Set(); for (const m of t.matchAll(/(\d+)(?:\s*[–-]\s*(\d+))?/g)) for (let i = +m[1]; i <= +(m[2] || m[1]); i++) o.add(i); return o; };
+  const R = P.rows.map((r) => ({ r, d: day(r.dy) }));
+  if (!R.length || R.some((x) => !x.d)) return "";
+  const mx = Math.max(...R.flatMap((x) => [...x.d])), c = Math.max(mx, Math.min(+P.c || mx, 28)), ev = new Set([1, ...R.flatMap((x) => { const a = [...x.d]; return [a[0], a[a.length - 1]]; }), c]);
+  if (c > 31) return "";
+  return `<h4>วันที่ให้ยาในรอบ</h4><div class="pl40" role="img" aria-label="${esc(R.map((x) => `${dn38(x.r)} ${x.r.dy}`).join(", "))}" style="--c:${c}">${R.map(({ r, d }) => `<span>${esc(dn38(r))}${R.filter((x) => x.r.d === r.d).length > 1 && r.rt ? ` <small>${esc(r.rt)}</small>` : ""}</span><div>${Array.from({ length: c }, (_, i) => `<i class="${d.has(i + 1) ? (r.on === false ? "op" : "on") : ""}"${d.has(i + 1) ? ` data-tip="${esc(dn38(r))}|วันที่ ${i + 1} ของรอบ"` : ""}></i>`).join("")}</div>`).join("")}<span></span><div class="ax">${Array.from({ length: c }, (_, i) => `<em>${ev.has(i + 1) ? i + 1 : ""}</em>`).join("")}</div></div>${R.some((x) => x.r.on === false) ? '<div class="lg40"><span><i style="background:var(--pr)"></i>ให้ตามสูตร</span><span><i class="op"></i>ทางเลือก ต้องดูคำสั่งแพทย์</span></div>' : ""}`;
+}
+/* น้ำหนักจาก visit ที่บันทึกไว้ */
+function wt40(p) {
+  const V = S.vis.filter((v) => v.hn === p.hn && v.st !== VOID20 && +v.wt > 0 && v.date).sort((a, b) => (a.date < b.date ? -1 : 1)).slice(-8);
+  if (V.length < 2) return "";
+  const W = V.map((v) => +v.wt), lo = Math.min(...W), hi = Math.max(...W), pad = Math.max(2, (hi - lo) * 0.25), y = (w) => 82 - ((w - lo + pad) / (hi - lo + 2 * pad)) * 64, x = (i) => 22 + (i * 316) / (V.length - 1), a = W[W.length - 2], z = W[W.length - 1], df = ((z - a) / a) * 100;
+  return `<h4>น้ำหนัก ${V.length} ครั้งล่าสุด (kg)</h4><p class="sb40">ครั้งล่าสุด ${z} kg ${df ? `${df > 0 ? "เพิ่ม" : "ลด"} ${Math.abs(df).toFixed(1)}% จากครั้งก่อน` : "เท่าครั้งก่อน"} · แกนไม่ได้เริ่มที่ 0</p><svg class="ln40" viewBox="0 0 360 112" role="img" aria-label="${esc(V.map((v) => `${fmtBE(v.date)} ${v.wt} kg`).join(", "))}"><path d="M8 92H352" class="ax"/><polyline points="${W.map((w, i) => `${x(i)},${y(w)}`).join(" ")}"/>${W.map((w, i) => `<g data-tip="${esc(fmtBE(V[i].date))}|${w} kg"><circle cx="${x(i)}" cy="${y(w)}" r="14" class="ht"/><circle cx="${x(i)}" cy="${y(w)}" r="5"/></g>`).join("")}<text x="${x(0)}" y="${y(W[0]) - 11}" text-anchor="middle">${W[0]}</text><text x="${x(V.length - 1)}" y="${y(z) - 11}" text-anchor="middle">${z}</text><text x="8" y="109" class="d">${esc(fmtBE(V[0].date))}</text><text x="352" y="109" text-anchor="end" class="d">${esc(fmtBE(V[V.length - 1].date))}</text></svg>`;
+}
+function aAll40() {
+  const K = ["cu", "done", "off", "tr", "dead"], L = K.map((k) => [ST36[k].t, S.pts.filter((p) => (st36(p) || "cu") === k).length, k]);
+  if (!S.pts.length) return { h: "<p>ยังไม่มีผู้ป่วยในแอป</p>", s: "ยังไม่มีข้อมูลผู้ป่วยครับ", m: "sorry" };
+  return { t: "จำนวนผู้ป่วยตามสถานะ", s: `ในทะเบียนมีผู้ป่วย <strong>${n40(S.pts.length)} ราย</strong>ครับ`, g: bar40("ผู้ป่วยตามสถานะ (ราย)", L.map(([t, n, k]) => [t, n, n ? { cu: "กำลังรักษา", done: "ครบแล้ว", off: "หยุดยา", tr: "รีเฟอร์", dead: "เสียชีวิต" }[k] : ""]), "ราย"),
+    h: `<p><b>ตารางสถานะ</b></p><div class="tw"><table><thead><tr><th>สถานะ</th><th>ราย</th></tr></thead><tbody>${L.map(([t, n]) => `<tr><td>${esc(t)}</td><td><b>${n40(n)}</b></td></tr>`).join("")}</tbody></table></div>`, b: q40(["สรุปเดือนนี้", "นัด 7 วัน"]) + go40("pt", "เปิดทะเบียนผู้ป่วย") };
+}
+/* ความคงตัวและขนาดขวด: แสดงตามตารางของ รพ. (ST18) และบัญชียาในแอปตรงตัว */
+function aBud40(s) {
+  const k = nk23(s);
+  if (k.length < 2) return null;
+  const N = [...new Set(DRUGS.map((d) => d[0]))], X = N.filter((n) => nk23(n) === k), L = X.length ? X : k.length < 3 ? [] : N.filter((n) => nk23(n).includes(k));
+  if (!L.length) return null;
+  if (L.length > 1) return { m: "think", s: "มียาชื่อใกล้เคียงกันหลายตัว พี่เลือกเองนะครับ", h: "", b: q40(L.slice(0, 8).map((n) => "BUD " + n)) };
+  const n = L[0], I = DRUGS.filter((d) => d[0] === n), T = [...new Set(I.map(st18).filter(Boolean))], rw = (a, b) => (b ? `<tr><th>${a}</th><td>${b}</td></tr>` : ""), P = prot38(n);
+  return {
+    t: `ข้อมูลเตรียมยา ${n}`, m: T.length ? "hi" : "sorry", s: T.length ? `ข้อมูลเตรียมยา <strong>${esc(n)}</strong> จากตารางของ รพ. ครับ` : `มีแต่ขนาดขวดของ ${esc(n)} ครับ ความคงตัวไม่มีในตาราง ผมไม่เดาให้ ต้องตรวจสอบกับเอกสารอ้างอิง/Monograph ล่าสุด`,
+    h: `<h3>${esc(n)}</h3><div class="tw"><table class="kv40"><tbody>${rw("ขนาดขวด", I.filter((d) => +d[1]).map((d) => `<b>${esc(d[1])} ${/IU/.test(d[3] || "") ? "units" : "mg"}</b>${+d[2] ? ` ใน ${esc(d[2])} ml` : ""}`).join("<br>"))}${rw("สารน้ำ/ตัวทำละลาย", [...new Set(I.map((d) => d[3]).filter(Boolean))].map(esc).join("<br>") + (MIX18[n] ? `<br>${esc(MIX18[n])}` : ""))}${T.map((t) => (T.length > 1 && t.mg ? `<tr><th colspan="2">ขวด ${esc(t.mg)} mg</th></tr>` : "") + rw("ขวดที่เปิดแล้ว", `<b>${esc(t.o)}</b><br>เก็บ ${esc(t.s)} · ${esc(t.v)}`) + rw("ผสมในถุงแล้ว", `<b>${esc(t.m)}</b>`) + rw("ข้อควรระวัง", `<span class="w">${esc(t.c)}</span>`) + rw("หมายเหตุ", esc(t.x || "")) + rw("แหล่งข้อมูล", esc(t.q))).join("")}</tbody></table></div><p class="m">ที่มา ${T.length ? esc(SRC18) + " และ" : ""}บัญชียาในแอป${G40.on ? " (ค่าตั้งต้น ค่าที่ รพ. แก้ไว้แสดงหลังเข้าสู่ระบบ)" : ""} · ตรวจกับเอกสารกำกับยาของยี่ห้อที่ใช้ก่อนเตรียม</p>`,
+    b: q40([...(P.x || P.N.length || P.D.length ? [["protocol ที่มี " + n, "protocol " + n]] : [])]) + go40("drug", "เปิดบัญชียา"),
+  };
+}
+/* ก่อนเข้าสู่ระบบ: กราฟจากยอดรวมสาธารณะชุดเดียวกับหน้าภาพรวม */
+function aPub40() {
+  const d = G40.d;
+  if (!d) return { m: "sorry", s: "ตอนนี้ยังไม่มียอดรวมให้แสดงครับ เข้าสู่ระบบเพื่อดูสรุปงานของเดือน", h: "", b: li40("rp") };
+  const ym = d.day.slice(0, 7), M = Array.from({ length: 12 }, (_, i) => ymA40(ym, i - 11));
+  return { s: `เดือน${ymL40(ym)} เตรียมยา <strong>${n40(d.mv[11])} ครั้ง</strong>ครับ รายละเอียดตาม protocol และยาดูได้หลังเข้าสู่ระบบ`, g: kpi40([[d.mv[11], "ครั้งที่เตรียมยา"], [d.pt, "ผู้ป่วย (ราย)"], [d.mb[11], "vial ที่ใช้", "โดยประมาณ"]]) + col40("เตรียมยา 12 เดือน", "ครั้ง", M.map((k, i) => ({ n: d.mv[i], l: MTH[+k.slice(5) - 1].replace(/\./g, ""), t: ymL40(k), on: i === 11 })), "ครั้ง") + spl40(d.op, d.ip),
+    h: `<div class="tw"><table><thead><tr><th>เดือน</th><th>ครั้ง</th><th>vial</th></tr></thead><tbody>${M.map((k, i) => `<tr><td>${ymL40(k)}</td><td><b>${n40(d.mv[i])}</b></td><td>${n40(d.mb[i])}</td></tr>`).reverse().join("")}</tbody></table></div><p class="m">ข้อมูลวันที่ ${fmtBE(d.day)} เฉพาะยอดรวม</p>`, b: li40("rp") };
+}
+const pt40 = (s) => /นัด|คิว|ผู้ป่วย|คนไข้|คนป่วย|\bhn\b|สถานะ|เอกสาร|แบบฟอร์ม|\br2\b|เสียชีวิต|รีเฟอร์|ส่งต่อ|ครบแล้ว|หยุดยา|กำลังรักษา|(^|\s)(นาย|นาง|นางสาว|น\.ส\.)|\d{4,}/.test(s);
+function ans40(q) {
+  const s = low38(th38(q));
+  if (/^(ช่วยเหลือ|ช่วยด้วย|help|เมนู|วิธีใช้|สวัสดี.*|หวัดดี.*|ทำอะไรได้.*)$/.test(s)) return hi38();
+  if (/extravas|ยารั่ว|รั่ว.{0,8}(เส้น|หลอดเลือด|ซึม)|แพ้ยา|anaphyla|ฉุกเฉิน/.test(s) && TABS.emg39) return { m: "warn", s: "ถ้ากำลังเกิดเหตุ <strong>หยุดให้ยาทันที คาเข็มไว้</strong> แจ้งแพทย์ และทำตามขั้นตอนในคู่มือฉุกเฉินครับ", h: "", b: go40("emg39", "เปิดคู่มือฉุกเฉิน") };
+  const chart = /กราฟ|แผนภูมิ|chart/.test(s), bud = /\bbud\b|คงตัว|stabilit|อายุยา|เก็บ(รักษา|ได้|กี่|ที่|ใน|นาน|ยังไง|อย่างไร)|สารน้ำ|เจือจาง|ตัวทำละลาย|ขนาดขวด|ขนาดบรรจุ/.test(s), c = low38(cut38(s.replace(/กราฟ|แผนภูมิ|chart|\bbud\b|ความคงตัว|คงตัว|stability|อายุยา|เก็บ(รักษา|ได้|กี่|ที่|ใน|นาน|ยังไง|อย่างไร)?|สารน้ำ|การ?เจือจาง|เจือจาง|ตัวทำละลาย|ขนาดขวด|ขนาดบรรจุ|หลังผสม|กี่(วัน|ชั่วโมง|ชม\.?)|นานแค่ไหน|ใช้อะไร/g, " ")));
+  if (bud) { const b = aBud40(c); if (b) return b; if (/[a-z0-9]{2}/.test(c) || !c) return c ? aNo40(c) : { m: "think", s: "ดูของยาตัวไหนครับ", h: "", b: q40(["BUD Oxaliplatin", "BUD 5-FU", "BUD Paclitaxel"]) }; }
+  if (G40.on) {
+    if (/สรุป|รายงาน|ยอด|เดือน/.test(s) || chart) return aPub40();
+    const A = /[a-z0-9]{2}/.test(c) && !/^\d+$/.test(c) ? aProt38(c) : null;
+    if (A) return A;
+    if (pt40(s)) return { m: "think", s: "เรื่องนี้เป็นข้อมูลผู้ป่วยครับ เข้าสู่ระบบก่อน แล้วผมค้นให้ได้เลย", h: "", b: li40(/นัด|คิว/.test(s) ? "cal" : "pt") + q40(["protocol AC", "BUD Oxaliplatin"]) };
+    if (!c || /protocol|โปรโตคอล|สูตร/.test(s)) return { m: "think", s: "พิมพ์ชื่อสูตรหรือชื่อยาได้เลยครับ", h: "", b: q40(["protocol mFOLFOX6", "protocol AC", "Oxaliplatin", "BUD Paclitaxel"]) };
+    return { ...aNo40(c), h: `<p>ไม่พบ “${esc(c)}” ในชื่อสูตรหรือยา</p><p class="m">ก่อนเข้าสู่ระบบผมค้นได้เฉพาะ protocol และข้อมูลยา ถ้าเป็นชื่อผู้ป่วยต้องเข้าสู่ระบบก่อน</p>`, b: li40("") + q40(["protocol AC", "BUD Oxaliplatin"]) };
+  }
+  if (/^(ขอ|ดู|สรุป|จำนวน|กราฟ|\s)*สถานะ(ของ)?(ผู้ป่วย|คนไข้)?(ทั้งหมด)?$/.test(s)) return aAll40();
+  if (chart) return /นัด/.test(s) ? aDue38("นัด 14 วัน", date38("14 วัน")) : aMon38(date38(s, true));
+  if (/(vial|ยา).{0,6}(ใช้|มาก).{0,8}(มาก|สุด|เดือน)/.test(s) && !pts38(c).length) return aMon38(date38(s, true));
+  const a = ans38(q);
+  if (/^<p>ไม่พบ “/.test(a.h) && !a.s) return { ...aNo40(""), h: a.h };
+  return a;
+}
+
+/* ---------- หน้าต่างสนทนา ---------- */
+hi38 = function () {
+  if (G40.on) return { s: "สวัสดีครับพี่ ผมชื่อพร้อม ให้ผมค้น protocol ความคงตัวของยา และยอดรวมงานได้เลยครับ ถ้าเป็นเรื่องผู้ป่วยหรือวันนัด เข้าสู่ระบบก่อนนะครับ", h: "", b: q40(["protocol mFOLFOX6", "BUD Oxaliplatin", ["กราฟงานรายเดือน", "กราฟรายเดือน"]]) + li40("") };
+  const n = sum38(), L = [n.a && ["นัดวันนี้", n.a], n.b && ["นัดพรุ่งนี้", n.b], n.o && ["เลยนัด", n.o], n.f && ["แบบฟอร์ม R2 ที่ต้องทำ", n.f]].filter(Boolean);
+  return { s: `สวัสดีครับพี่ ผมชื่อพร้อม ให้ผมค้นผู้ป่วย วันนัด protocol หรือสรุปงานได้เลยครับ${L.length ? `<br>ตอนนี้มีเรื่องต้องดู <strong>${L.length} เรื่อง</strong>ครับ` : ""}`,
+    g: L.length ? `<h4>งานที่ต้องดู</h4><p class="sb40">${fmtFull(todayIso())}</p><div class="td40">${L.map(([q, c]) => `<button type="button" data-q38="${q}"><b>${n40(c)}</b><span>${q} ${/R2/.test(q) ? "(รายการ)" : "(ราย)"}</span></button>`).join("")}</div>` : "", h: "", b: q40(["นัด 7 วัน", "สรุปเดือนนี้", "สถานะผู้ป่วย", "protocol AC", "BUD Oxaliplatin"]) };
+};
+const mood40 = (m) => { const e = $("#bw38 .pm40"); if (e) e.dataset.m = m || "hi"; };
+log38 = function () {
+  const e = $("#bl38");
+  if (!e) return;
+  e.innerHTML = BT38.L.map((x) => (x.q != null ? `<div class="q38">${esc(x.q)}</div>` : `<div class="a38" data-i38="${x.i}">${x.s ? `<div class="s40">${x.s}</div>` : ""}${x.g ? `<div class="c40 gr40">${x.g}</div>` : ""}${x.h ? `<div class="c40">${x.h}${x.x || ""}${x.t ? `<div class="pr38">${B38("พิมพ์", `data-pr38="${x.i}"`)}</div>` : ""}</div>` : x.x || ""}${x.b ? `<div class="bt38 qk">${x.b}</div>` : ""}</div>`)).join("");
+  const a = e.lastElementChild, b = a && a.previousElementSibling;
+  e.scrollTop = a ? (b && b.classList.contains("q38") ? b : a).offsetTop - 10 : 0;
+};
+const push40 = (a) => BT38.L.push({ ...a, h: (a.h && !G40.on ? ov38() : "") + (a.h || ""), i: ++BT38.n, at: Date.now() });
+say38 = function (q) {
+  q = String(q || "").trim().slice(0, 200);
+  if (!q || V.locked) return;
+  let a;
+  try { a = ans40(q); } catch (e) { console.error(e); a = { m: "sorry", s: "ผมค้นเรื่องนี้ไม่สำเร็จครับ", h: '<p class="e">ค้นหาไม่สำเร็จ ลองพิมพ์ใหม่ หรือเปิดจากเมนูของแอป</p>' }; }
+  BT38.L.push({ q: G40.on ? q.replace(/[\d๐-๙][\d๐-๙\s-]{4,}[\d๐-๙]/g, "●●●") : q });
+  push40(a);
+  BT38.L = BT38.L.slice(-40);
+  log38();
+  mood40(a.m);
+  const l = $("#bl38").lastElementChild;
+  [...l.children].forEach((c, i) => X17.an17(c, [{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], { duration: 300, delay: i * 70, fill: "backwards" }));
+  l.querySelectorAll(".co40 i").forEach((b, i) => X17.an17(b, [{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }], { duration: 480, delay: 120 + i * 25, fill: "backwards" }));
+  l.querySelectorAll(".ba40 i,.sp40 i").forEach((b, i) => X17.an17(b, [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: 480, delay: 120 + i * 30, fill: "backwards" }));
+};
+show38 = function (on) {
+  const w = $("#bw38"), b = $("#bb38");
+  if (!w) return;
+  w.hidden = !on;
+  b.hidden = on;
+  b.setAttribute("aria-expanded", on);
+  $("#bs38").hidden = true;
+  $("#bi38").placeholder = G40.on ? "พิมพ์ชื่อสูตร หรือชื่อยา" : "ชื่อ HN สูตรยา หรือ นัดพรุ่งนี้";
+  if (!on) return b.focus({ preventScroll: true });
+  if (!BT38.L.length) { push40(hi38()); log38(); mood40("hi"); }
+  X17.an17(w, [{ opacity: 0, transform: "translateY(18px)" }, { opacity: 1, transform: "none" }], { duration: 320 });
+  fit40();
+  if (!matchMedia("(pointer:coarse)").matches) $("#bi38").focus();
+  else $("#bx38").focus({ preventScroll: true });
+};
+clear38 = function () {
+  BT38.L = [];
+  if (!$("#bw38")) return;
+  $("#bw38").hidden = $("#bs38").hidden = true;
+  $("#bb38").hidden = false;
+  $("#bb38 i").hidden = true;
+  $("#bl38").innerHTML = "";
+  $("#bi38").value = "";
+  $("#bb38").setAttribute("aria-expanded", false);
+};
+/* ช่องพิมพ์อยู่เหนือแป้นพิมพ์บนมือถือ */
+function fit40() { const v = window.visualViewport, w = $("#bw38"); if (v && w && !w.hidden) { w.style.setProperty("--ph", v.height + "px"); w.style.setProperty("--pt", v.offsetTop + "px"); } }
+if (window.visualViewport) ["resize", "scroll"].forEach((e) => visualViewport.addEventListener(e, fit40));
+{
+  const _k = make38;
+  make38 = function () {
+    if ($("#bot38")) return;
+    _k.apply(this, arguments);
+    const c = $("#css38");
+    if (c) c.remove();
+    const B = $("#bb38"), W = $("#bw38");
+    B.innerHTML = `<span class="f"></span><span class="h">${boy40("hi", 0)}</span><span class="n">น้องพร้อม</span><i hidden></i>`;
+    B.setAttribute("aria-label", "คุยกับน้องพร้อม");
+    W.querySelector(".hd38").innerHTML = `<div class="av">${boy40("hi")}</div><div><b>น้องพร้อม</b><small>ผู้ช่วยงานเคมีบำบัด</small></div><button type="button" id="bc38">เริ่มใหม่</button><button type="button" id="bx38" aria-label="ปิดแชท">×</button>`;
+    const sv = W.querySelector("form button");
+    sv.setAttribute("aria-label", "ส่ง");
+    sv.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M5 11l7-7 7 7"/></svg>';
+    W.insertAdjacentHTML("beforeend", '<p id="bn38">ค้นจากข้อมูลในแอปนี้ ไม่ส่งออกไปที่อื่น ตรวจซ้ำกับคำสั่งแพทย์และเอกสารอ้างอิงก่อนใช้</p>');
+    $("#bx38").onclick = () => show38(false);
+    $("#bc38").onclick = () => { BT38.L = []; $("#bl38").innerHTML = ""; push40(hi38()); log38(); mood40("hi"); };
+    W.addEventListener("click", (e) => { if (e.target.closest("[data-tb40],[data-li37],[data-go38],[data-nfgo]") && innerWidth < 1000) { W.hidden = true; B.hidden = false; B.setAttribute("aria-expanded", false); } });
+    /* มือถือ: ซ่อนปุ่มตอนเลื่อนลง ไม่ให้บังขนาดยา กลับมาเมื่อเลื่อนขึ้น */
+    let y0 = 0;
+    addEventListener("scroll", () => { const y = scrollY; if (Math.abs(y - y0) < 24) return; B.classList.toggle("tk", y > y0 && y > 200 && innerWidth < 700 && $("#bs38").hidden); y0 = y; }, { passive: true });
+  };
+  const _b = badge38;
+  badge38 = function () {
+    if (G40.on) return;
+    _b.apply(this, arguments);
+    const s = $("#bs38");
+    if (s && !s.hidden && !s.querySelector(".pmx40")) { s.innerHTML = `<span>พี่ครับ ${s.innerHTML}</span><em class="pmx40">ดูเรื่องที่ต้องเตือน</em>`; $("#bb38").classList.remove("tk"); }
+  };
+}
+{
+  const e = document.createElement("style");
+  e.id = "css40";
+  e.textContent = `@media screen{
+/* เมนูหลัก: ใหญ่และหนา ชุดเดียวกับ Dashboard */
+#nav button{font-size:20px;font-weight:700;color:color-mix(in srgb,var(--tx) 82%,var(--mu));min-height:54px;padding:10px 20px}#nav button.on{color:#fff}#nav svg{width:25px;height:25px;stroke-width:2.1}
+#sub18 button{font-size:19px;font-weight:700;min-height:46px;padding:8px 20px}#sub18 button:not(.on){color:color-mix(in srgb,var(--tx) 82%,var(--mu))}
+@media(min-width:1100px) and (max-width:1239px){#nav button{font-size:19px;padding-inline:14px}}
+@media(min-width:700px) and (max-width:1099px){#nav button{font-size:19px;min-height:70px;padding:7px 2px}#nav svg{width:27px;height:27px}}
+@media(max-width:699px){#nav button{font-size:clamp(14px,3.95vw,17px);min-height:64px;padding:5px 0;letter-spacing:-.02em}#nav svg{width:27px;height:27px}#sub18 button{font-size:17px;padding:8px 14px}}
+/* ก่อนเข้าสู่ระบบ */
+main #pub37{max-width:none;margin:0;padding:0}.lk37 button svg{stroke-width:2}
+.lk40{max-width:620px;margin:24px auto;text-align:center;padding:38px 26px}.lk40 h2{font-size:28px;margin:12px 0 6px}.lk40 p{margin:0 0 6px;font-size:19px}.lk40 .b{font-size:20px;min-height:54px;padding-inline:34px;margin-top:16px}.ic40{display:inline-grid;place-items:center;width:84px;height:84px;border-radius:50%;background:var(--pl)}.ic40 svg{width:40px;height:40px;fill:none;stroke:var(--pr);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.gs40{display:flex;gap:14px;align-items:center;justify-content:space-between;background:var(--pl);border-left:5px solid var(--pr);border-radius:16px;padding:12px 18px;margin:0 0 14px;font-size:17px;line-height:1.5}.gs40 .b{flex:none}
+body.g40[data-t40="calc"] :is(#ps,#sv,#stmd,#pnb,#ap,#po,#lb,#pt36,#sm),body.g40[data-t40="calc"] #app>.card:has(#prt),body.g40[data-t40="calc"] #app>.card:has(#hst),body.g40[data-t40="calc"] :is(div:has(>#ps),.card:has(#rxf)),body.g40[data-t40="drug"] :is(#dim18b,#dad18b,#dsv,#dsm,#cdg,#dim18,#dad18,.card:has(#vum24)){display:none!important}
+@media(max-width:699px){.gs40{flex-direction:column;align-items:flex-start;font-size:16px}body #li37{display:block;order:0;font-size:16px;padding:6px 14px;min-height:40px}}
+/* น้องพร้อม */
+#bot38 [hidden]{display:none!important}body:has(#lg) #bot38{display:none}
+.pm40{display:block;width:100%;height:100%;overflow:visible}.pm40 .v{display:none}.pm40[data-m=hi] .hi,.pm40[data-m=think] .think,.pm40[data-m=warn] .warn,.pm40[data-m=sorry] .sorry{display:inline}.pm40 .ey{transform-origin:60px 56px}.pm40 .wv{transform-origin:98px 118px}
+#bb38{position:fixed;right:max(20px,env(safe-area-inset-right));bottom:20px;z-index:70;width:84px;height:84px;padding:0;border:0;background:none;cursor:pointer;font:inherit}#bb38 .f{position:absolute;inset:0;border-radius:50%;background:linear-gradient(150deg,#8b3fd0,#633974 70%);box-shadow:0 0 0 4px var(--card),0 10px 26px rgba(40,15,55,.35)}#bb38 .h{position:absolute;inset:-10px 2px 0;border-radius:0 0 40px 40px;overflow:hidden}#bb38 .n{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);background:var(--card);color:var(--pr);font-size:15px;font-weight:700;line-height:1.3;white-space:nowrap;border-radius:99px;padding:2px 10px;box-shadow:0 2px 8px rgba(40,15,55,.25)}
+#bb38>i{position:absolute;right:-4px;top:-2px;min-width:28px;height:28px;border-radius:99px;background:#db2777;color:#fff;font-size:16px;font-style:normal;font-weight:700;line-height:28px;text-align:center;padding:0 7px;box-sizing:border-box;box-shadow:0 0 0 3px var(--card)}#bb38:focus-visible{outline:3px solid var(--pr);outline-offset:6px;border-radius:50%}
+#bs38{position:fixed;right:max(20px,env(safe-area-inset-right));bottom:126px;z-index:70;width:min(320px,calc(100vw - 40px));background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:20px 20px 6px 20px;box-shadow:0 14px 36px rgba(40,15,55,.28);padding:14px 16px;font:inherit;font-size:18px;line-height:1.45;text-align:left;cursor:pointer}#bs38 span{display:block;margin-bottom:10px}.pmx40{display:inline-flex;align-items:center;font-style:normal;font-size:17px;font-weight:600;min-height:44px;padding:0 16px;border-radius:14px;background:var(--navy);color:#fff}
+#bw38{position:fixed;right:max(20px,env(safe-area-inset-right));bottom:20px;z-index:71;width:min(460px,calc(100vw - 40px));height:min(740px,calc(100dvh - 40px));display:flex;flex-direction:column;background:var(--bg);color:var(--tx);border-radius:26px;overflow:hidden;box-shadow:0 0 0 1px var(--bd),0 24px 60px rgba(40,15,55,.4)}
+.hd38{display:flex;align-items:center;gap:12px;background:linear-gradient(120deg,#633974,#7e2fb8);color:#fff;padding:10px 8px 0 14px;flex:none}.hd38 .av{width:66px;height:66px;flex:none;overflow:hidden}.hd38>div:nth-child(2){flex:1;line-height:1.25}.hd38 b{display:block;font-size:23px;line-height:1.2}body .hd38 small{font-size:16px!important;color:#fff;opacity:.9}#bc38{border:1px solid rgba(255,255,255,.45);background:none;color:#fff;font:inherit;font-size:16px;border-radius:99px;min-height:44px;padding:4px 14px;cursor:pointer;white-space:nowrap}#bx38{width:44px;height:44px;border:0;border-radius:50%;background:none;color:#fff;font:inherit;font-size:26px;line-height:1;cursor:pointer}.hd38 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#bl38{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:16px 14px 8px;display:flex;flex-direction:column;gap:10px;position:relative}#bl38>*{flex:none}
+.q38{align-self:flex-end;max-width:84%;border-radius:20px 20px 6px 20px;padding:10px 14px;line-height:1.5;background:var(--navy);color:#fff;overflow-wrap:anywhere}.a38{display:flex;flex-direction:column;gap:10px;min-width:0}.s40{align-self:flex-start;max-width:92%;box-sizing:border-box;background:var(--card);border-radius:20px 20px 20px 6px;padding:10px 14px;line-height:1.5;overflow-wrap:anywhere}
+.c40{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px;min-width:0;overflow-wrap:anywhere;box-sizing:border-box}.c40>:first-child{margin-top:0}.c40 p{margin:0 0 8px}.c40 h3{margin:0 0 4px;font-size:21px}.c40 h4{margin:18px 0 6px;font-size:18px;line-height:1.3}.c40 .sb40{color:var(--mu);font-size:16px;margin:-4px 0 8px}
+.c40 table{width:100%;border-collapse:collapse}.c40 :is(td,th){white-space:normal!important;vertical-align:top;padding:8px 8px 8px 0;overflow-wrap:break-word;border-bottom:1px solid var(--bd);font-size:17px;text-align:left;position:static}.c40 th{color:var(--mu);font-size:16px;font-weight:600;background:none}.kv40 th{width:38%}.c40 .po38{display:none}.c40 dl{display:grid;grid-template-columns:104px minmax(0,1fr);gap:0 10px;margin:8px 0}.c40 dt,.c40 dd{padding:7px 0;border-bottom:1px solid var(--bd);margin:0}.c40 dt{color:var(--mu);font-size:16px;font-weight:600}
+.bt38{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}.bt38.qk{margin:0}#bw38 .bt38 .b,#bw38 .pr38 .b{font-size:17px;font-weight:600;line-height:1.3;min-height:44px;padding:6px 14px;border-radius:14px;border:1px solid var(--pr);background:var(--card);color:var(--pr)}#bw38 .bt38 .b[data-li37],#bw38 .c40 .bt38 .b:first-child,#bw38 .qk .b[data-tb40]{background:var(--navy);color:#fff;border-color:var(--navy)}.pr38{margin-top:10px}
+.ls38{display:grid;gap:8px}.ls38 button{font:inherit;color:inherit;text-align:left;border:0;border-radius:14px;background:var(--pl);padding:10px 14px;cursor:pointer}.ls38 small{display:block;color:var(--mu)}.nm38{font:inherit;font-weight:700;color:var(--pr);background:none;border:0;padding:4px 0;text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#bw38 form{flex:none;display:flex;gap:8px;padding:10px 12px 6px;background:var(--card);border-top:1px solid var(--bd)}#bi38{flex:1;min-width:0;min-height:50px;font-size:18px;border-radius:16px;padding:6px 14px}#bw38 form button{flex:none;width:60px;min-height:50px;border:0;border-radius:16px;background:var(--navy);color:#fff;cursor:pointer;display:grid;place-items:center;padding:0}#bw38 form svg{width:24px;height:24px}#bn38{flex:none;background:var(--card);color:var(--mu);font-size:15px;line-height:1.35;margin:0;padding:0 14px 10px;text-align:center}
+/* กราฟในแชท */
+.kp40{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kp40>div{background:var(--pl);border-radius:14px;padding:10px 12px;line-height:1.3}.kp40 b{display:block;font-size:30px;line-height:1.15}.kp40 span{font-size:16px}.kp40 small{display:block;color:var(--mu)}
+.co40{display:flex;align-items:stretch;gap:4px;height:170px;padding-bottom:26px;position:relative;border:0}.co40>*{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative;background:none;border:0;border-bottom:1px solid var(--mu);padding:26px 0 0;font:inherit;color:var(--tx);border-radius:0}.co40 button{cursor:pointer}.co40 i{display:block;width:min(24px,78%);background:var(--bar);border-radius:4px 4px 0 0;transform-origin:bottom;min-height:0}.co40 .on i,.co40 button:is(:hover,:focus-visible) i{background:var(--pr)}.co40 b{font-size:16px;line-height:1.3;margin-top:-22px}.co40 span{position:absolute;top:calc(100% + 3px);font-size:15px;color:var(--mu);white-space:nowrap}.co40 .on span{color:var(--tx);font-weight:700}.co40.mn{gap:2px}.co40.mn i{background:var(--pr)}
+.ba40{display:grid;gap:10px}.ba40>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;font-size:17px;line-height:1.35}.ba40 u{grid-column:1/-1;height:10px;background:var(--dim);border-radius:0 4px 4px 0;text-decoration:none;display:block}.ba40 i{display:block;height:100%;background:var(--pr);border-radius:0 4px 4px 0;transform-origin:left}.ba40 .nm38{padding:0}
+.sp40{display:flex;gap:2px;height:24px}.sp40 i{transform-origin:left}.sp40 i:first-child{border-radius:4px 0 0 4px}.sp40 i:last-child{border-radius:0 4px 4px 0}.lg40{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px;font-size:16px}.lg40 i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:7px;vertical-align:-1px}
+.pl40{display:grid;grid-template-columns:minmax(74px,auto) minmax(0,1fr);gap:7px 10px;align-items:center;font-size:16px;line-height:1.2}.pl40>span{max-width:120px;overflow-wrap:anywhere}.pl40>div{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:2px}.pl40 div>i{height:22px;border-radius:4px;background:var(--dim)}.pl40 i.on{background:var(--pr)}.pl40 div>i.op,.lg40 i.op{background:repeating-linear-gradient(45deg,var(--pr) 0 2px,var(--card) 2px 5px);box-shadow:inset 0 0 0 1px var(--pr)}.pl40 em{font-style:normal;font-size:15px;color:var(--mu);text-align:center;white-space:nowrap;overflow:visible;display:flex;justify-content:center}
+.ln40{width:100%;display:block;overflow:visible}.ln40 polyline{fill:none;stroke:var(--pr);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.ln40 circle{fill:var(--pr);stroke:var(--card);stroke-width:2}.ln40 .ht{fill:transparent;stroke:none}.ln40 .ax{stroke:var(--bd);stroke-width:1}.ln40 text{fill:var(--tx);font-size:16px;font-weight:700}.ln40 .d{fill:var(--mu);font-weight:400;font-size:15px}
+.td40{display:grid;gap:8px}.td40 button{display:flex;align-items:center;gap:14px;font:inherit;font-size:18px;font-weight:600;color:var(--tx);text-align:left;border:0;border-radius:14px;background:var(--pl);padding:8px 16px;min-height:56px;cursor:pointer}.td40 b{font-size:28px;min-width:42px;color:var(--pr)}
+html:not(.off17) .pm40 .ey{animation:pmbl40 4.6s infinite}html:not(.off17) .hd38 .wv{animation:pmwv40 .5s 4 alternate ease-in-out}html:not(.off17) #bb38 .h{transition:transform .25s}@media(hover:hover){html:not(.off17) #bb38:hover .h{transform:translateY(-4px)}}
+@keyframes pmbl40{0%,95%,100%{transform:none}97.5%{transform:scaleY(.08)}}@keyframes pmwv40{to{transform:rotate(16deg)}}
+@media(max-width:699px){#bb38{width:66px;height:66px;right:14px;bottom:calc(100px + env(safe-area-inset-bottom,0px));transition:opacity .2s}#bb38 .n{font-size:14px;bottom:-10px;padding:1px 8px}#bb38.tk:not(:focus-visible){opacity:0;pointer-events:none}#bs38{right:14px;bottom:calc(186px + env(safe-area-inset-bottom,0px))}body{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+#bw38{inset:0;width:auto;height:var(--ph,100dvh);top:var(--pt,0);bottom:auto;border-radius:0;box-shadow:none}.hd38{padding-top:calc(8px + env(safe-area-inset-top,0px))}#bn38{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}}
+}
+@media print{#bot38{display:none!important}body.g40:not([data-p="gd"])>*{display:none!important}body.g40:not([data-p="gd"])::before{content:"เข้าสู่ระบบก่อนพิมพ์เอกสาร"}}
+`;
   document.head.appendChild(e);
 }
 
